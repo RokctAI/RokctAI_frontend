@@ -14,10 +14,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-// Trimmed for the deliveryplatform shell: the chat Message type came from
-// the "ai" package, which ships with the AI-chat surface (agent SDK) and is
-// not a dependency of this shell.
-type Message = Record<string, unknown>;
 import { InferSelectModel } from "drizzle-orm";
 import {
   pgTable,
@@ -33,27 +29,14 @@ export const user = pgTable("User", {
   email: varchar("email", { length: 64 }).notNull(),
   password: varchar("password", { length: 64 }),
   siteName: varchar("siteName", { length: 255 }), // Stores the tenant URL (e.g., tenant-a.rokct.ai)
-  apiKey: varchar("apiKey", { length: 255 }), // Stores the user's API Key
-  apiSecret: varchar("apiSecret", { length: 255 }), // Stores the user's API Secret
-  isOnboarded: boolean("isOnboarded").default(false), // Tracks if the user has completed the onboarding chat
-  onboardingData: json("onboardingData"), // Stores the "Plan on a Page" JSON temporarily
+  // 1.16.0: no chat, onboarding or API secret is kept here any more. Chats and
+  // onboarding live in the shared Sticks engine and answers go to the hub;
+  // the tenant API key/secret only ever lived for the session (NextAuth's
+  // encrypted cookie) and the copy saved here was never read back.
   location: varchar("location", { length: 255 }), // Stores the user's default location (e.g. for Weather)
 });
 
 export type User = InferSelectModel<typeof user>;
-
-export const chat = pgTable("Chat", {
-  id: uuid("id").primaryKey().notNull().defaultRandom(),
-  createdAt: timestamp("createdAt").notNull(),
-  messages: json("messages").notNull(),
-  userId: varchar("userId", { length: 255 })
-    .notNull()
-    .references(() => user.id),
-});
-
-export type Chat = Omit<InferSelectModel<typeof chat>, "messages"> & {
-  messages: Array<Message>;
-};
 
 export const reservation = pgTable("Reservation", {
   id: uuid("id").primaryKey().notNull().defaultRandom(),

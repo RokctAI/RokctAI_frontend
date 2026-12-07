@@ -1,3 +1,22 @@
+## 1.16.0
+
+* chore(db): drop chat saving (Ray 2026-12-07: "No one need chat savings
+  anymore, they came from template"). Migration `0002_drop_chat_storage`
+  drops the `Chat` table and `User.apiKey`, `apiSecret`, `isOnboarded` and
+  `onboardingData`. Chats and onboarding live in the shared Sticks engine.
+  The local `User` row keeps only the email-to-tenant-site link, so the
+  tenant API secret is no longer stored in Postgres in plaintext.
+  `TenantLinkLogin` / `TenantLinkRegistration` carry only `siteName`.
+  Pairs with agent_sdk 1.33.0 and RokctAI_frontend dropping their chat code.
+
+## 1.15.0
+
+* feat(register): record where a visitor came from. middleware.ts sets one
+  first-party cookie on the first request (landing host and path, an outside
+  referrer, utm tags; app/(auth)/signup-source.ts), register() passes it to the
+  provisioner as `source`, and the default provisioner sends it to the site as
+  `signup_source`. Sites that do not know the field ignore it.
+
 ## 1.14.0
 
 * feat(register): a provisioner may answer `status: "payment"` with a hosted

@@ -17,14 +17,12 @@
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
 
 import { auth } from "@/app/(auth)/auth";
-import { saveChat, getChatById, deleteChatById } from "@/db/queries";
 import { getAuthenticatedTokens } from "@/app/lib/auth-utils";
 import {
   ChatAttachment,
   ChatToolInvocation,
   messageFiles,
   messageText,
-  toStoredMessage,
   turnText,
 } from "@/lib/agent-chat-messages";
 
@@ -104,22 +102,6 @@ export async function POST(request: Request) {
   if (!id || typeof id !== "string") {
     return new Response("Chat id is required", { status: 400 });
   }
-
-  // The chat id comes from the request body: before anything is saved or
-  // deleted under it, make sure it is not someone else's chat (the DELETE
-  // handler below applies the same rule).
-  let existingChat: Awaited<ReturnType<typeof getChatById>> | null = null;
-  try {
-    existingChat = await getChatById({ id });
-  } catch (err) {
-    // Without the lookup the owner is unknown: nothing may be written.
-    console.error("Failed to look up chat before saving:", err);
-    return new Response("Chat storage is unavailable right now.", { status: 503 });
-  }
-  if (existingChat && existingChat.userId !== userId) {
-    return new Response("Unauthorized", { status: 401 });
-  }
-  const ownsExistingChat = !!existingChat;
 
   // AI SDK 6 sends UIMessages (parts); older rows and clients send content.
   const turns: Turn[] = (Array.isArray(messages) ? messages : [])
@@ -209,23 +191,8 @@ export async function POST(request: Request) {
       })
     : [];
 
-  // Save the chat locally for web history persistence. A rolled session
-  // starts from this turn alone (its memory is the summary), so the client,
-  // which moves to the new id, does not roll again on the next turn.
-  const targetIdToSave = newSessionId || id;
-  const historyTurns = newSessionId ? turns.slice(-1) : turns;
-  try {
-    await saveChat({
-      id: targetIdToSave,
-      messages: [
-        ...historyTurns.map((t) => toStoredMessage({ role: t.role, text: t.text, files: t.files })),
-        toStoredMessage({ role: "assistant", text: responseMessage, toolInvocations }),
-      ],
-      userId,
-    });
-  } catch (error) {
-    console.error("Failed to save chat locally:", error);
-  }
+  // Nothing is saved here: the conversation lives in the shared Sticks
+  // engine (Ray 2026-12-07: no shell keeps chat history any more).
 
   // AI SDK 6 UI message stream: the new session id first (as a transient
   // data part the chat reads to move to it), the tool results, the text.
@@ -255,38 +222,4 @@ export async function POST(request: Request) {
     headers["X-New-Session-Id"] = newSessionId;
   }
   return createUIMessageStreamResponse({ stream, headers });
-}
-
-export async function DELETE(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const id = searchParams.get("id");
-
-  if (!id) {
-    return new Response("Not Found", { status: 404 });
-  }
-
-  const session = await auth();
-
-  if (!session || !session.user || !session.user.id) {
-    return new Response("Unauthorized", { status: 401 });
-  }
-
-  try {
-    const chat = await getChatById({ id });
-
-    if (!chat) {
-      return new Response("Not Found", { status: 404 });
-    }
-
-    if (chat.userId !== session.user.id) {
-      return new Response("Unauthorized", { status: 401 });
-    }
-
-    await deleteChatById({ id, userId: session.user.id });
-    return new Response("Chat deleted", { status: 200 });
-  } catch (error) {
-    return new Response("An error occurred while processing your request", {
-      status: 500,
-    });
-  }
 }

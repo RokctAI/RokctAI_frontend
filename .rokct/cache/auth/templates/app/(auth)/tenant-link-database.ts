@@ -59,11 +59,7 @@ const databaseTenantLink: TenantLink = {
     // UPDATE it always was - a login never creates a local user.
     await db
       .update(user)
-      .set({
-        apiKey: login.apiKey, // Might be null for tenants
-        apiSecret: login.apiSecret, // Might be null for tenants
-        siteName: login.siteName,
-      })
+      .set({ siteName: login.siteName })
       .where(eq(user.email, email));
   },
 
@@ -82,15 +78,11 @@ const databaseTenantLink: TenantLink = {
         id: email,
         email: email,
         siteName: registration.siteName,
-        onboardingData: registration.onboardingData,
       });
     } else {
       await db
         .update(user)
-        .set({
-          siteName: registration.siteName,
-          onboardingData: registration.onboardingData,
-        })
+        .set({ siteName: registration.siteName })
         .where(eq(user.email, email));
     }
   },

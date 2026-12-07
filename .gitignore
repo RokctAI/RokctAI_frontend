@@ -107,6 +107,7 @@ migrate_working_dir/
 /app/(auth)/register/paid/page.tsx
 /app/(auth)/register/register-view.tsx
 /app/(auth)/return-to.ts
+/app/(auth)/signup-source.ts
 /app/(auth)/tenant-host.ts
 /app/(auth)/tenant-link-database.ts
 /app/(auth)/tenant-link-single.ts
@@ -114,8 +115,6 @@ migrate_working_dir/
 /app/(chat)/api/chat/route.ts
 /app/(chat)/api/error/route.ts
 /app/(chat)/api/files/upload/route.ts
-/app/(chat)/api/history/clear/route.ts
-/app/(chat)/api/history/route.ts
 /app/(chat)/api/reminders/pending/route.ts
 /app/(chat)/api/reservation/route.ts
 /app/(chat)/chat/\[id\]/page.tsx
@@ -132,7 +131,6 @@ migrate_working_dir/
 /app/actions/ai/hr.ts
 /app/actions/ai/meetings.ts
 /app/actions/ai/notifications.ts
-/app/actions/ai/onboarding.ts
 /app/actions/ai/opportunities.ts
 /app/actions/ai/recruitment.ts
 /app/actions/ai/smart_status.ts
@@ -998,8 +996,10 @@ migrate_working_dir/
 /lib/agent-opportunity-cards.ts
 /lib/drizzle/0000_faulty_black_crow.sql
 /lib/drizzle/0001_safe_mandarin.sql
+/lib/drizzle/0002_drop_chat_storage.sql
 /lib/drizzle/meta/0000_snapshot.json
 /lib/drizzle/meta/0001_snapshot.json
+/lib/drizzle/meta/0002_snapshot.json
 /lib/drizzle/meta/_journal.json
 /lib/dummy-flight-data.ts
 /lib/mock-conversations.ts

@@ -297,8 +297,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           if (link) {
             try {
               await tenantLink.rememberLogin(email as string, {
-                apiKey: apiKey, // Might be null for tenants
-                apiSecret: apiSecret, // Might be null for tenants
                 siteName: siteName || new URL(baseUrl).hostname,
               });
             } catch (rememberError) {

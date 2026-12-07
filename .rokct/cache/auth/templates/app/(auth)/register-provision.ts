@@ -43,6 +43,8 @@
 // module in the client bundle.
 
 /** What the register form submitted, as the provisioner sees it. */
+import type { SignupSource } from "./signup-source";
+
 export interface RegisterSubmission {
   email: string;
   password: string;
@@ -56,6 +58,8 @@ export interface RegisterSubmission {
    * null (the storefront - the provisioner decides where to register).
    */
   tenantSite: string | null;
+  /** Where the visitor came from (./signup-source.ts, 1.15.0), or null when no cookie was set. */
+  source?: SignupSource | null;
 }
 
 /** How, if at all, the new account is signed in once provisioned. */

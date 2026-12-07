@@ -18,7 +18,7 @@
 
 import { AuthError } from "next-auth";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import {
   PlatformGatewayError,
@@ -29,6 +29,7 @@ import { signIn, auth } from "./auth";
 import { linkRegisteredAccount } from "./register-link";
 import { loadRegisterProvisioner } from "./register-provision";
 import { resolveRegisterBaseUrl } from "./register-provision-default";
+import { decodeSource, SIGNUP_SOURCE_COOKIE } from "./signup-source";
 import { loadTenantLink } from "./tenant-link";
 
 export async function getCurrentSession() {
@@ -178,6 +179,7 @@ export async function register(
       lastName,
       values,
       tenantSite,
+      source: decodeSource((await cookies()).get(SIGNUP_SOURCE_COOKIE)?.value),
     });
     if (outcome.status === "payment") {
       return { status: "payment", payment: outcome.payment };

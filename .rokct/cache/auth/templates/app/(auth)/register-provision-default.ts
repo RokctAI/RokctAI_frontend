@@ -88,6 +88,9 @@ const defaultProvisioner: RegisterProvisioner = {
           ...(submission.values.app_role
             ? { app_role: submission.values.app_role }
             : {}),
+          // Where the visitor came from (1.15.0); a site that does not know
+          // the field ignores it.
+          ...(submission.source ? { signup_source: JSON.stringify(submission.source) } : {}),
         },
         { baseUrl, session: null, requireAuth: false, throwOnError: true },
       );

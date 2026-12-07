@@ -15,6 +15,13 @@
       "when": 1767627081600,
       "tag": "0001_safe_mandarin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796632800000,
+      "tag": "0002_drop_chat_storage",
+      "breakpoints": true
     }
   ]
 }
