@@ -21,7 +21,7 @@ import { and, desc, eq, lte } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-import { user, chat, User, reservation, personalTask } from "./schema";
+import { user, User, reservation, personalTask } from "./schema";
 
 // Optionally, if not using email/pass login, you can
 // use the Drizzle adapter for Auth.js / NextAuth
@@ -102,88 +102,6 @@ export async function createUser(email: string, password: string) {
     return await db.insert(user).values({ email, password: hash });
   } catch (error) {
     console.error("Failed to create user in database");
-    throw error;
-  }
-}
-
-export async function saveChat({
-  id,
-  messages,
-  userId,
-}: {
-  id: string;
-  messages: any;
-  userId: string;
-}) {
-  try {
-    const selectedChats = await db.select().from(chat).where(eq(chat.id, id));
-
-    if (selectedChats.length > 0) {
-      return await db
-        .update(chat)
-        .set({
-          messages: JSON.stringify(messages),
-        })
-        .where(and(eq(chat.id, id), eq(chat.userId, userId)));
-    }
-
-    return await db.insert(chat).values({
-      id,
-      createdAt: new Date(),
-      messages: JSON.stringify(messages),
-      userId,
-    });
-  } catch (error) {
-    console.error("Failed to save chat in database");
-    throw error;
-  }
-}
-
-export async function deleteChatById({
-  id,
-  userId,
-}: {
-  id: string;
-  userId: string;
-}) {
-  try {
-    return await db
-      .delete(chat)
-      .where(and(eq(chat.id, id), eq(chat.userId, userId)));
-  } catch (error) {
-    console.error("Failed to delete chat by id from database");
-    throw error;
-  }
-}
-
-export async function deleteAllChatsByUserId({ userId }: { userId: string }) {
-  try {
-    return await db.delete(chat).where(eq(chat.userId, userId));
-  } catch (error) {
-    console.error("Failed to delete all chats by user id from database");
-    throw error;
-  }
-}
-
-export async function getChatsByUserId({ id }: { id: string }) {
-  try {
-    return await db
-      .select()
-      .from(chat)
-      .where(eq(chat.userId, id))
-      .orderBy(desc(chat.createdAt));
-  } catch (error) {
-    console.error("Failed to get chats by user from database");
-    throw error;
-  }
-}
-
-export async function getChatById({ id }: { id: string }) {
-  try {
-    const [selectedChat] = await db.select().from(chat).where(eq(chat.id, id));
-    return selectedChat;
-  } catch (error) {
-    console.error("Failed to get chat by id from database");
     throw error;
   }
 }
