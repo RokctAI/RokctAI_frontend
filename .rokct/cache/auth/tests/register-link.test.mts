@@ -23,7 +23,6 @@ import { describe, it } from 'node:test';
 
 import {
   linkRegisteredAccount,
-  onboardingDataFor,
   registrationSite,
   type RegisteredAccount,
   type RegisterSuccess,
@@ -73,30 +72,10 @@ describe('after any provisioner succeeds, auth links the account locally', () =>
     assert.equal(registrationSite(account(), { status: 'success', siteName: null }), null);
   });
 
-  it('stores the 1.6.0 onboarding record, from the home SDK values when declared', () => {
-    const declared = onboardingDataFor(
-      account({ values: { company_name: 'Fynbos Books', country: 'South Africa', industry: 'Retail', plan: 'Starter' } }),
-    );
-    assert.deepEqual(declared, {
-      user_fullname: 'Nomsa Dlamini',
-      company_name: 'Fynbos Books',
-      location: 'South Africa',
-      industry: 'Retail',
-      full_name: 'Nomsa Dlamini',
-      trading_name: 'Fynbos Books',
-      primary_base: 'South Africa',
-    });
-    const bare = onboardingDataFor(account({ values: { company_name: '  ' } }));
-    assert.equal(bare.full_name, 'Nomsa Dlamini');
-    assert.equal(bare.company_name, null);
-    assert.equal(bare.location, null);
-    assert.equal(bare.industry, null);
-  });
-
   it('never hands the password to the link, and lets the link decide what to write', async () => {
     const link = recording();
     await linkRegisteredAccount(account(), { status: 'success', signIn: false, message: 'Check your mail' }, link.load);
-    assert.deepEqual(Object.keys(link.writes[0].registration).sort(), ['onboardingData', 'siteName']);
+    assert.deepEqual(Object.keys(link.writes[0].registration).sort(), ['siteName']);
     assert.ok(!JSON.stringify(link.writes[0]).includes('password'));
     // A no-op link (the single-tenant built-in) is a valid answer.
     await assert.doesNotReject(

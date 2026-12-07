@@ -87,15 +87,12 @@ export interface TenantLinkRecord {
 
 /** What a successful login produced and wants remembered. */
 export interface TenantLinkLogin {
-  apiKey: string | null;
-  apiSecret: string | null;
   siteName: string;
 }
 
 /** What a successful registration produced and wants linked. */
 export interface TenantLinkRegistration {
   siteName: string | null;
-  onboardingData: unknown;
 }
 
 /**

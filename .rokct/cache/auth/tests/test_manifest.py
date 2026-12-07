@@ -56,6 +56,7 @@ STAGED = {
     "tenant-link.ts": os.path.join(AUTH_GROUP, "tenant-link.ts"),
     "brand-heading.ts": os.path.join(AUTH_GROUP, "login", "brand-heading.ts"),
     "return-to.ts": os.path.join(AUTH_GROUP, "return-to.ts"),
+    "signup-source.ts": os.path.join(AUTH_GROUP, "signup-source.ts"),
 }
 NODE_SUITES = [
     "tenant-host.test.mts",
@@ -63,6 +64,7 @@ NODE_SUITES = [
     "register-link.test.mts",
     "login-heading.test.mts",
     "return-to.test.mts",
+    "signup-source.test.mts",
 ]
 
 # Words no fixture, copy or comment of this SDK's new files may carry.
@@ -73,6 +75,7 @@ NEW_FILES = [
     os.path.join(AUTH_GROUP, "register-provision-default.ts"),
     os.path.join(AUTH_GROUP, "register-link.ts"),
     os.path.join(AUTH_GROUP, "return-to.ts"),
+    os.path.join(AUTH_GROUP, "signup-source.ts"),
     os.path.join(AUTH_GROUP, "register", "page.tsx"),
     os.path.join(AUTH_GROUP, "register", "register-view.tsx"),
     os.path.join(AUTH_GROUP, "login", "page.tsx"),

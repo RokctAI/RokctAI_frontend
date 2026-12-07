@@ -18,7 +18,6 @@ import { notFound } from "next/navigation";
 
 import { auth } from "@/app/(auth)/auth";
 import { Chat as PreviewChat } from "@/components/custom/chat";
-import { storedToUIMessages } from "@/lib/agent-chat-messages";
 
 export default async function Page({
   params,
@@ -35,27 +34,10 @@ export default async function Page({
     return notFound();
   }
 
-  // A failed read is a missing chat to the visitor, not a 500.
-  let chatFromDb;
-  try {
-    const { getChatById } = await import("@/db/queries");
-    chatFromDb = await getChatById({ id });
-  } catch (e) {
-    console.error(
-      `[chat/[id]] Failed to load chat ${id}: ${e instanceof Error ? e.message : String(e)}`,
-    );
-    notFound();
-  }
-
-  // Someone else's chat is not found; an id with no row yet is a new chat
-  // (the root page sends every visitor to a fresh /chat/<uuid>, and the row
-  // is written with its first answer), so it renders empty.
-  if (chatFromDb && session.user.id !== chatFromDb.userId) {
-    return notFound();
-  }
-
-  // Stored rows (AI SDK 4 shape) become AI SDK 6 UIMessages for useChat.
-  const initialMessages = chatFromDb ? storedToUIMessages(chatFromDb.messages) : [];
+  // No chat is stored in the shell any more (Ray 2026-12-07): the
+  // conversation lives in the shared Sticks engine, so a page always opens
+  // with no local history.
+  const initialMessages: never[] = [];
 
   const isPaidUser =
     !session?.user?.is_free_plan &&

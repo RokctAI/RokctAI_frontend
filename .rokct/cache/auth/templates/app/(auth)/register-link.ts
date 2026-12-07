@@ -17,8 +17,7 @@
 // register provisioner - the default or an injected one - has succeeded.
 //
 // Until 1.7.0 register() in ./actions.ts ended its provisioning with one
-// unconditional call, tenantLink.linkRegistration(email, { siteName,
-// onboardingData }): the local user row that maps the new account to the
+// unconditional call, tenantLink.linkRegistration(email, { siteName }): the local user row that maps the new account to the
 // site it was registered against. That row is the MULTI-TENANCY feature
 // (Ray, 2026-09-08): a shell that serves many tenant backends reads it on
 // every later login (./auth.ts resolveLink) to find the base URL a user came
@@ -59,31 +58,6 @@ export function registrationSite(
   return outcome.siteName ?? account.tenantSite ?? null;
 }
 
-/**
- * The onboarding record 1.6.0 stored beside the site, in the same shape:
- * the full name from the account fields; company, location and industry
- * from the home SDK's own fields when its config declared them (they were
- * this form's own until 1.7.0), null when it did not.
- */
-export function onboardingDataFor(account: RegisteredAccount) {
-  const fullName = `${account.firstName} ${account.lastName}`;
-  const value = (name: string): string | null => {
-    const raw = account.values[name];
-    return typeof raw === "string" && raw.trim() ? raw : null;
-  };
-  const companyName = value("company_name");
-  const country = value("country");
-  return {
-    user_fullname: fullName,
-    company_name: companyName,
-    location: country,
-    industry: value("industry"),
-    full_name: fullName,
-    trading_name: companyName,
-    primary_base: country,
-  };
-}
-
 /** The registration the local link is asked to record. */
 export function registrationLink(
   account: RegisteredAccount,
@@ -91,7 +65,6 @@ export function registrationLink(
 ): TenantLinkRegistration {
   return {
     siteName: registrationSite(account, outcome),
-    onboardingData: onboardingDataFor(account),
   };
 }
 

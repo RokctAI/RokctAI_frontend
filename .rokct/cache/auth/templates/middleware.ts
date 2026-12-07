@@ -44,6 +44,11 @@ import type { NextFetchEvent, NextMiddleware } from "next/server";
 
 import { authConfig } from "@/app/(auth)/auth.config";
 import {
+  SIGNUP_SOURCE_COOKIE,
+  sourceCookieHeader,
+  sourceFromRequest,
+} from "@/app/(auth)/signup-source";
+import {
   isPassThrough,
   tenantHostDecision,
 } from "@/app/(auth)/tenant-host";
@@ -62,6 +67,16 @@ export default async function middleware(
   request: NextRequest,
   event: NextFetchEvent,
 ) {
+  const response = await route(request, event);
+  // Where the visitor came from, saved once on their first request (1.15.0).
+  if (response instanceof Response && !request.cookies.get(SIGNUP_SOURCE_COOKIE)) {
+    const src = sourceFromRequest(request.nextUrl, request.headers.get("referer"));
+    response.headers.append("set-cookie", sourceCookieHeader(src, request.nextUrl.protocol === "https:"));
+  }
+  return response;
+}
+
+async function route(request: NextRequest, event: NextFetchEvent) {
   const site = await resolveTenantSiteForRequest(request.headers);
   if (!site) {
     // Unknown host, a preview, the configured site itself: the storefront,

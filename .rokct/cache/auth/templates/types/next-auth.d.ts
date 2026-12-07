@@ -44,7 +44,6 @@ declare module "next-auth" {
       is_ai?: number;
       modules?: string[];
       allowed_models?: string[];
-      isOnboarded?: boolean;
       location?: string | null;
       company?: CompanyContext;
     } & DefaultSession["user"];
@@ -67,7 +66,6 @@ declare module "next-auth" {
     refreshToken?: string | null;
     /** The subscription call failed at login; the defaults above are provisional. */
     subscriptionPending?: boolean;
-    isOnboarded?: boolean;
     location?: string | null;
     company?: CompanyContext;
   }
@@ -92,7 +90,6 @@ declare module "next-auth/jwt" {
     subscriptionPending?: boolean;
     /** Epoch ms of the last subscription re-check for a pending session. */
     subscriptionCheckedAt?: number;
-    isOnboarded?: boolean;
     location?: string | null;
     company?: CompanyContext;
   }

@@ -1166,22 +1166,16 @@ class TestChatIdPage(unittest.TestCase):
         self.assertNotIn("= params;", self.page)
         self.assertNotIn("params: any", self.page)
 
-    def test_session_is_known_before_the_read(self):
-        # No static import of the query: the only mention of getChatById
-        # is the guarded read, and it follows `await auth()`.
-        self.assertNotIn("import { getChatById }", self.page)
-        self.assertLess(self.page.index("await auth()"), self.page.index("getChatById"))
-        self.assertIn('await import("@/db/queries")', self.page)
-
-    def test_read_is_guarded_and_a_failure_is_a_404(self):
-        guard = re.search(r"\n  try \{\n(.*?)\n  \} catch \(\w+\) \{\n(.*?)\n  \}\n", self.page, re.S)
-        self.assertIsNotNone(guard, "the page has no try/catch")
-        self.assertIn("chatFromDb = await getChatById({ id });", guard.group(1))
-        self.assertIn("console.error(", guard.group(2))
-        self.assertIn("notFound();", guard.group(2))
+    def test_no_chat_is_read_from_the_shell_database(self):
+        # 1.33.0 (Ray 2026-12-07): no shell stores chats; the page reads
+        # nothing from Postgres and opens empty, behind the session check.
+        self.assertNotIn("db/queries", self.page)
+        self.assertNotIn("getChatById", self.page)
         self.assertIn("if (!session || !session.user) {\n    return notFound();", self.page)
-        # 1.20.0: someone else's chat is still a 404, but an id with no row
-        # yet is the new chat the root page redirected to: it renders empty.
-        self.assertIn("if (chatFromDb && session.user.id !== chatFromDb.userId) {\n    return notFound();", self.page)
-        self.assertNotIn("if (!chatFromDb) {\n    notFound();", self.page)
-        self.assertIn("chatFromDb ? storedToUIMessages(chatFromDb.messages) : []", self.page)
+        self.assertIn("const initialMessages: never[] = [];", self.page)
+
+    def test_chat_route_saves_nothing(self):
+        route = read(os.path.join(TEMPLATES, "app", "(chat)", "api", "chat", "route.ts"))
+        for gone in ("saveChat", "getChatById", "deleteChatById", "db/queries", "export async function DELETE"):
+            self.assertNotIn(gone, route)
+        self.assertFalse(os.path.exists(os.path.join(TEMPLATES, "app", "(chat)", "api", "history")))

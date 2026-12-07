@@ -29,8 +29,8 @@
 // chain every other service in the shell reads), not by a second mechanism
 // of this SDK's own. A shell that reaches the gateway at all has it set.
 //
-// The two WRITES are deliberate no-ops, not failures. `User.siteName` and
-// `User.onboardingData` exist so a multi-tenant deployment can remember
+// The two WRITES are deliberate no-ops, not failures. `User.siteName`
+// exists so a multi-tenant deployment can remember
 // which of many backends a user belongs to; where there is exactly one
 // backend the row would record a constant. The authoritative user record
 // lives on the tenant site either way, reached through the gateway, and

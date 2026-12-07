@@ -1,3 +1,11 @@
+## 1.33.0
+
+* chore(chat): no chat saving in the shell (Ray 2026-12-07). The chat route
+  no longer saves, reads or deletes chats in Postgres, `/chat/<id>` opens
+  with no stored history, and the `/api/history` routes and the unused
+  `app/actions/ai/onboarding.ts` are removed. Chats and onboarding live in
+  the shared Sticks engine. Pairs with auth_sdk 1.16.0.
+
 ## 1.32.0
 
 * feat(register): paid-plan web sign-ups pay with PayFast first (Ray 2026-11-27:
