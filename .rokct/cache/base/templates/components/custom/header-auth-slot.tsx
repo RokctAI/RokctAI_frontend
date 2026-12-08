@@ -37,6 +37,7 @@ import {
   loadHeaderAuth,
   type HeaderAuthProps,
 } from "@/components/custom/landing/header-auth";
+import { loadHeaderMenu } from "@/components/custom/landing/header-menu";
 
 export type {
   HeaderAuthClasses,
@@ -51,7 +52,11 @@ export const HeaderAuthSlot: React.ComponentType<HeaderAuthProps> =
   HEADER_AUTH.length === 0
     ? NoHeaderAuth
     : dynamic<HeaderAuthProps>(() =>
-        loadHeaderAuth().then((Pair) => ({ default: Pair ?? NoHeaderAuth })),
+        // 1.73.1: a menu that says `auth: false` gets no pair, decided here
+        // so the server HTML never carries it (1.73.0 hid it after mount).
+        Promise.all([loadHeaderAuth(), loadHeaderMenu()]).then(([Pair, menu]) => ({
+          default: menu?.auth === false ? NoHeaderAuth : (Pair ?? NoHeaderAuth),
+        })),
       );
 
 export default HeaderAuthSlot;

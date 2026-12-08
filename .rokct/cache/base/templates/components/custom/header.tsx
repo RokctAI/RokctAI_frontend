@@ -671,17 +671,6 @@ export function Header({
   // a visitor with no session) or nothing fills the slot (1.60.0), so the
   // burger has something to open whenever there is anything. Spelled out so
   // the rule is visible: a header with no menu AND no auth hides it.
-  // 1.73.0: a home SDK whose menu says `auth: false` draws no pair.
-  const [menuHidesAuth, setMenuHidesAuth] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    loadHeaderMenu().then((menu) => {
-      if (!cancelled) setMenuHidesAuth(menu?.auth === false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
   const hasAuth = !!user || (hasHeaderAuth() && showsHeaderAuth(dataMode));
   const showBurger = hasMenu || hasAuth;
 
@@ -713,7 +702,7 @@ export function Header({
     <Link href={dashboardUrl} className={AUTH_OUTLINE}>
       {t("common.dashboard")}
     </Link>
-  ) : !hasAuth || menuHidesAuth ? null : (
+  ) : !hasAuth ? null : (
     <HeaderAuthSlot
       variant="bar"
       loginUrl={loginUrl}
@@ -849,7 +838,7 @@ export function Header({
             >
               {t("common.dashboard")}
             </Link>
-          ) : !hasAuth || menuHidesAuth ? null : (
+          ) : !hasAuth ? null : (
             <HeaderAuthSlot
               variant="panel"
               loginUrl={loginUrl}
