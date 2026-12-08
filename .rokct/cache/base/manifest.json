@@ -1,6 +1,7 @@
 {
   "name": "base_sdk",
-  "version": "1.72.0",
+  "version": "1.73.0",
+  "_comment_version_1_73_0": "1.72.0 -> 1.73.0: HeaderMenu gains optional `auth` (Ray, 2026-12-08: rokct.ai is a corporate site and loses login and signup). header.tsx reads the registered menu once and, when it says auth: false, draws no Log in / Sign up pair on the bar or in the burger panel, whichever SDK registered it. Absent or true draws the pair as before, so every other shell is unchanged.",
   "_comment_version_1_70_0": "1.69.0 -> 1.70.0: the Cortex Media credit link defaults to https://cortexagency.co (Ray, 2026-11-21). NEXT_PUBLIC_CORTEX_MEDIA_URL still overrides it. Nothing to install.",
   "_comment_version_1_69_0": "1.68.0 -> 1.69.0: the footer credit maker is CORTEX, not Cortex Media (Ray 2026-11-21: \"There is no cortex media\"). Nothing to install.",
   "_comment_version_1_67_0": "1.66.0 -> 1.67.0: shared scroll entrance on every landing (Ray, 2026-11-22). New app/styles/rokct-rise.css, imported by app/landing/page.tsx: section content rises and fades in on scroll (CSS scroll timeline, reduced motion respected). Skipped where a home SDK already animates (Sticks, Supacharge, Juvo, Cortex Media, Polaris); opt out with class rk-no-rise.",

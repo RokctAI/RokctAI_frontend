@@ -1,0 +1,36 @@
+/* usesticks.com/funding (agent_sdk 1.37.0): the list and detail pages, on the landing's tokens. */
+.stx.fund .hero h1{max-width:16ch}
+.stx.fund .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.stx .fund-grid{display:grid;gap:16px;margin-top:24px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.stx .fund-card{position:relative;box-shadow:none;border:2px solid var(--ink);padding-right:64px}
+.stx .fund-card .fund-about{color:inherit;text-decoration:none}
+.stx .fund-card .fund-about b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:clamp(18px,1.6vw,22px)}
+.stx .fund-card .fund-about:hover b{text-decoration:underline}
+.stx .fund-share{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:999px;border:2px solid #1C1C1C;display:grid;place-items:center;color:#1C1C1C;font-size:18px}
+.stx .fund-share:hover{background:#1C1C1C;color:#fff}
+.stx .fund-more{display:flex;justify-content:center;margin-top:24px;gap:12px;flex-wrap:wrap}
+.stx .fund-empty{margin-top:16px}
+.stx .fund-facts{display:grid;gap:14px;margin-top:28px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.stx .fund-facts div{border-top:2px solid var(--ink);padding-top:10px}
+.stx .fund-facts dt{font:900 12px var(--display);letter-spacing:.06em;text-transform:uppercase}
+.stx .fund-facts dd{margin:4px 0 0;overflow-wrap:anywhere}
+.stx .fund-docs{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.stx .fund-docs a{color:inherit;font-weight:800;overflow-wrap:anywhere}
+.stx .fund-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.stx .fund-sharebox{display:grid;gap:16px;max-width:520px}
+.stx .fund-sharebox img{width:100%;height:auto;border-radius:22px}
+.stx .fund-card .fund-ref{color:#45423C;text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+.stx #item-h{font-size:clamp(34px,7vw,72px);overflow-wrap:anywhere;max-width:22ch}
+
+/* A Stick offers help: slides up, never on load. */
+.fund-offer{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;gap:14px;align-items:flex-start;max-width:380px;background:#fff;border:3px solid #1E1A17;border-radius:18px;padding:16px 18px;box-shadow:6px 6px 0 #1E1A17;animation:fund-offer-up .45s ease-out}
+.fund-offer .fo-who{font-size:13px;font-weight:700;opacity:.7;margin:0}
+.fund-offer .fo-ask{font-size:17px;font-weight:800;margin:4px 0 12px;line-height:1.3}
+.fund-offer .fo-btns{display:flex;gap:8px}
+@keyframes fund-offer-up{from{transform:translateY(120%);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.fund-offer{animation:none}}
+@media(max-width:600px){.fund-offer{left:12px;right:12px;bottom:12px;max-width:none}}
+.fund-back{display:inline-block;margin-bottom:14px;font-weight:700;color:inherit;text-decoration:none}.fund-back:hover{text-decoration:underline}
+/* Ray 2026-12-08: "don't" underlined in red like a pen stroke. */
+.stx .pen{position:relative;white-space:nowrap}
+.stx .pen::after{content:"";position:absolute;left:-4%;right:-6%;bottom:-.28em;height:.42em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9 C 30 4, 60 3, 118 6 M8 12 C 40 8, 80 8, 112 10' fill='none' stroke='%23D7261E' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}

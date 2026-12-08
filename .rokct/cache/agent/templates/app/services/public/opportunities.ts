@@ -15,15 +15,14 @@
  */
 
 // Provided by agent_sdk's Next.js half (templates/app/services/public/
-// opportunities.ts), installed to app/services/public/opportunities.ts in the
-// host. The landing hero (components/custom/hero.tsx) imports
-// OpportunityPublicService and Opportunity from here for its opportunity
-// search, and the /opportunities pages (agent_sdk 1.21.1) read their rows
-// through rows() and bySlug(), so both go backend first and GitHub's
-// published/api only as the fallback. platformCall comes from base_sdk's platform gateway, which is
-// listed under this manifest's requires.
-
-import { platformCall } from "@/app/services/base/platform-gateway";
+// opportunities.ts). The usesticks.com/funding pages and rokct.ai's landing
+// search read the public RokctAI/opportunities feed (published/api/<type>.json)
+// straight from GitHub (agent_sdk 1.37.1). The old backend read
+// (control:get_public_opportunities) is gone: it lived only in the frozen
+// Frappe module and was fed by a sync that no longer runs.
+//
+// tenders.json is several MB, over Next's 2 MB fetch cache, so each kind is
+// kept in this server's memory for an hour instead.
 
 export interface Opportunity {
   title: string;
@@ -44,9 +43,9 @@ function cleanTitle(title: string): string {
     .replace(/^Equity Opportunity:\s*/i, "Equity: ");
 }
 
-// GitHub's published/api, read only when the backend returns nothing.
-const PUBLISHED_API =
-  "https://raw.githubusercontent.com/RokctAI/opportunities/main/published/api";
+const PUBLISHED_API = "https://raw.githubusercontent.com/RokctAI/opportunities/main/published/api";
+const KEEP_MS = 60 * 60 * 1000;
+const kept = new Map<string, { at: number; rows: Record<string, any>[] }>();
 
 function asRows(result: any): Record<string, any>[] {
   const rows = result?.data ?? result;
@@ -54,104 +53,39 @@ function asRows(result: any): Record<string, any>[] {
 }
 
 async function publishedRows(type: string): Promise<Record<string, any>[]> {
+  const hit = kept.get(type);
+  if (hit && Date.now() - hit.at < KEEP_MS) return hit.rows;
   try {
-    const res = await fetch(`${PUBLISHED_API}/${type}.json`, {
-      next: { revalidate: 3600 },
-    } as RequestInit);
-    return res.ok ? asRows(await res.json()) : [];
+    const res = await fetch(`${PUBLISHED_API}/${type}.json`, { cache: "no-store" });
+    if (!res.ok) return hit?.rows ?? [];
+    const rows = asRows(await res.json());
+    kept.set(type, { at: Date.now(), rows });
+    return rows;
   } catch {
-    return [];
-  }
-}
-
-async function backendRows(type: string, filters?: Record<string, unknown>) {
-  try {
-    return asRows(
-      await platformCall<any>(
-        "control:get_public_opportunities",
-        JSON.stringify({
-          opportunity_type: type,
-          ...(filters ? { filters: JSON.stringify(filters) } : {}),
-        }),
-        { method: "GET", fetchOptions: { next: { revalidate: 60 } } },
-      ),
-    );
-  } catch {
-    return [];
+    return hit?.rows ?? [];
   }
 }
 
 export class OpportunityPublicService {
-  // Every published row of a type: the backend, else GitHub's published/api.
+  /** Every published row of a type. */
   static async rows(type: string): Promise<Record<string, any>[]> {
-    const rows = await backendRows(type);
-    return rows.length > 0 ? rows : publishedRows(type);
+    return publishedRows(type);
   }
 
-  // The published row for a slug, or null: the backend's slug filter first,
-  // else the same row from GitHub's published/api.
+  /** The published row for a slug, or null. */
   static async bySlug(type: string, slug: string): Promise<Record<string, any> | null> {
-    const hit = (rows: Record<string, any>[]) => rows.find((r) => r && r.slug === slug) ?? null;
-    return hit(await backendRows(type, { slug })) ?? hit(await publishedRows(type));
+    return (await publishedRows(type)).find((r) => r && r.slug === slug) ?? null;
   }
 
+  /** Rows whose title holds the query, for rokct.ai's landing search. */
   static async search(query: string) {
-    const types = ["tenders", "grants", "equity"];
-
-    // ── 1. Original backend fetch (unchanged) ──────────────────────────────
-    const results = await Promise.all(
-      types.map((type) =>
-        platformCall<any>(
-          "control:get_public_opportunities",
-          JSON.stringify({
-            opportunity_type: type,
-            filters: JSON.stringify({ title: ["like", `%${query}%`] }),
-          }),
-          { method: "GET", fetchOptions: { next: { revalidate: 60 } } },
-        ),
-      ),
-    );
-
-    const tenders = (results[0]?.data ?? results[0] ?? []) as Opportunity[];
-    const grants = (results[1]?.data ?? results[1] ?? []) as Opportunity[];
-    const equity = (results[2]?.data ?? results[2] ?? []) as Opportunity[];
-
-    const clean = (opps: Opportunity[]) =>
-      opps.map((o) => ({ ...o, title: cleanTitle(o.title) }));
-
-    // ── 2. If backend returned data, use it ────────────────────────────────
-    const hasData =
-      tenders.length > 0 || grants.length > 0 || equity.length > 0;
-    if (hasData) {
-      return {
-        tenders: clean(tenders),
-        grants: clean(grants),
-        equity: clean(equity),
-      };
-    }
-
-    // ── 3. Backend unavailable / empty — fall back to GitHub-cached data ───
-    try {
-      const base =
-        typeof window !== "undefined"
-          ? ""
-          : process.env.VERCEL_URL
-            ? `https://${process.env.VERCEL_URL}`
-            : `http://localhost:${process.env.PORT ?? 3000}`;
-
-      const res = await fetch(
-        `${base}/api/opportunities/search?q=${encodeURIComponent(query)}`,
-        { cache: "no-store" },
-      );
-      if (!res.ok) throw new Error("fallback failed");
-      const data = await res.json();
-      return {
-        tenders: clean((data.tenders ?? []) as Opportunity[]),
-        grants: clean((data.grants ?? []) as Opportunity[]),
-        equity: clean((data.equity ?? []) as Opportunity[]),
-      };
-    } catch {
-      return { tenders: [], grants: [], equity: [] };
-    }
+    const q = query.trim().toLowerCase();
+    const find = async (type: string) =>
+      (await publishedRows(type))
+        .filter((r) => r && r.slug && String(r.title ?? "").toLowerCase().includes(q))
+        .slice(0, 20)
+        .map((r) => ({ ...r, title: cleanTitle(String(r.title ?? r.slug)) }) as Opportunity);
+    const [tenders, grants, equity] = await Promise.all([find("tenders"), find("grants"), find("equity")]);
+    return { tenders, grants, equity };
   }
 }

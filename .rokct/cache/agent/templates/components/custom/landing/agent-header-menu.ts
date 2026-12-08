@@ -118,19 +118,12 @@ import {
   BRANDING_COUNTRY_Y_OFFSET,
   getBrandingSync,
 } from "@/app/config/platform";
-import t from "@/app/lib/i18n";
 
 /** The redesign's yellow R tile, installed under public/landing/agent/. */
 export const RK_MARK = "/landing/agent/rk-mark.svg";
 
 /** The in-page links, in the header's order: section ids from the redesign's meta.nav. */
-export const RK_HEADER_ANCHORS = ["divisions", "platform", "products", "opportunities", "investors"] as const;
-
-/** `t(key)`, or `fallback` when the dictionary has no such key. */
-function word(key: string, fallback: string): string {
-  const value = t(key);
-  return value && value !== key ? value : fallback;
-}
+export const RK_HEADER_ANCHORS = ["divisions", "platform", "products", "investors"] as const;
 
 /** The superscript style getGuestBranding() writes into the cache, for a code that did not come from it. */
 export const BRANDING_CODE_STYLE: Record<string, string | number> = {
@@ -201,14 +194,9 @@ const AGENT_HEADER_MENU: HeaderMenu = {
   anchors: [...RK_HEADER_ANCHORS],
   links: [],
   groups: [],
-  actions: [
-    {
-      id: "start",
-      label: word("header.start_with_rokct", "Start with ROKCT"),
-      href: "/register",
-      variant: "primary",
-    },
-  ],
+  actions: [],
+  // Ray 2026-12-08: rokct.ai is a corporate site; no Log in / Sign up.
+  auth: false,
 };
 
 export default AGENT_HEADER_MENU;

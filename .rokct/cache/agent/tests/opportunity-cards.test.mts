@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  bidHref, cardForSlug, cardFromRow, isClosed, isOpportunityKind, isValidSlug, openSummaries, parseDate, summariesFromRows,
+  aboutOf, cardForSlug, cardFromRow, isClosed, isOpportunityKind, isValidSlug, isReferenceOnly, opportunityHref, fundingUrl, openSummaries, parseDate, summariesFromRows,
 } from './agent-opportunity-cards.ts';
 
 describe('agent-opportunity-cards', () => {
@@ -62,15 +62,30 @@ describe('agent-opportunity-cards', () => {
     assert.ok(!isClosed('2026-09-29', now));
     assert.ok(!isClosed(null, now));
     const rows = [
-      { kind: 'grants', slug: 'a', title: 'A', organization: null, deadline: '2026-01-01' },
-      { kind: 'grants', slug: 'b', title: 'B', organization: null, deadline: null },
-      { kind: 'grants', slug: 'c', title: 'C', organization: null, deadline: '2026-12-01' },
-      { kind: 'grants', slug: 'd', title: 'D', organization: null, deadline: '2026-10-01' },
+      { kind: 'grants', slug: 'a', title: 'A', organization: null, deadline: '2026-01-01', about: 'A', reference: '' },
+      { kind: 'grants', slug: 'b', title: 'B', organization: null, deadline: null, about: 'B', reference: '' },
+      { kind: 'grants', slug: 'c', title: 'C', organization: null, deadline: '2026-12-01', about: 'C', reference: '' },
+      { kind: 'grants', slug: 'd', title: 'D', organization: null, deadline: '2026-10-01', about: 'D', reference: '' },
     ] as const;
     assert.deepEqual(openSummaries([...rows], now, 'c').map((r) => r.slug), ['d', 'b']);
   });
 
-  it('sends a tender bid through sign-up and back to the tender', () => {
-    assert.equal(bidHref('ABC 12/2026'), '/register?next=%2Fopportunities%2Ftenders%2FABC%252012%252F2026');
+  it('links to usesticks.com/funding (Ray 2026-12-08)', () => {
+    assert.equal(opportunityHref('tenders', 'ABC 12/2026'), '/funding/tenders/ABC%2012%2F2026');
+    assert.equal(fundingUrl('grants', 'x'), 'https://usesticks.com/funding/grants/x');
+    assert.equal(fundingUrl(), 'https://usesticks.com/funding');
+  });
+
+  it('leads with what a tender is about, never the bare number', () => {
+    for (const t of ['TNPA/2026/06/0004/114472/RFP', 'E2420GXPOU Regret', 'DSTI001-2026']) assert.ok(isReferenceOnly(t), t);
+    assert.ok(!isReferenceOnly('Supply and delivery of tools'));
+    assert.deepEqual(aboutOf('tenders', { title: 'Tender Opportunity: DSTI001-2026', about: 'Cleaning of offices in Pretoria' }),
+      { about: 'Cleaning of offices in Pretoria', reference: 'DSTI001-2026' });
+    assert.deepEqual(aboutOf('tenders', { title: 'Tender Opportunity: TNPA/2026/06/0004/114472/RFP', category: 'Transportation and storage', place_required: 'PORT OF CAPE TOWN - Cape Town' }),
+      { about: 'Transportation and storage, Port Of Cape Town', reference: 'TNPA/2026/06/0004/114472/RFP' });
+    assert.deepEqual(aboutOf('tenders', { title: 'Tender Opportunity: RFQ25 Supply and delivery of Working tools of trade (pdf)' }),
+      { about: 'Supply and delivery of Working tools of trade', reference: 'RFQ25' });
+    assert.deepEqual(aboutOf('equity', { title: 'Equity Opportunity: 20VC', funding_type: 'Seed', industry: 'Tech', country: 'UK' }),
+      { about: '20VC', reference: 'Seed · Tech · UK' });
   });
 });

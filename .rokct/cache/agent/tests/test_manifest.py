@@ -377,12 +377,12 @@ class TestRegisterInjection(unittest.TestCase):
         code = re.sub(r"^\s*//.*$", "", src, flags=re.M)
         for gone in ("CHROME_WEB_STORE_MARK", "add-extension", "chromewebstore", "/brand/marks/", "Chrome"):
             self.assertNotIn(gone, code)
-        start = src.index('id: "start",')
-        end = src.index("}", start)
-        self.assertIn('label: word("header.start_with_rokct", "Start with ROKCT"),', src[start:end])
-        self.assertIn('href: "/register",', src[start:end])
-        self.assertIn('variant: "primary",', src[start:end])
-        self.assertEqual(code.count('id: "'), 1, "one action, and no link or group")
+        # 1.39.0 (Ray, 2026-12-08): rokct.ai is a corporate site, so no
+        # sign-up action and base's Log in / Sign up pair is turned off.
+        self.assertIn("  actions: [],", src)
+        self.assertIn("  auth: false,", src)
+        self.assertNotIn("/register", code)
+        self.assertEqual(code.count('id: "'), 0, "no action, link or group")
         self.assertTrue(os.path.isfile(os.path.join(PUBLIC, "landing", "agent", "rk-mark.svg")))
 
     def test_marks_are_base_sdks_not_this_sdks(self):
@@ -460,7 +460,7 @@ class TestRegisterInjection(unittest.TestCase):
         self.assertIn("collapse: { delayMs: 1500, code: brandingCode },", brand)
         self.assertNotIn("badge: true", brand)
         # 1.29.0: the corporate home's anchors (rokct-corporate.tsx RC_ANCHORS).
-        self.assertIn('export const RK_HEADER_ANCHORS = ["divisions", "platform", "products", "opportunities", "investors"] as const;', src)
+        self.assertIn('export const RK_HEADER_ANCHORS = ["divisions", "platform", "products", "investors"] as const;', src)
         # The code comes from the shell's branding cache, as the old header
         # read it, then the visitor's time zone; never a network call.
         self.assertIn("getBrandingSync,", src)
@@ -477,7 +477,7 @@ class TestRegisterInjection(unittest.TestCase):
         self.assertIn("top: BRANDING_COUNTRY_Y_OFFSET,", src)
         # Each anchor is a section this SDK registers, with the header label.
         corp = read(os.path.join(CUSTOM, "rokct-corporate.tsx"))
-        for key in ("divisions", "platform", "products", "opportunities", "investors"):
+        for key in ("divisions", "platform", "products", "investors"):
             self.assertRegex(corp, rf'\b{key}: "{key}"', key)
             self.assertIn(f"{{ id: RC_ANCHORS.{key}, label:", corp)
 
@@ -758,10 +758,10 @@ DOTTED_CONTROL_CMD = re.compile(r"\.call\(\s*[\"'`]control\.(?:control\.)?api\."
 CONTROL_CMDS = {}
 CONTROL_CMDS_OF_OTHER_MODULES = {
     "control:log_frontend_error": "core telemetry/frappe manifest",
-    "control:get_public_opportunities": "corporate tender/frappe manifest",
     "control:provision_service_subscription": "control/hooks.py override_whitelisted_methods",
     "control:provision_new_tenant": "control/hooks.py override_whitelisted_methods",
     "control:get_pricing_metadata": "control/hooks.py override_whitelisted_methods (allow_guest)",
+    "control:get_subscription_plans": "control/hooks.py override_whitelisted_methods (allow_guest)",
     "control:onboarding_state": "control onboarding/pulsar cmds_ported.py (guest)",
     "control:payfast_signup_status": "control fleet/pulsar cmds_ported.py (guest)",
     "control:onboarding_verify_pin": "control onboarding/pulsar cmds_ported.py (guest, control#272)",
@@ -1118,11 +1118,10 @@ class TestNavLinks(unittest.TestCase):
         self.assertEqual(len(re.findall(r"^export\b", root, re.M)), 1, "the root page exports more than its default; forward it")
 
     def test_every_header_href_is_an_anchor_an_https_url_or_an_installed_route(self):
-        # 1.24.0: the one href is the call to action, sign-up; the five
-        # in-page links are `anchors`, resolved by base against the page.
+        # 1.39.0: no href at all (rokct.ai is corporate, no sign-up); the
+        # four in-page links are `anchors`, resolved by base against the page.
         hrefs = authored_hrefs(HEADER_MENU)
-        self.assertEqual(hrefs, ["/register"])
-        self.assertIn("/register", self.routes)
+        self.assertEqual(hrefs, [])
         dead = self.dead_hrefs(hrefs)
         self.assertEqual(
             dead, set(KNOWN_DEAD_HREFS),

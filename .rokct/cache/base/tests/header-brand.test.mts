@@ -766,7 +766,7 @@ describe('showsHeaderAuth (1.38.0)', () => {
     // 1.60.0: and only when a pair is registered in the header auth slot.
     assert.match(header, /const hasAuth = !!user \|\| \(hasHeaderAuth\(\) && showsHeaderAuth\(dataMode\)\);/);
     // Once for the desktop `auth` element, once for the stacked panel.
-    assert.equal(header.split('!hasAuth ? null :').length - 1, 2);
+    assert.equal(header.split('!hasAuth || menuHidesAuth ? null :').length - 1, 2);
     // The "use client" header never imports the server-only reader.
     assert.doesNotMatch(header, /read-site-data/);
   });

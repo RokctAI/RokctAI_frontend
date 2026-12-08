@@ -354,6 +354,13 @@ export interface HeaderMenu {
    * exactly as before.
    */
   brand?: HeaderBrand;
+  /**
+   * Whether the header draws the registered Log in / Sign up pair (since
+   * 1.73.0; Ray, 2026-12-08: rokct.ai is a corporate site and loses login
+   * and signup). `false` hides the pair on the bar and in the burger panel
+   * whatever SDK registered it; absent or `true` draws it as before.
+   */
+  auth?: boolean;
 }
 
 /**

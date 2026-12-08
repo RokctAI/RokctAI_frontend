@@ -26,6 +26,7 @@
 // them. Heads only and no props, so a role is never told by an object.
 
 
+import type { ReactNode } from "react";
 import type { StickKey } from "./sticks-landing-config";
 
 const INK = "#1B1916";
@@ -180,6 +181,59 @@ function Dot({ x, y, r = 4.5 }: { x: number; y: number; r?: number }) {
   return <circle cx={x} cy={y} r={r} fill={BODY_INK} />;
 }
 
+/**
+ * An open waving hand (Ray, 2026-12-08: "wave with fingers open"): a palm
+ * and five spread fingers, pointing along the arm from (fx,fy) to (x,y).
+ * Only the waving arm gets it; resting hands stay a dot.
+ */
+function OpenHand({ x, y, fx, fy }: { x: number; y: number; fx: number; fy: number }) {
+  const a = Math.atan2(y - fy, x - fx);
+  const fingers = [-70, -32, -8, 16, 40].map((deg, i) => {
+    const r = a + (deg * Math.PI) / 180;
+    const len = i === 0 ? 10 : 15;
+    const sx = x + Math.cos(r) * 5, sy = y + Math.sin(r) * 5;
+    return `M${sx.toFixed(1)} ${sy.toFixed(1)} l${(Math.cos(r) * len).toFixed(1)} ${(Math.sin(r) * len).toFixed(1)}`;
+  });
+  return (
+    <>
+      <Dot x={x} y={y} r={7} />
+      <Line d={fingers.join(" ")} w={3.4} />
+    </>
+  );
+}
+
+/**
+ * A waving arm (Ray, 2026-12-08: "let the hand go up and open"). At rest it
+ * is the normal hanging arm with a closed hand. The wave swaps in a raised
+ * arm bent at the elbow, forearm up and hand open, and the forearm sways
+ * from the elbow. CSS (sx-down / sx-up / sx-fore) times the swap.
+ */
+function WaveArm({ on, side, d, x, y }: { on: boolean; side: "l" | "r"; d: string; x: number; y: number }) {
+  const down = (
+    <>
+      <Line d={d} />
+      <Dot x={x} y={y} />
+    </>
+  );
+  if (!on) return down;
+  const s = side === "l" ? -1 : 1;
+  const sx = side === "l" ? 76 : 124;
+  const ex = sx + s * 40, ey = 150;
+  const hx = ex - s * 2, hy = 110;
+  return (
+    <>
+      <g className={`sx-g sx-down`}>{down}</g>
+      <g className={`sx-g sx-up`}>
+        <Line d={`M${sx} 134 Q${sx + s * 22} 150 ${ex} ${ey}`} />
+        <g className={`sx-g sx-fore-${side}`}>
+          <Line d={`M${ex} ${ey} L${hx} ${hy + 6}`} />
+          <OpenHand x={hx} y={hy} fx={ex} fy={ey} />
+        </g>
+      </g>
+    </>
+  );
+}
+
 /** The app's two-tone fill: the colour, then its shade on the last 30%. */
 function Split({ id, a, b }: { id: string; a: string; b: string }) {
   return (
@@ -302,7 +356,13 @@ function Prop({ prop, label }: { prop: StickProp; label?: string }) {
   }
 }
 
-function Arms({ look, pose }: { look: StickLook; pose: StickPose }) {
+/** Wraps one arm in a group the landing CSS can move about its shoulder (role cards). */
+function G({ on, k, children }: { on: boolean; k: string; children: ReactNode }) {
+  return on ? <g className={`sx-g sx-${k}`}>{children}</g> : <>{children}</>;
+}
+
+function Arms({ look, pose, gesture = false }: { look: StickLook; pose: StickPose; gesture?: boolean }) {
+  const g = gesture;
   if (pose === "push") {
     return (
       <>
@@ -338,18 +398,19 @@ function Arms({ look, pose }: { look: StickLook; pose: StickPose }) {
     case "laptop":
       return (
         <>
-          <Prop prop={look.prop} />
-          <Line d="M76 134 Q62 156 64 170" />
-        <Dot x={64} y={170} />
-          <Line d="M124 134 Q138 156 128 168" />
-        <Dot x={128} y={168} />
+          <G on={g} k="type">
+            <Prop prop={look.prop} />
+            <Line d="M76 134 Q62 156 64 170" />
+            <Dot x={64} y={170} />
+            <Line d="M124 134 Q138 156 128 168" />
+            <Dot x={128} y={168} />
+          </G>
         </>
       );
     case "phone":
       return (
         <>
-          <Line d="M76 134 Q62 160 68 186" />
-        <Dot x={68} y={187} />
+          <WaveArm on={g} side="l" d="M76 134 Q62 160 68 186" x={68} y={187} />
           <Line d="M124 134 Q152 128 148 102" />
         <Dot x={148} y={100} />
           <Prop prop="phone" />
@@ -361,8 +422,7 @@ function Arms({ look, pose }: { look: StickLook; pose: StickPose }) {
           <Prop prop="notebook" />
           <Line d="M76 134 Q64 158 66 170" />
         <Dot x={66} y={171} />
-          <Line d="M124 134 Q130 168 128 196" />
-        <Dot x={128} y={197} />
+          <WaveArm on={g} side="r" d="M124 134 Q130 168 128 196" x={128} y={197} />
         </>
       );
     case "clipboard":
@@ -371,16 +431,17 @@ function Arms({ look, pose }: { look: StickLook; pose: StickPose }) {
           <Prop prop="clipboard" />
           <Line d="M76 134 Q64 158 66 170" />
         <Dot x={66} y={171} />
-          <Line d="M124 132 Q158 124 166 96" />
-        <Dot x={167} y={93} />
-          <Line d="M164 90 l-3 -7 M168 89 l0 -8 M172 91 l3 -7" w={3} />
+          <G on={g} k="write">
+            <Line d="M124 132 Q158 124 166 96" />
+            <Dot x={167} y={93} />
+            <Line d="M164 90 l-3 -7 M168 89 l0 -8 M172 91 l3 -7" w={3} />
+          </G>
         </>
       );
     case "coffee":
       return (
         <>
-          <Line d="M76 134 Q66 168 72 196" />
-        <Dot x={72} y={197} />
+          <WaveArm on={g} side="l" d="M76 134 Q66 168 72 196" x={72} y={197} />
           <Line d="M124 134 Q134 160 142 160" />
         <Dot x={143} y={160} />
           <Prop prop="coffee" />
@@ -389,10 +450,9 @@ function Arms({ look, pose }: { look: StickLook; pose: StickPose }) {
     default:
       return (
         <>
-          <Line d="M76 134 Q70 168 72 196" />
-        <Dot x={72} y={197} />
+          <WaveArm on={g} side="l" d="M76 134 Q70 168 72 196" x={72} y={197} />
           <Line d="M124 134 Q130 168 128 196" />
-        <Dot x={128} y={197} />
+          <Dot x={128} y={197} />
         </>
       );
   }
@@ -496,6 +556,7 @@ export function StickBody({
   facing = 0,
   walk,
   hunch = 0,
+  gesture = false,
   id,
 }: {
   look: StickLook;
@@ -506,6 +567,8 @@ export function StickBody({
   walk?: number;
   /** Bends everything above the hips forward, in radians. */
   hunch?: number;
+  /** Role cards: one arm waves, types or writes, and the head nods (landing CSS .sx-*). */
+  gesture?: boolean;
   id: string;
 }) {
   const side = facing !== 0 ? facing : pose === "push" ? 1 : pose === "back" ? -1 : 0;
@@ -515,8 +578,10 @@ export function StickBody({
       <Legs look={look} walk={walk} />
       <g transform={bend}>
         <Torso look={look} id={id} />
-        <Arms look={look} pose={pose} />
-        <Head look={look} mood={mood} side={side} id={id} />
+        <Arms look={look} pose={pose} gesture={gesture} />
+        <G on={gesture} k="head">
+          <Head look={look} mood={mood} side={side} id={id} />
+        </G>
       </g>
     </g>
   );
@@ -528,16 +593,18 @@ export function StickFigure({
   mood = "happy",
   id,
   className,
+  gesture = false,
 }: {
   look: StickLook;
   mood?: BodyMood;
   id: string;
   className?: string;
+  gesture?: boolean;
 }) {
   return (
-    <svg viewBox="36 14 148 260" className={className} aria-hidden="true" focusable="false">
+    <svg viewBox={gesture ? "8 14 184 260" : "36 14 148 260"} className={className} aria-hidden="true" focusable="false">
       <ellipse cx="100" cy="267" rx="40" ry="6" fill="#000" opacity=".12" />
-      <StickBody look={look} mood={mood} id={id} />
+      <StickBody look={look} mood={mood} id={id} gesture={gesture} />
     </svg>
   );
 }
