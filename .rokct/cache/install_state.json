@@ -19,7 +19,7 @@
       }
     },
     "base_sdk": {
-      "version": "1.73.0",
+      "version": "1.73.1",
       "files": {
         "app/services/base/tenant-hosts.ts": "5747aee367894b842945b32baa5f3717245836b417d5bd979878fe1341b9a9aa",
         "app/services/base/index.ts": "d63cf8929c1a0e97915e4ab221150b20611d67942e2185c03195dc23745c1e33",
@@ -42,9 +42,9 @@
         "app/link-workspace/page.tsx": "54377344cba25ada1e8f3060239b3873ffbfebeb6b7b89740d4c269dc17364f3",
         "components/custom/network-strip.tsx": "81d78fa68f736de8c36af863c039cc56671fea0f704d4c2ed91c1b11a5a55737",
         "components/custom/header-menu.tsx": "77a0edcc795d9495b6aa4fd8094ef7903a9cbd3e0fb1abb7644a4727bd65d5a0",
-        "components/custom/header.tsx": "3b2de7219cbd9c47c9606580c788f9e6093924a3be75cd733e8b0a1b5347b2cb",
+        "components/custom/header.tsx": "4ac9684abbd01e4998e2ec0dbe43f56b5b36fae00562889ed567abbed72eaa3f",
         "components/custom/language-toggle.tsx": "51eb766cc728a0c6eca387a614ff735d3e9e82a2e27b684ece79f7eece56e43b",
-        "components/custom/header-auth-slot.tsx": "d74e630a6eceaa77ae69549f61aca09f5d0c3ffef3dbbb660c8867e8663da452",
+        "components/custom/header-auth-slot.tsx": "a08bbae018e9b9f6d6c70982be75486d7229b438c96de8590b9bbfa3e62347f1",
         "components/custom/theme-provider.tsx": "c7614c47a7b9718b71d5bca55df56b8cd872e6dded5631bdd2c77dda50d8993d",
         "components/custom/theme-provider.client.tsx": "f5dee8de14837d7c25b23a6e2880a8726808e4b03f286706ff1b04c0014e3a45",
         "components/custom/site-theme.tsx": "a79af4848b978e8a830300ef14407cad2aadad5452ad1bcc77573bdb1797b6c4",

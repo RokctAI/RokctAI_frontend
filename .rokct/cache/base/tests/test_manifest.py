@@ -1027,7 +1027,7 @@ class TestManifest(unittest.TestCase):
         self.assertIn("dataMode?: SiteDataMode;", header)
         # 1.60.0: and only when a pair is registered in the slot.
         self.assertIn("const hasAuth = !!user || (hasHeaderAuth() && showsHeaderAuth(dataMode));", header)
-        self.assertEqual(header.count("!hasAuth || menuHidesAuth ? null :"), 2, "the desktop element and the stacked panel")
+        self.assertEqual(header.count("!hasAuth ? null :"), 2, "the desktop element and the stacked panel")
         content = read(LANDING_CONTENT)
         self.assertIn('import type { SiteDataMode } from "@/lib/site-data/kinds";', content)
         self.assertIn("dataMode?: SiteDataMode;", content)
@@ -1061,7 +1061,8 @@ class TestManifest(unittest.TestCase):
         self.assertTrue(slot.lstrip().startswith("/*"))
         self.assertIn('"use client";', slot)
         self.assertIn("HEADER_AUTH.length === 0\n    ? NoHeaderAuth\n    : dynamic<HeaderAuthProps>(", slot)
-        self.assertIn("loadHeaderAuth().then((Pair) => ({ default: Pair ?? NoHeaderAuth }))", slot)
+        self.assertIn("Promise.all([loadHeaderAuth(), loadHeaderMenu()]).then(([Pair, menu]) => ({", slot)
+        self.assertIn("default: menu?.auth === false ? NoHeaderAuth : (Pair ?? NoHeaderAuth),", slot)
         installs = {e["to"]: e["from"] for e in load_manifest()["installs"]}
         self.assertEqual(installs["components/custom/header-auth-slot.tsx"],
                          "templates/components/custom/header-auth-slot.tsx")

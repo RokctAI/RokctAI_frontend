@@ -1,6 +1,7 @@
 {
   "name": "base_sdk",
-  "version": "1.73.0",
+  "version": "1.73.1",
+  "_comment_version_1_73_1": "1.73.0 -> 1.73.1: the auth: false rule moves into HeaderAuthSlot's loader (with the registered menu), so the server HTML of a shell that turns the pair off never carries Log in / Sign up; 1.73.0 hid it only after mount.",
   "_comment_version_1_73_0": "1.72.0 -> 1.73.0: HeaderMenu gains optional `auth` (Ray, 2026-12-08: rokct.ai is a corporate site and loses login and signup). header.tsx reads the registered menu once and, when it says auth: false, draws no Log in / Sign up pair on the bar or in the burger panel, whichever SDK registered it. Absent or true draws the pair as before, so every other shell is unchanged.",
   "_comment_version_1_70_0": "1.69.0 -> 1.70.0: the Cortex Media credit link defaults to https://cortexagency.co (Ray, 2026-11-21). NEXT_PUBLIC_CORTEX_MEDIA_URL still overrides it. Nothing to install.",
   "_comment_version_1_69_0": "1.68.0 -> 1.69.0: the footer credit maker is CORTEX, not Cortex Media (Ray 2026-11-21: \"There is no cortex media\"). Nothing to install.",
