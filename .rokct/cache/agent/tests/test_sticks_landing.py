@@ -118,36 +118,31 @@ class TestSticksBlock(unittest.TestCase):
 class TestSticksDesignRules(unittest.TestCase):
     # The approved concept's palette (artifact PDm9514Z16ypx8dk3oQQtq):
     # warm paper and ink in light and dark, and its highlight colours.
-    CONCEPT_PAPER_INK = {
-        "#F4F1EA", "#ECE7DC", "#FFFFFF", "#1B1916", "#55504A", "#8A847B", "#DCD5C8",
-        "#161412", "#1F1C19", "#24211D", "#F2EEE6", "#BDB6AA", "#8C857A", "#35302A",
-        "#121110", "#000",
+    # The ad-style page's colours (Ray approved the renders 2026-12-08; the
+    # brief's palette), its dark tokens, and the Sticks' shirt colours on
+    # the end card's stickers and in the drawings.
+    AD_PALETTE = {
+        "--paper": "#F6F5F2", "--ink": "#1C1C1C", "--ink2": "#45423C",
+        "--go": "#3A8F5C", "--wait": "#E0A21B", "--alert": "#D6453D",
     }
-    CONCEPT_HIGHLIGHTS = {
-        "--orange": "#EC7A3C", "--green": "#5DAE4B", "--navy": "#3A5B93", "--purple": "#8A5CC0",
-        "--teal": "#2F9C95", "--gold": "#D9A62B", "--ok": "#2E7D4F", "--no": "#B3412E",
-        "--ring": "#EC7A3C", "--heart": "#D94A4A",
+    ALLOWED = {
+        "#F6F5F2", "#1C1C1C", "#45423C", "#3A8F5C", "#E0A21B", "#D6453D", "#FFFFFF",
+        "#E2DED5", "#141414", "#F3F1EC", "#232220", "#C2BDB3", "#34322E", "#CFCBC2", "#3C3C3C",
+        "#4C72B0", "#8A5CC0", "#E8704F", "#B9B4AA", "#EEEBE4", "#2E6B47",
     }
 
-    def test_colours_are_the_concepts(self):
+    def test_colours_are_the_ad_palette(self):
         css = landing("sticks-landing.css")
-        allowed = {c.upper() for c in self.CONCEPT_PAPER_INK | set(self.CONCEPT_HIGHLIGHTS.values())}
-        allowed |= {"#6CC08A", "#F08A72"}  # the concept's dark --ok and --no
         for value in HEX.findall(css):
-            self.assertIn(value.upper(), allowed, f"{value} is not in the concept's palette")
-        # Ray (2026-11-02): black and white never meant removing the
-        # highlight colours or the Sticks' colours.
-        for token, value in self.CONCEPT_HIGHLIGHTS.items():
+            self.assertIn(value.upper(), self.ALLOWED, f"{value} is not in the ad-style palette")
+        for token, value in self.AD_PALETTE.items():
             self.assertIn(f"{token}:{value}", css)
         for rule in (
-            ".you-ring{position:absolute;left:57.6%;top:52.4%;width:12.5%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--ring)",
-            ".pill.ask{background:color-mix(in srgb,var(--gold) 26%,transparent)",
-            ".pill.msg{background:color-mix(in srgb,var(--teal) 22%,transparent)",
-            ".pill.hand{background:color-mix(in srgb,var(--purple) 22%,transparent)",
-            ".shift.wait .st::before{background:var(--gold)}",
-            ".try{position:absolute;top:-14px;left:24px;background:var(--orange)",
-            ".foot .heart{color:var(--heart)",
-            ".line.never>i{background:color-mix(in srgb,var(--no) 30%,transparent)}",
+            ".stx .t-red{background:var(--alert)",
+            ".stx .t-green{background:var(--go)",
+            ".stx .t-yellow{background:var(--wait)",
+            ".stx .btn-go{background:var(--go)",
+            ".stx .k-more{background:var(--k-red)",
         ):
             self.assertIn(rule, css)
         art = landing("sticks-art.tsx")
@@ -158,7 +153,7 @@ class TestSticksDesignRules(unittest.TestCase):
     def test_scrollbar_is_ink_on_paper_in_both_themes(self):
         css = landing("sticks-landing.css")
         self.assertIn("scrollbar-color:var(--stx-ink) var(--stx-paper)", css)
-        self.assertIn("html.dark:has(.stx){ --stx-paper:#161412; --stx-ink:#F2EEE6 }", css)
+        self.assertIn("html.dark:has(.stx){ --stx-paper:#141414; --stx-ink:#F3F1EC }", css)
 
     def test_reduced_motion_is_honoured(self):
         self.assertIn("@media (prefers-reduced-motion:reduce)", landing("sticks-landing.css"))
@@ -171,13 +166,40 @@ class TestSticksDesignRules(unittest.TestCase):
                 self.assertNotIn("heroicons", spec)
                 self.assertNotIn("fontawesome", spec)
 
-    def test_footer_is_the_site_credit_and_no_wordmark(self):
+    def test_footer_has_no_maker_credit(self):
+        # Brand rule (Ray): never "by ROKCT", "made by ROKCT" or "Sticks OS".
         page = landing("sticks-landing.tsx")
-        self.assertIn('<SiteCredit as="span" siteName={STICKS_SITE_NAME} year={2026}', page)
         footer = page[page.index('<footer className="foot">'):]
-        self.assertNotIn("SticksMark", footer)
-        self.assertNotIn("<h", footer)
-        self.assertIn('STICKS_SITE_NAME = "Sticks"', landing("sticks-landing-config.ts"))
+        self.assertIn("STICKS_FOOTER.copyright", footer)
+        self.assertNotIn("SiteCredit", page)
+        for name in os.listdir(LANDING):
+            text = landing(name)
+            self.assertNotRegex(text, r'"[^"]*\bby ROKCT\b', name)
+            self.assertNotIn("Sticks OS", text, name)
+        config = landing("sticks-landing-config.ts")
+        self.assertIn('copyright: "© 2026 Sticks"', config)
+        self.assertNotRegex(config, r'"[^"]*\bbots?\b', "a Stick is never called a bot")
+        self.assertIn('STICKS_SITE_NAME = "Sticks"', config)
+
+    def test_downloads_only_go_through_the_site_route(self):
+        page = landing("sticks-landing.tsx")
+        self.assertIn("`/download/${platform}`", page)
+        self.assertNotIn("releaseUrl", page)
+        self.assertNotIn("browser_download_url", page)
+
+    def test_header_has_the_language_toggle(self):
+        client = landing("sticks-landing.client.tsx")
+        self.assertIn('import { LanguageToggle } from "@/components/custom/language-toggle";', client)
+        self.assertIn("<LanguageToggle", client)
+        self.assertIn("components/custom/language-toggle.tsx", block()["requires"])
+
+    def test_first_screen_settles(self):
+        # Site shots needs a still first screen: the hero scene's animations
+        # are finite (no `infinite`) and the scene's resting frame is the SVG.
+        css = landing("sticks-landing.css")
+        self.assertNotIn("infinite", css)
+        for name in ("sx-win", "sx-push", "sx-lose", "sx-cup", "sx-drip"):
+            self.assertRegex(css, r"\.%s\{[^}]*animation:[^}]*both" % name)
 
     def test_header_logo_links_home(self):
         self.assertRegex(landing("sticks-landing.client.tsx"), r'<a className="brand" href="/"')
@@ -188,16 +210,8 @@ class TestSticksDesignRules(unittest.TestCase):
             for f in files:
                 if f.endswith((".png", ".webp", ".jpg", ".jpeg")):
                     pictures.add(os.path.relpath(os.path.join(root, f), STICKS))
-        self.assertEqual(pictures, {"public/sticks/crowd-light.webp", "public/sticks/crowd-dark.webp"})
+        self.assertEqual(pictures, set(), "the Sticks are drawn in code; screens come from the tour")
         self.assertIn("raw.githubusercontent.com/${STICKS_APP_REPO}/main/${STICKS_TOUR_DIR}", landing("sticks-sources.ts"))
-
-    def test_crowd_is_the_concepts_picture_and_fades(self):
-        art = landing("sticks-art.tsx")
-        self.assertIn('light: "/sticks/crowd-light.webp"', art)
-        self.assertIn('dark: "/sticks/crowd-dark.webp"', art)
-        targets = {e["to"] for e in block()["installs"]}
-        self.assertTrue({"public/sticks/crowd-light.webp", "public/sticks/crowd-dark.webp"} <= targets)
-        self.assertIn("mask-image:radial-gradient", landing("sticks-landing.css"))
 
 
 class TestSticksUnderNode(unittest.TestCase):

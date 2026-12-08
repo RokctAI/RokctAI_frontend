@@ -1,6 +1,8 @@
 {
   "name": "agent_sdk",
-  "version": "1.33.0",
+  "version": "1.35.0",
+  "_comment_version_1_35_0": "feat(sticks): the ad-style usesticks.com home page Ray approved on 2026-12-08 (sticks-web docs/redesign-ad-style): flat colour ad frames, whole Stick figures ported from the app, the splash coffee scene in the hero (plays once and settles), the EN | AF toggle in the header (requires base_sdk components/custom/language-toggle.tsx), the end card stickers; no maker credit in the footer; the crowd pictures are gone.",
+  "_comment_version_1_34_0": "1.33.0 -> 1.34.0 (Ray 2026-12-07): the Sticks landing header's Get the app downloads for the visitor's device - the release APK on Android, the Windows installer on Windows - and scrolls to #get on anything else or when the release lacks that file. Every download button now goes through the shell's own /download/<platform> route (templates/sticks/app/download, a 302 to the newest release asset, releases page as fallback, prefetch 204), so no GitHub URL shows on the page - the same way Supacharge's lms_sdk does.",
   "_comment_version_1_33_0": "1.32.0 -> 1.33.0 (Ray 2026-12-07: no shell needs chat saving; it came from the template): the web chat no longer saves, reads or deletes chats in the shell's Postgres. app/(chat)/api/chat/route.ts drops saveChat / getChatById and its DELETE handler; app/(chat)/chat/[id]/page.tsx opens with no stored history; app/(chat)/api/history (and /clear) and the unused app/actions/ai/onboarding.ts (onboarding drafts in User.onboardingData) are gone. Conversations and onboarding live in the shared Sticks engine. Pairs with auth_sdk 1.16.0, which drops the Chat table and onboarding columns.",
   "_comment_version_1_29_0": "1.28.0 -> 1.29.0: the hub's email PIN (Ray 2026-11-22, pin3 renders approved, 'This theme'). The register config gains one post-account step, verify_email (components/custom/auth/agent-verify-pin-step.tsx): a tenant sign-up's onboarding_token (control provision_new_tenant) is kept in an httpOnly cookie (app/(auth)/agent-onboarding-session.ts) and the step checks the emailed code through control:onboarding_verify_pin / control:onboarding_resend_pin (app/(auth)/agent-onboarding-pin.ts); no hub session = the step passes through. New components/custom/hub/ holds the hub theme in one place (hub-theme.css + HubTheme, the Sticks tokens); subscriptions_sdk's feature switches screen uses it too. Needs control with control#272.",
   "_comment_version_1_28_0": "1.27.1 -> 1.28.0: rokct.ai and Sticks landing copy in Afrikaans (Ray, 2026-11-21: \"translate all texts in all our websites\"). Visible text in the rokct-* and sticks landing files goes through base_sdk 1.66.0's tx() (app/lib/i18n/phrases.ts), and the Afrikaans phrase book ships in app/lib/i18n/sdk/agent.json under af.__phrases. The sticks block ships its own phrase book, app/lib/i18n/sdk/sticks.json. Floor: base_sdk >= 1.66.0.",
@@ -500,7 +502,7 @@
   },
   "app_type": {
     "sticks": {
-      "_comment": "The Sticks website (RokctAI/sticks-web, app_type sticks; Ray, 2026-10-11: Sticks is its own product, used in its Dart app, with Next.js as the landing shell only, and no new sticks SDK - the AI lives in agent_sdk). \"common\": false (The-Rokct-Protocol's Next.js installer, the persona opt-out added with this block) keeps everything at this manifest's top level - rokct.ai's chat, register flow and opportunities, which need db/, auth_sdk and a backend - out of that shell: it composes only the files below. The block owns app/page.tsx (the landing the concept artifact PDm9514Z16ypx8dk3oQQtq draws, in its colours: a black and white base with the concept's highlight colours and the Sticks' coloured crowd picture, public/sticks/crowd-light.webp and crowd-dark.webp), the favicon, and two registry lines: the site metadata and the Back to top style. No header auth: the site has nothing to sign in to and composes no auth_sdk. Downloads and phone screens are read from RokctAI/sticks on GitHub (newest release; the guided tour's light and dark captures, matched by step id) with an hour's revalidate. Floors: base_sdk >= 1.56.0 (back-to-top-style registry, SiteCredit since 1.54.0).",
+      "_comment": "The Sticks website (RokctAI/sticks-web, app_type sticks; Ray, 2026-10-11: Sticks is its own product, used in its Dart app, with Next.js as the landing shell only, and no new sticks SDK - the AI lives in agent_sdk). \"common\": false (The-Rokct-Protocol's Next.js installer, the persona opt-out added with this block) keeps everything at this manifest's top level - rokct.ai's chat, register flow and opportunities, which need db/, auth_sdk and a backend - out of that shell: it composes only the files below. The block owns app/page.tsx (the landing the concept artifact PDm9514Z16ypx8dk3oQQtq draws, since 1.35.0 the ad-style page Ray approved on 2026-12-08: flat colour ad frames with whole Sticks and the splash coffee scene drawn in code, no pictures shipped), the favicon, and two registry lines: the site metadata and the Back to top style. No header auth: the site has nothing to sign in to and composes no auth_sdk. Downloads and phone screens are read from RokctAI/sticks on GitHub (newest release; the guided tour's light and dark captures, matched by step id) with an hour's revalidate. Floors: base_sdk >= 1.56.0 (back-to-top-style registry, SiteCredit since 1.54.0).",
       "common": false,
       "installs": [
         {
@@ -512,20 +514,16 @@
           "to": "app/page.tsx"
         },
         {
+          "from": "templates/sticks/app/download/[platform]/route.ts",
+          "to": "app/download/[platform]/route.ts"
+        },
+        {
           "from": "templates/sticks/app/icon.svg",
           "to": "app/icon.svg"
         },
         {
           "from": "templates/sticks/public/sticks-icon.svg",
           "to": "public/sticks-icon.svg"
-        },
-        {
-          "from": "templates/sticks/public/sticks/crowd-light.webp",
-          "to": "public/sticks/crowd-light.webp"
-        },
-        {
-          "from": "templates/sticks/public/sticks/crowd-dark.webp",
-          "to": "public/sticks/crowd-dark.webp"
         },
         {
           "from": "templates/sticks/components/custom/landing/sticks-landing.tsx",
@@ -587,7 +585,7 @@
       ],
       "requires": [
         "app/lib/i18n/phrases.ts",
-        "components/custom/site-credit.tsx",
+        "components/custom/language-toggle.tsx",
         "components/custom/landing/site-credit.ts",
         "components/custom/landing/site-metadata.ts",
         "components/custom/landing/back-to-top-style.ts",

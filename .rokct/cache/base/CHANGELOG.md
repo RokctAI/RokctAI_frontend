@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.71.0
+
+* feat(sticks): `/link-workspace` hand-off page (Ray yes on the light render, 2026-12-08). The hub's workspace-link email button lands here and passes `t`/`e` to `usesticks://link-workspace` (base_sdk IncomingLinks), opening Sticks on Android and Windows; with no app it says to type the 6-digit code from the same email. A verified Android App Link on the host skips the page.
+
 ## 1.70.0
 
 * The Cortex Media credit link now defaults to https://cortexagency.co (Ray, 2026-11-21). `NEXT_PUBLIC_CORTEX_MEDIA_URL` still overrides it.

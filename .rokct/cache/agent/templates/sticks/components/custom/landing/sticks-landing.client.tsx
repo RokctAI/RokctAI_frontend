@@ -27,7 +27,7 @@
 // to sign in to on the web, and this shell composes no auth_sdk.
 
 import { useTheme } from "next-themes";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
   RiArrowLeftRightLine,
@@ -35,7 +35,6 @@ import {
   RiCheckboxCircleFill,
   RiCloseLine,
   RiContrast2Line,
-  RiDownload2Line,
   RiEdit2Fill,
   RiEditLine,
   RiFilePdf2Line,
@@ -48,10 +47,11 @@ import {
   RiUser3Fill,
 } from "@remixicon/react";
 
-import { SticksMark, StickHead } from "./sticks-art";
+import { StickHead } from "./sticks-art";
 import {
   FEED_START_MINUTES,
   STICKS_ASK,
+  STICKS_END,
   STICKS_FEED,
   STICKS_HEADER,
   STICKS_NAV,
@@ -59,9 +59,36 @@ import {
   feedTime,
 } from "./sticks-landing-config";
 
+import { LanguageToggle } from "@/components/custom/language-toggle";
+
 import { tx } from "@/app/lib/i18n/phrases";
-export function SticksHeader() {
+/**
+ * Get the app downloads for the visitor's device (Ray, 2026-12-07): an Android
+ * phone gets the APK, a Windows PC the installer, anything else (or no file
+ * in the release) scrolls to the download section.
+ */
+export function deviceDownload(
+  userAgent: string,
+  links: { android: string | null; windows: string | null },
+): string | null {
+  if (/android/i.test(userAgent)) return links.android;
+  if (/windows/i.test(userAgent) && !/windows phone/i.test(userAgent)) return links.windows;
+  return null;
+}
+
+export function SticksHeader({
+  android = null,
+  windows = null,
+}: {
+  android?: string | null;
+  windows?: string | null;
+}) {
   const [scrolled, setScrolled] = useState(false);
+  const [getHref, setGetHref] = useState("#get");
+
+  useEffect(() => {
+    setGetHref(deviceDownload(navigator.userAgent, { android, windows }) ?? "#get");
+  }, [android, windows]);
   const { resolvedTheme, setTheme } = useTheme();
 
   useEffect(() => {
@@ -75,7 +102,6 @@ export function SticksHeader() {
     <header className={scrolled ? "top scrolled" : "top"}>
       <div className="wrap bar">
         <a className="brand" href="/" aria-label={STICKS_HEADER.home}>
-          <SticksMark className="brand-mark" />
           {tx(STICKS_SITE_NAME)}
         </a>
         <nav className="nav-links" aria-label={STICKS_HEADER.sections}>
@@ -96,11 +122,9 @@ export function SticksHeader() {
               <RiContrast2Line />
             </i>
           </button>
-          <a className="btn btn-dl btn-sm" href="#get">
-            <i aria-hidden="true">
-              <RiDownload2Line />
-            </i>
-            <span>{tx(STICKS_HEADER.getApp)}</span>
+          <LanguageToggle className="lang" />
+          <a className="btn btn-ink btn-sm" href={getHref} rel={getHref === "#get" ? undefined : "noopener"}>
+            {tx(STICKS_HEADER.getApp)}
           </a>
         </div>
       </div>
@@ -288,6 +312,96 @@ export function SticksAsk() {
           {tx(card.again)}
         </button>
       )}
+    </div>
+  );
+}
+
+// ---- The end card -------------------------------------------------------
+// "Wait... what else can a Stick do?" (ad-style page, agent_sdk 1.35.0).
+// When the card scrolls into view the question shows alone, then the
+// stickers pop on one by one (1.6x down to 1x, a slight random tilt) into
+// fixed spots, in a shuffled order with "And more..." last, then the plan
+// line and the buttons fade in. It plays once. With reduced motion (or no
+// IntersectionObserver) the finished card shows straight away. Nothing
+// here is above the fold, so the first screen still holds still.
+
+const STICKER_STEP_MS = 110;
+
+/** A fixed shuffle (the same on server and client), "And more..." kept last. */
+function shuffled(n: number): number[] {
+  const order = Array.from({ length: n }, (_, i) => i);
+  let seed = 7;
+  for (let i = n - 1; i > 0; i--) {
+    seed = (seed * 9301 + 49297) % 233280;
+    const j = Math.floor((seed / 233280) * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+export function SticksEndCard({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<"wait" | "play" | "done">("wait");
+  const all = STICKS_END.stickers.length + 1;
+  const order = useMemo(() => shuffled(STICKS_END.stickers.length), []);
+  const tilts = useMemo(() => Array.from({ length: all }, (_, i) => (((i * 37) % 11) - 5) * 1.1), [all]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      setState("done");
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          setState("play");
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const delay = (i: number) => 500 + i * STICKER_STEP_MS;
+  const linesAt = delay(all) + 250;
+
+  return (
+    <div ref={ref} className={`endcard is-${state}`}>
+      <div className="end-stage">
+        <h2 id="end-h">
+          {STICKS_END.title.map((line, i) => (
+            <span key={line}>
+              {i > 0 && <br />}
+              {tx(line)}
+            </span>
+          ))}
+        </h2>
+        <ul className="stickers" aria-label={STICKS_END.label}>
+          {STICKS_END.stickers.map((s, i) => (
+            <li
+              key={s.text}
+              className={`sticker k-${s.tone}`}
+              style={{ ["--tilt" as string]: `${tilts[i]}deg`, ["--at" as string]: `${delay(order.indexOf(i))}ms` }}
+            >
+              {tx(s.text)}
+            </li>
+          ))}
+          <li
+            className="sticker k-more"
+            style={{ ["--tilt" as string]: `${tilts[all - 1]}deg`, ["--at" as string]: `${delay(all - 1)}ms` }}
+          >
+            {tx(STICKS_END.more)}
+          </li>
+        </ul>
+      </div>
+      <div className="end-after" style={{ ["--at" as string]: `${linesAt}ms` }}>
+        <p>{tx(STICKS_END.plan)}</p>
+        {children}
+      </div>
     </div>
   );
 }
