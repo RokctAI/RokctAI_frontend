@@ -1,3 +1,13 @@
+## 1.17.0
+
+* perf(cache): the signup-source cookie is written by the browser
+  (components/custom/session-provider.tsx) on the first page, no longer by
+  middleware.ts on every first request. Signed-out pages now carry no
+  Set-Cookie, so the VPS ingress can cache them (bots crawling public pages
+  were rendering every page fresh). `sourceCookieHeader` is renamed
+  `sourceCookie` and the cookie is no longer HttpOnly (it only says where the
+  visitor came from). register() reads it exactly as before.
+
 ## 1.16.0
 
 * chore(db): drop chat saving (Ray 2026-12-07: "No one need chat savings
