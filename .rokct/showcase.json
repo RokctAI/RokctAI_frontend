@@ -1,7 +1,7 @@
 {
   "name": "Rokct",
-  "kind": "AI business platform",
-  "tagline": "Everything is a chat away.",
+  "kind": "Technology company",
+  "tagline": "One company. Many divisions, building what's next.",
   "url": "https://rokct.ai",
   "repo": "RokctAI/RokctAI_frontend",
   "rank": 9,
@@ -12,8 +12,8 @@
   },
   "logo_back": "rokct",
   "features": [
-    "Plain-words AI assistant that does the work",
-    "Approval step before any big action",
-    "One product on web, phone apps and WhatsApp"
+    "Divisions that grow into companies of their own",
+    "One shared platform every division runs on",
+    "Products built on that platform"
   ]
 }
