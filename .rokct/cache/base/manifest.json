@@ -1,6 +1,6 @@
 {
   "name": "base_sdk",
-  "version": "1.70.0",
+  "version": "1.71.0",
   "_comment_version_1_70_0": "1.69.0 -> 1.70.0: the Cortex Media credit link defaults to https://cortexagency.co (Ray, 2026-11-21). NEXT_PUBLIC_CORTEX_MEDIA_URL still overrides it. Nothing to install.",
   "_comment_version_1_69_0": "1.68.0 -> 1.69.0: the footer credit maker is CORTEX, not Cortex Media (Ray 2026-11-21: \"There is no cortex media\"). Nothing to install.",
   "_comment_version_1_67_0": "1.66.0 -> 1.67.0: shared scroll entrance on every landing (Ray, 2026-11-22). New app/styles/rokct-rise.css, imported by app/landing/page.tsx: section content rises and fades in on scroll (CSS scroll timeline, reduced motion respected). Skipped where a home SDK already animates (Sticks, Supacharge, Juvo, Cortex Media, Polaris); opt out with class rk-no-rise.",
@@ -68,6 +68,15 @@
     {
       "from": "templates/components/custom/back-to-top.tsx",
       "to": "components/custom/back-to-top.tsx"
+    },
+    {
+      "from": "templates/components/custom/link-workspace-handoff.tsx",
+      "to": "components/custom/link-workspace-handoff.tsx"
+    },
+    {
+      "from": "templates/app/link-workspace/page.tsx",
+      "to": "app/link-workspace/page.tsx",
+      "_comment": "1.71.0: Sticks workspace-link email hand-off (usesticks://link-workspace)."
     },
     {
       "from": "templates/components/custom/network-strip.tsx",

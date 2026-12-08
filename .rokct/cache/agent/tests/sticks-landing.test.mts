@@ -120,16 +120,15 @@ describe('tour screens: matched by step id, light and dark', () => {
 
   it('every screen the page shows is a known tour step', () => {
     const steps = [
-      STICKS_MEET.screen.step,
       ...STICKS_ASK.screens.map((s) => s.step),
       ...STICKS_BETWEEN.screens.map((s) => s.step),
       ...STICKS_GALLERY.screens.map((s) => s.step),
     ];
     for (const step of steps) assert.ok(step in TOUR_FALLBACK, step);
     assert.equal(new Set(steps).size, steps.length, 'no screen is shown twice');
-    // The concept: Meet your Sticks shows the Hire a Stick screen beside
-    // the New hire card, and the gallery keeps One Stick (Ray: "like this").
-    assert.equal(STICKS_MEET.screen.step, 'sticks_hire');
+    // The ad-style page: six roles, each drawn as a whole Stick, and the
+    // gallery keeps One Stick (Ray: "like this").
+    assert.equal(STICKS_MEET.roles.length, 6);
     assert.ok(STICKS_GALLERY.screens.some((s) => s.step === 'sticks_stick'));
   });
 });
@@ -142,9 +141,10 @@ describe('copy helpers', () => {
     assert.equal(fill('{missing}', {}), '{missing}');
   });
 
-  it('words the downloads as the concept does', () => {
+  it('words the downloads as the approved renders do', () => {
     assert.equal(STICKS_ASK.screens.length, 2);
-    assert.equal(fill(STICKS_DOWNLOAD.note, { version: 'v1.2.12' }), 'Free from GitHub');
-    assert.equal(STICKS_DOWNLOAD.platforms, 'Android phones and Windows PCs');
+    assert.equal(fill(STICKS_DOWNLOAD.missing, { platform: 'Windows' }), 'Windows is coming soon');
+    assert.equal(STICKS_DOWNLOAD.platforms, 'Free on Android phones and Windows PCs.');
+    assert.ok(!/github/i.test(JSON.stringify(STICKS_DOWNLOAD)), 'no GitHub wording by the buttons');
   });
 });

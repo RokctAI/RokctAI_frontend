@@ -618,6 +618,7 @@ migrate_working_dir/
 /app/lib/intent-engine.ts
 /app/lib/session.ts
 /app/lib/site-metadata.ts
+/app/link-workspace/page.tsx
 /app/llms.txt/route.ts
 /app/manager/booking/reservations/\[id\]/page.tsx
 /app/manager/booking/reservations/page.tsx
@@ -840,6 +841,7 @@ migrate_working_dir/
 /components/custom/legal/legal-doc.tsx
 /components/custom/legal/legal-frame.tsx
 /components/custom/legal/load-legal-doc.ts
+/components/custom/link-workspace-handoff.tsx
 /components/custom/menu-label.tsx
 /components/custom/message.tsx
 /components/custom/model-selector.tsx

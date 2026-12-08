@@ -1,3 +1,36 @@
+## 1.35.0
+
+* feat(sticks): the ad-style usesticks.com home page (Ray approved the
+  renders on 2026-12-08, sticks-web `docs/redesign-ad-style`). Every section
+  is an ad frame: a flat colour block (paper, alert red, working green,
+  waiting yellow, ink), one big Montserrat Black line, one small Nunito Bold
+  line and a real Stick. New hero "AI team members for your business.", the
+  pain, the tender ask, Hire for the job with six whole Sticks, the kept
+  feature frames (live feed, Try an ask, Between Sticks, Inside the app,
+  the house rule), Three steps and the "Wait... what else can a Stick do?"
+  end card whose stickers pop on once.
+* feat(sticks): the app's splash coffee scene in the hero, ported to SVG
+  (`SplashScene`, whole Sticks from `stick_figure.dart` as `StickBody`). It
+  plays once, about 1.8 s, and settles with the coffee stain left, so the
+  Site shots gate sees a still first screen; reduced motion shows the
+  settled frame.
+* feat(sticks): the EN | AF toggle in the header (base_sdk
+  `components/custom/language-toggle.tsx`, now in the block's `requires`).
+* fix(sticks): no maker credit in the footer ("© 2026 Sticks" and
+  usesticks.com); every download still goes through `/download/<platform>`,
+  including the "Watch for the release" link; the gallery leaves out a step
+  the tour no longer captures instead of drawing a broken picture.
+* chore(sticks): the crowd pictures are removed.
+
+## 1.34.0
+
+* fix(sticks): the header's Get the app downloads for the visitor's device
+  (Ray 2026-12-07): Android gets the release APK, Windows the installer,
+  anything else scrolls to the download section as before.
+* fix(sticks): every download button goes through `/download/<platform>`
+  (new `app/download` route, a 302 to the newest release file), so the
+  page never shows the GitHub link, like Supacharge.
+
 ## 1.33.0
 
 * chore(chat): no chat saving in the shell (Ray 2026-12-07). The chat route

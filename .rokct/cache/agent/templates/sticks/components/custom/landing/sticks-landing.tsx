@@ -14,114 +14,77 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-// The Sticks landing at `/` (agent_sdk 1.25.0, app_type sticks): the
-// concept Ray approved ("this is the best design"), section for section and
-// in its colours - black and white as the base with the concept's
-// highlights on top (sticks-landing.css). Header, the crowd hero with the
-// orange ring round the one who looks up, the house rule, Meet your Sticks
-// with the Hire a Stick screen and the New hire card in one row, the live
-// feed, the ask you can try, Between Sticks, the app gallery, how it works,
-// the closing call to action and the footer credit.
+// The Sticks landing at `/` (agent_sdk 1.25.0, app_type sticks; the
+// ad-style page since 1.35.0, Ray approved the renders on 2026-12-08:
+// sticks-web docs/redesign-ad-style). Every section is one ad frame: a
+// full-width flat colour block, one big line, one small line and a real
+// Stick. In order: the header (with the EN | AF toggle), the hero with the
+// app's splash coffee scene, the pain, the ask, Hire for the job, then the
+// feature frames Ray kept (the live feed, Try an ask, Between Sticks, Inside
+// the app, the house rule), Three steps, the end card and the footer.
 //
 // Server component: the release and the tour listing are read here
 // (sticks-sources.server.ts, cached for an hour) and handed down; the
-// header, the feed ticker and the ask are the client islands in
-// sticks-landing.client.tsx. Every word is sticks-landing-config.ts's,
-// the drawings and the crowd picture sticks-art.tsx's, the tokens sticks-landing.css's (scoped
-// to .stx), the faces sticks-fonts.ts's. Icons are Remixicon. The
-// footer's line is base_sdk's SiteCredit: "© 2026 Sticks · Built with ♥
-// by ROKCT", the heart read as "love". No wordmark closes the page and no
-// client showcase is drawn.
+// header, the feed ticker, the ask and the end card's stickers are the
+// client islands in sticks-landing.client.tsx. Every word is
+// sticks-landing-config.ts's, the drawings sticks-art.tsx's, the tokens
+// sticks-landing.css's (scoped to .stx), the faces sticks-fonts.ts's. Icons
+// are Remixicon. Every download goes through this site's /download/<platform>
+// route, never a GitHub link. The footer carries no maker credit.
 
 import "./sticks-landing.css";
 
 import {
   RiAndroidFill,
-  RiAndroidLine,
-  RiApps2Line,
   RiArrowLeftRightLine,
-  RiCheckboxCircleFill,
-  RiDownloadCloud2Line,
-  RiGithubLine,
-  RiLock2Line,
   RiHandHeartLine,
   RiInboxArchiveLine,
   RiInformationLine,
   RiKey2Line,
-  RiLoader4Line,
-  RiPhoneLine,
-  RiPulseLine,
-  RiQuestionAnswerLine,
-  RiRouteLine,
-  RiShieldCheckLine,
-  RiSmartphoneLine,
   RiSpyLine,
-  RiTeamLine,
-  RiUserAddLine,
   RiUserForbidLine,
   RiWindowsFill,
-  RiChat3Line,
 } from "@remixicon/react";
 import type { ReactNode } from "react";
 
-import { SiteCredit } from "@/components/custom/site-credit";
-
-import { CrowdPicture, StickHead } from "./sticks-art";
+import { LOOKS, SplashScene, StickFigure, StickHead } from "./sticks-art";
 import {
   STICKS_ASK,
+  STICKS_ASK_AD,
   STICKS_BETWEEN,
   STICKS_DOWNLOAD,
   STICKS_FEED,
-  STICKS_FINAL,
   STICKS_FOOTER,
   STICKS_GALLERY,
   STICKS_HERO,
   STICKS_HOW,
   STICKS_MEET,
+  STICKS_PAIN,
   STICKS_RULES,
-  STICKS_SITE_NAME,
-  fill,
 } from "./sticks-landing-config";
-import { SticksAsk, SticksFeed, SticksHeader } from "./sticks-landing.client";
+import { SticksAsk, SticksEndCard, SticksFeed, SticksHeader } from "./sticks-landing.client";
 import { tourScreen, type Downloads, type TourScreen } from "./sticks-sources";
 import { loadDownloads, loadTourScreens } from "./sticks-sources.server";
 
 import { tx } from "@/app/lib/i18n/phrases";
+
 function I({ children }: { children: ReactNode }) {
   return <i aria-hidden="true">{children}</i>;
-}
-
-function Marked({ before, mark, after }: { before: string; mark: string; after: string }) {
-  return (
-    <>
-      {tx(before)}
-      <span className="mk">{tx(mark)}</span>
-      {tx(after)}
-    </>
-  );
 }
 
 function Phone({ shot, alt, eager }: { shot: TourScreen; alt: string; eager?: boolean }) {
   // Plain <img>s: the screens are the app's tour captures on GitHub, so they
   // follow every merge of the app without a rebuild of this site. The light
   // and the dark capture are both in the markup and the theme class picks
-  // one (.shot-l / .shot-d in the CSS); a step with no dark capture yet
-  // shows its light one in both themes. `eager` is for the gallery, whose
-  // row scrolls sideways where a lazy image may never be asked for.
+  // one (.l / .d in the CSS); a step with no dark capture yet shows its
+  // light one in both themes. `eager` is for the gallery, whose row scrolls
+  // sideways where a lazy image may never be asked for.
   const loading = eager ? "eager" : "lazy";
   return (
     <div className="phone">
       {shot.light ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img
-          className={shot.dark ? "l" : undefined}
-          src={shot.light}
-          alt={alt}
-          width={1080}
-          height={1920}
-          loading={loading}
-          decoding="async"
-        />
+        <img className={shot.dark ? "l" : undefined} src={shot.light} alt={alt} width={1080} height={1920} loading={loading} decoding="async" />
       ) : null}
       {shot.dark ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -131,278 +94,167 @@ function Phone({ shot, alt, eager }: { shot: TourScreen; alt: string; eager?: bo
   );
 }
 
-const REAL_ICONS = { phone: RiSmartphoneLine, call: RiPhoneLine, lock: RiLock2Line } as const;
-
-function Real({ children, icon = "phone" }: { children: ReactNode; icon?: keyof typeof REAL_ICONS }) {
-  const Icon = REAL_ICONS[icon];
-  return (
-    <div className="real">
-      <I>
-        <Icon />
-      </I>
-      {children}
-    </div>
-  );
-}
-
 const RULE_ICONS = { "user-forbid": RiUserForbidLine, key: RiKey2Line, "hand-heart": RiHandHeartLine } as const;
 const LINE_ICONS = { swap: RiArrowLeftRightLine, inbox: RiInboxArchiveLine, spy: RiSpyLine } as const;
-const STEP_ICONS = { download: RiDownloadCloud2Line, "user-add": RiUserAddLine, answer: RiQuestionAnswerLine } as const;
 
-function downloadHref(downloads: Downloads, link: Downloads["android"]): string | null {
-  return link ? link.url : downloads.state === "unknown" ? downloads.releaseUrl : null;
+/** Our own /download/<platform> route (app/download), never the GitHub URL. */
+function downloadHref(downloads: Downloads, platform: "android" | "windows"): string | null {
+  if (downloads[platform]) return `/download/${platform}`;
+  // GitHub could not be asked: the route still answers (it re-reads the
+  // release and falls back to the releases page itself).
+  return downloads.state === "unknown" ? `/download/${platform}` : null;
 }
 
-function DownloadRow({ downloads }: { downloads: Downloads }) {
+function DownloadRow({ downloads, onInk = false }: { downloads: Downloads; onInk?: boolean }) {
   const soon = downloads.state === "none";
   const platforms = [
-    { key: "android", label: STICKS_DOWNLOAD.android, icon: <RiAndroidFill />, href: downloadHref(downloads, downloads.android), primary: true },
-    { key: "windows", label: STICKS_DOWNLOAD.windows, icon: <RiWindowsFill />, href: downloadHref(downloads, downloads.windows), primary: false },
+    { key: "android", label: STICKS_DOWNLOAD.android, icon: <RiAndroidFill />, href: downloadHref(downloads, "android"), cls: "btn btn-go" },
+    { key: "windows", label: STICKS_DOWNLOAD.windows, icon: <RiWindowsFill />, href: downloadHref(downloads, "windows"), cls: onInk ? "btn btn-line on-ink" : "btn btn-line" },
   ];
-  const note = soon
-    ? STICKS_DOWNLOAD.soonNote
-    : downloads.version
-      ? fill(STICKS_DOWNLOAD.note, { version: downloads.version })
-      : STICKS_DOWNLOAD.noteUnknown;
   return (
     <div className="dl">
       <div className="cta-row">
         {platforms.map((p) =>
           p.href ? (
-            <a key={p.key} className={p.primary ? "btn btn-dl" : "btn btn-ghost"} href={p.href} rel="noopener" data-download={p.key}>
-              <I>{tx(p.icon)}</I>
+            <a key={p.key} className={p.cls} href={p.href} rel="noopener" data-download={p.key}>
+              <I>{p.icon}</I>
               {tx(p.label)}
             </a>
           ) : (
-            <span
-              key={p.key}
-              className={p.primary ? "btn btn-dl is-soon" : "btn btn-ghost is-soon"}
-              aria-disabled="true"
-              data-download={p.key}
-            >
-              <I>{tx(p.icon)}</I>
+            <span key={p.key} className={`${p.cls} is-soon`} aria-disabled="true" data-download={p.key}>
+              <I>{p.icon}</I>
               {tx(p.label)}
               <small>{tx(STICKS_DOWNLOAD.soon)}</small>
             </span>
           ),
         )}
       </div>
-      <div className="dl-note">
-        <I>
-          <RiGithubLine />
-        </I>
-        <span>{tx(note)}</span>
-        <span aria-hidden="true">·</span>
-        {soon ? (
-          <a href={downloads.releaseUrl} rel="noopener">
+      {soon ? (
+        <p className="dl-note">
+          {tx(STICKS_DOWNLOAD.soonNote)}{" "}
+          <a href="/download/android" rel="noopener">
             {tx(STICKS_DOWNLOAD.watch)}
           </a>
-        ) : (
-          <span>{tx(STICKS_DOWNLOAD.platforms)}</span>
-        )}
-      </div>
+        </p>
+      ) : null}
     </div>
   );
 }
 
-/** The Android button on the last How it works card, as the concept puts it there. */
-function AndroidButton({ downloads }: { downloads: Downloads }) {
-  const href = downloadHref(downloads, downloads.android);
-  return href ? (
-    <a className="btn" href={href} rel="noopener" data-download="android">
-      <I>
-        <RiAndroidFill />
-      </I>
-      {tx(STICKS_DOWNLOAD.android)}
-    </a>
-  ) : (
-    <span className="btn is-soon" aria-disabled="true" data-download="android">
-      <I>
-        <RiAndroidFill />
-      </I>
-      {tx(STICKS_DOWNLOAD.android)}
-      <small>{tx(STICKS_DOWNLOAD.soon)}</small>
-    </span>
+/** One ad frame: a flat colour block with its big line and small line. */
+function Frame({
+  id,
+  tone,
+  labelledBy,
+  className,
+  children,
+}: {
+  id?: string;
+  tone: "paper" | "red" | "green" | "yellow" | "ink";
+  labelledBy: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} className={`frame t-${tone}${className ? ` ${className}` : ""}`} aria-labelledby={labelledBy}>
+      <div className="wrap">{children}</div>
+    </section>
   );
 }
+
+function Words({ id, title, body }: { id: string; title: string; body: string }) {
+  return (
+    <div className="words rise">
+      <h2 id={id}>{tx(title)}</h2>
+      <p>{tx(body)}</p>
+    </div>
+  );
+}
+
+const joined = (p: { before: string; mark: string; after: string }) => `${p.before}${p.mark}${p.after}`;
 
 export async function SticksLanding({ fontClassName }: { fontClassName: string }) {
   const [downloads, tour] = await Promise.all([loadDownloads(), loadTourScreens()]);
   const screen = (step: string) => tourScreen(step, tour);
-  const hire = STICKS_MEET.hire;
+  // A step the app's tour no longer captures (its listing is known and does
+  // not name it) is left out of the gallery, rather than drawn as a broken
+  // picture.
+  const listed = (step: string) => Object.keys(tour.light).length === 0 || step in tour.light;
+  const ad = STICKS_ASK_AD.card;
 
   return (
     <div className={`stx ${fontClassName}`}>
-      <SticksHeader />
+      <SticksHeader
+        android={downloads.android ? "/download/android" : null}
+        windows={downloads.windows ? "/download/windows" : null}
+      />
 
       <main id="top">
-        {/* HERO */}
-        <section className="hero" aria-labelledby="hero-h">
-          <div className="wrap hero-grid">
+        {/* HERO: the big line, the downloads and the splash coffee scene. */}
+        <section className="frame t-paper hero" aria-labelledby="hero-h">
+          <div className="wrap split">
             <div className="hero-copy">
-              <span className="eyebrow">
-                <I>
-                  <RiAndroidLine />
-                </I>
-                {tx(STICKS_HERO.eyebrow)}
-              </span>
-              <h1 id="hero-h">
-                <Marked before={STICKS_HERO.before} mark={STICKS_HERO.mark} after={STICKS_HERO.after} />
-              </h1>
+              <h1 id="hero-h">{tx(STICKS_HERO.title)}</h1>
               <p className="lede">{tx(STICKS_HERO.lede)}</p>
               <DownloadRow downloads={downloads} />
+              <p className="fine">{tx(STICKS_DOWNLOAD.platforms)}</p>
             </div>
-            <div className="crowd" role="img" aria-label={STICKS_HERO.crowdLabel}>
-              <CrowdPicture eager />
-              <span className="you-ring" aria-hidden="true" />
-              <span className="you-tag" aria-hidden="true">
-                {tx(STICKS_HERO.tag)}
+            <div className="hero-art">
+              <SplashScene label={STICKS_HERO.sceneLabel} />
+            </div>
+          </div>
+        </section>
+
+        {/* PAIN */}
+        <Frame tone="red" labelledBy="pain-h">
+          <div className="split">
+            <Words id="pain-h" title={STICKS_PAIN.title} body={STICKS_PAIN.body} />
+            <StickFigure look={LOOKS.owner} mood="worried" id="st-owner" className="fig fig-pain" />
+          </div>
+        </Frame>
+
+        {/* ASKS: the tender card */}
+        <Frame id="asks" tone="green" labelledBy="asks-h">
+          <div className="split mid">
+            <Words id="asks-h" title={STICKS_ASK_AD.title} body={STICKS_ASK_AD.body} />
+            <div className="match rise" aria-label={ad.label}>
+              <span className="kind">{tx(ad.kind)}</span>
+              <b>{tx(ad.title)}</b>
+              <span className="meta">
+                {tx(ad.meta[0])}
+                <span aria-hidden="true"> · </span>
+                {tx(ad.meta[1])}
+              </span>
+              <span className="match-btns" aria-hidden="true">
+                <span className="m-no">{tx(ad.decline)}</span>
+                <span className="m-yes">{tx(ad.accept)}</span>
               </span>
             </div>
           </div>
-        </section>
+        </Frame>
 
-        {/* THE HOUSE RULE */}
-        <section className="rules" aria-labelledby="rules-h">
-          <div className="wrap">
-            <div className="rules-box">
-              <div>
-                <span className="eyebrow">
-                  <I>
-                    <RiShieldCheckLine />
-                  </I>
-                  {tx(STICKS_RULES.eyebrow)}
-                </span>
-                <h2 id="rules-h">
-                  {tx(STICKS_RULES.title[0])}
-                  <br />
-                  {tx(STICKS_RULES.title[1])}
-                </h2>
-              </div>
-              <div className="rule-list">
-                {STICKS_RULES.rules.map((rule) => {
-                  const Icon = RULE_ICONS[rule.icon];
-                  return (
-                    <div className="rule" key={rule.title}>
-                      <I>
-                        <Icon />
-                      </I>
-                      <b>{tx(rule.title)}</b>
-                      <p>{tx(rule.body)}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* MEET YOUR STICKS */}
-        <section id="meet" aria-labelledby="meet-h">
-          <div className="wrap">
-            <div className="sh">
-              <div>
-                <span className="eyebrow">
-                  <I>
-                    <RiTeamLine />
-                  </I>
-                  {tx(STICKS_MEET.eyebrow)}
-                </span>
-                <h2 id="meet-h">
-                  <Marked before={STICKS_MEET.before} mark={STICKS_MEET.mark} after={STICKS_MEET.after} />
-                </h2>
-              </div>
-              <p>{tx(STICKS_MEET.body)}</p>
-            </div>
-            <div className="meet-grid">
-              <div className="roles">
-                {STICKS_MEET.roles.map((r) => (
-                  <article className={r.featured ? "role feat" : "role"} key={r.role}>
-                    <StickHead stick={r.stick} size={r.featured ? 84 : 64} mood="happy" />
-                    <div>
-                      {r.featured && <span className="tag">{tx(STICKS_MEET.startHere)}</span>}
-                      <h3>{tx(r.role)}</h3>
-                      <p>{tx(r.duty)}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-              <div className="meet-phone">
-                <div className="meet-duo">
-                  <Phone shot={screen(STICKS_MEET.screen.step)} alt={STICKS_MEET.screen.alt} />
-                  <div className="hire" aria-label={hire.label}>
-                    <div className="board-top">
-                      <b>{tx(hire.title)}</b>
-                      <span className="live">{tx(hire.status)}</span>
-                    </div>
-                    <div className="hire-who">
-                      <StickHead stick="sipho" size={54} />
-                      <div>
-                        <b>{tx(hire.name)}</b>
-                        <span>{tx(hire.role)}</span>
-                      </div>
-                    </div>
-                    <dl>
-                      {hire.facts.map(([k, v]) => (
-                        <div key={k}>
-                          <dt>{tx(k)}</dt>
-                          <dd>{tx(v)}</dd>
-                        </div>
-                      ))}
-                      <div>
-                        <dt>{tx(hire.askLabel)}</dt>
-                        <dd className="ask">
-                          <I>
-                            <RiHandHeartLine />
-                          </I>
-                          {tx(hire.ask)}
-                        </dd>
-                      </div>
-                    </dl>
-                    <ol>
-                      {hire.steps.map((step) => (
-                        <li key={step.text} className={step.done ? undefined : "now"}>
-                          <I>{step.done ? <RiCheckboxCircleFill /> : <RiLoader4Line />}</I>
-                          {tx(step.text)}
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                </div>
-                <Real>{tx(STICKS_MEET.real)}</Real>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* HIRE FOR THE JOB */}
+        <Frame id="does" tone="yellow" labelledBy="meet-h">
+          <Words id="meet-h" title={STICKS_MEET.title} body={STICKS_MEET.body} />
+          <ul className="roles">
+            {STICKS_MEET.roles.map((r) => (
+              <li className="role rise" key={r.role}>
+                <StickFigure look={LOOKS[r.look]} id={`st-${r.look}`} className="fig" />
+                <h3>{tx(r.role)}</h3>
+                <p>{tx(r.duty)}</p>
+              </li>
+            ))}
+          </ul>
+        </Frame>
 
         {/* THE LIVE FEED */}
-        <section id="feed" className="feed-sec" aria-labelledby="feed-h">
-          <div className="wrap feed-grid">
-            <div className="feed-copy">
-              <span className="eyebrow">
-                <I>
-                  <RiPulseLine />
-                </I>
-                {tx(STICKS_FEED.eyebrow)}
-              </span>
-              <h2 id="feed-h">
-                <Marked before={STICKS_FEED.before} mark={STICKS_FEED.mark} after={STICKS_FEED.after} />
-              </h2>
-              {STICKS_FEED.paragraphs.map((p) => (
-                <p key={p}>{tx(p)}</p>
-              ))}
-              <ul className="checks">
-                {STICKS_FEED.checks.map((c) => (
-                  <li key={c}>
-                    <I>
-                      <RiCheckboxCircleFill />
-                    </I>
-                    {tx(c)}
-                  </li>
-                ))}
-              </ul>
+        <Frame id="feed" tone="green" labelledBy="feed-h">
+          <div className="split mid">
+            <div className="words rise">
+              <h2 id="feed-h">{tx(joined(STICKS_FEED))}</h2>
+              <p>{tx(STICKS_FEED.paragraphs[0])}</p>
             </div>
-            <div className="board" aria-label={STICKS_FEED.boardLabel}>
+            <div className="board rise" aria-label={STICKS_FEED.boardLabel}>
               <div className="board-top">
                 <b>{tx(STICKS_FEED.board)}</b>
                 <span className="live">{tx(STICKS_FEED.live)}</span>
@@ -410,7 +262,7 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
               <div className="shifts">
                 {STICKS_FEED.team.map((t) => (
                   <div className={`shift ${t.state}`} key={t.name}>
-                    <StickHead stick={t.stick} size={46} mood={t.state === "off" ? "sleep" : "calm"} />
+                    <StickHead stick={t.stick} size={44} mood={t.state === "off" ? "sleep" : "calm"} />
                     {tx(t.name)}
                     <span className="st">{tx(t.label)}</span>
                   </div>
@@ -425,56 +277,31 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
               </div>
             </div>
           </div>
-        </section>
+        </Frame>
 
-        {/* ASKS */}
-        <section id="asks" aria-labelledby="asks-h">
-          <div className="wrap ask-grid">
-            <SticksAsk />
-            <div className="ask-copy">
-              <span className="eyebrow">
-                <I>
-                  <RiQuestionAnswerLine />
-                </I>
-                {tx(STICKS_ASK.eyebrow)}
-              </span>
-              <h2 id="asks-h">
-                <Marked before={STICKS_ASK.before} mark={STICKS_ASK.mark} after={STICKS_ASK.after} />
-              </h2>
-              {STICKS_ASK.paragraphs.map((p) => (
-                <p key={p}>{tx(p)}</p>
-              ))}
-              <div className="ask-phones">
-                {STICKS_ASK.screens.map((s) => (
-                  <figure key={s.step}>
-                    <Phone shot={screen(s.step)} alt={s.alt} />
-                    <Real icon={s.icon}>{tx(s.caption)}</Real>
-                  </figure>
-                ))}
-              </div>
+        {/* TRY AN ASK */}
+        <Frame tone="paper" labelledBy="try-h">
+          <div className="split mid">
+            <div className="words rise">
+              <h2 id="try-h">{tx(joined(STICKS_ASK))}</h2>
+              <p>{tx(STICKS_ASK.paragraphs[0])}</p>
+              <StickFigure look={LOOKS.tendersOfficer} mood="happy" id="st-try" className="fig fig-side" />
             </div>
+            <SticksAsk />
           </div>
-        </section>
+        </Frame>
 
         {/* BETWEEN STICKS */}
-        <section className="between" aria-labelledby="bw-h">
-          <div className="wrap bw-grid">
-            <div>
-              <span className="eyebrow">
-                <I>
-                  <RiChat3Line />
-                </I>
-                {tx(STICKS_BETWEEN.eyebrow)}
-              </span>
-              <h2 id="bw-h">
-                <Marked before={STICKS_BETWEEN.before} mark={STICKS_BETWEEN.mark} after={STICKS_BETWEEN.after} />
-              </h2>
+        <Frame tone="yellow" labelledBy="bw-h">
+          <div className="split">
+            <div className="words rise">
+              <h2 id="bw-h">{tx(joined(STICKS_BETWEEN))}</h2>
               <p>{tx(STICKS_BETWEEN.body)}</p>
-              <div className="lines">
+              <ul className="lines">
                 {STICKS_BETWEEN.lines.map((line) => {
                   const Icon = LINE_ICONS[line.icon as keyof typeof LINE_ICONS];
                   return (
-                    <div className={line.never ? "line never" : "line"} key={line.title}>
+                    <li className={line.never ? "line never" : "line"} key={line.title}>
                       <I>
                         <Icon />
                       </I>
@@ -482,40 +309,29 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
                         <b>{tx(line.title)}</b>
                         <span>{tx(line.body)}</span>
                       </div>
-                    </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </div>
-            <div className="bw-phones">
+            <div className="bw-phones rise">
               {STICKS_BETWEEN.screens.map((s) => (
                 <figure key={s.step}>
                   <Phone shot={screen(s.step)} alt={s.alt} />
-                  <Real>{tx(s.caption)}</Real>
+                  <figcaption>{tx(s.caption)}</figcaption>
                 </figure>
               ))}
             </div>
           </div>
-        </section>
+        </Frame>
 
-        {/* GALLERY */}
-        <section className="gallery" aria-labelledby="gal-h">
+        {/* INSIDE THE APP */}
+        <section className="frame t-ink gallery" aria-labelledby="gal-h">
           <div className="wrap">
-            <div className="sh">
-              <div>
-                <span className="eyebrow">
-                  <I>
-                    <RiApps2Line />
-                  </I>
-                  {tx(STICKS_GALLERY.eyebrow)}
-                </span>
-                <h2 id="gal-h">{tx(STICKS_GALLERY.title)}</h2>
-              </div>
-              <p>{tx(STICKS_GALLERY.body)}</p>
-            </div>
+            <Words id="gal-h" title={STICKS_GALLERY.title} body={STICKS_GALLERY.body} />
           </div>
           <div className="gal" tabIndex={0} role="region" aria-label={STICKS_GALLERY.label}>
-            {STICKS_GALLERY.screens.map((s) => (
+            {STICKS_GALLERY.screens.filter((s) => listed(s.step)).map((s) => (
               <figure key={s.step}>
                 <Phone shot={screen(s.step)} alt={`${s.title}: ${s.body}`} eager />
                 <figcaption>
@@ -527,66 +343,68 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
           </div>
         </section>
 
-        {/* HOW IT WORKS */}
-        <section id="how" aria-labelledby="how-h">
-          <div className="wrap">
-            <div className="sh">
-              <div>
-                <span className="eyebrow">
-                  <I>
-                    <RiRouteLine />
-                  </I>
-                  {tx(STICKS_HOW.eyebrow)}
-                </span>
-                <h2 id="how-h">{tx(STICKS_HOW.title)}</h2>
-              </div>
-              <p>{tx(STICKS_HOW.body)}</p>
+        {/* THE HOUSE RULE */}
+        <Frame tone="red" labelledBy="rules-h">
+          <div className="split">
+            <div className="words rise">
+              <h2 id="rules-h">
+                {tx(STICKS_RULES.title[0])} {tx(STICKS_RULES.title[1])}
+              </h2>
+              <ul className="rule-list">
+                {STICKS_RULES.rules.map((rule) => {
+                  const Icon = RULE_ICONS[rule.icon];
+                  return (
+                    <li className="rule" key={rule.title}>
+                      <I>
+                        <Icon />
+                      </I>
+                      <div>
+                        <b>{tx(rule.title)}</b>
+                        <span>{tx(rule.body)}</span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-            <ol className="steps">
-              {STICKS_HOW.steps.map((step, i) => {
-                const Icon = STEP_ICONS[step.icon as keyof typeof STEP_ICONS];
-                const last = i === STICKS_HOW.steps.length - 1;
-                return (
-                  <li className={last ? "step go" : "step"} key={step.title}>
-                    <span className="num" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <i className="big" aria-hidden="true">
-                      <Icon />
-                    </i>
-                    <h3>{tx(step.title)}</h3>
-                    <p>{tx(step.body)}</p>
-                    {last && <AndroidButton downloads={downloads} />}
-                  </li>
-                );
-              })}
-            </ol>
+            <StickFigure look={LOOKS.secretary} mood="happy" id="st-rule" className="fig fig-pain" />
           </div>
-        </section>
+        </Frame>
 
-        {/* FINAL */}
-        <section id="get" className="final" aria-labelledby="final-h">
-          <div className="final-art" aria-hidden="true">
-            <CrowdPicture />
-          </div>
+        {/* HOW IT WORKS */}
+        <Frame id="how" tone="paper" labelledBy="how-h">
+          <h2 id="how-h" className="rise">
+            {tx(STICKS_HOW.title)}
+          </h2>
+          <ol className="steps">
+            {STICKS_HOW.steps.map((step, i) => (
+              <li className="step rise" key={step.title}>
+                <span className="num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3>{tx(step.title)}</h3>
+                  <p>{tx(step.body)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Frame>
+
+        {/* THE END CARD */}
+        <section id="get" className="frame t-ink end" aria-labelledby="end-h">
           <div className="wrap">
-            <h2 id="final-h">{tx(STICKS_FINAL.title)}</h2>
-            <p>{tx(STICKS_FINAL.body)}</p>
-            <DownloadRow downloads={downloads} />
+            <SticksEndCard>
+              <DownloadRow downloads={downloads} onInk />
+            </SticksEndCard>
           </div>
         </section>
       </main>
 
       <footer className="foot">
         <div className="wrap">
-          <SiteCredit as="span" siteName={STICKS_SITE_NAME} year={2026} heartClassName="heart" />
-          <nav className="f-links" aria-label={STICKS_SITE_NAME}>
-            {STICKS_FOOTER.links.map((l) => (
-              <a key={l.href} href={l.href}>
-                {tx(l.label)}
-              </a>
-            ))}
-          </nav>
+          <span>{tx(STICKS_FOOTER.copyright)}</span>
+          <b>{tx(STICKS_FOOTER.site)}</b>
         </div>
       </footer>
     </div>
