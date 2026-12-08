@@ -53,12 +53,20 @@ export const STICKS_HEADER = {
   sections: "Sections",
   theme: "Switch light or dark",
   getApp: "Get the app",
+  /** The Get the app menu (Ray, 2026-12-08 proposal render). */
+  menu: [
+    { key: "android", title: "Android", sub: "The Sticks app for your phone" },
+    { key: "windows", title: "Windows", sub: "The Sticks app for your PC" },
+    { key: "chrome", title: "Teach a Stick", sub: "Chrome extension" },
+  ],
+  soon: "coming soon",
+  footerGet: "Get the app on",
 };
 
 export const STICKS_DOWNLOAD = {
   android: "Download for Android",
   windows: "Download for Windows",
-  platforms: "Free on Android phones and Windows PCs.",
+  chrome: "Add to Chrome",
   soon: "Coming soon",
   soonNote: "The first release is on its way. Watch the releases page to hear when it lands.",
   watch: "Watch for the release",
@@ -101,19 +109,50 @@ export const STICKS_RULES = {
 
 export type StickKey = "thandi" | "tumi" | "kabelo" | "naledi" | "lindiwe" | "sipho";
 
-export type RoleLook = "secretary" | "tendersOfficer" | "accounts" | "sales" | "marketing" | "operations";
+export type RoleLook =
+  | "secretary" | "tendersOfficer" | "accounts" | "sales" | "marketing" | "operations"
+  | "care" | "hr" | "payroll" | "stock" | "books";
 
 export const STICKS_MEET = {
   title: "Hire for the job.",
   body: "Pick a role, give it a name. It starts its shift.",
+  badge: "Stick",
+  cta: "Hire this Stick",
+  /** The back of each card (it flips on hover, focus or tap). */
+  weekTitle: "A normal week",
   roles: [
-    { look: "secretary", role: "Secretary", duty: "Books meetings, sorts email." },
-    { look: "tendersOfficer", role: "Tenders officer", duty: "Finds tenders, builds the bid." },
-    { look: "accounts", role: "Accounts clerk", duty: "Raises and chases invoices." },
-    { look: "sales", role: "Sales rep", duty: "Calls back leads." },
-    { look: "marketing", role: "Marketing", duty: "Plans posts, writes the newsletter." },
-    { look: "operations", role: "Operations", duty: "Checklists and supplies." },
-  ] as { look: RoleLook; role: string; duty: string }[],
+    { look: "secretary", role: "Secretary", duty: "Runs your diary and inbox, so nothing slips.",
+      week: ["Keeps your calendar clear and on time", "Answers routine email in your name, with your yes", "Turns meetings into notes and tasks", "Chases what others owe you"] },
+    { look: "tendersOfficer", role: "Tenders officer", duty: "Finds the tenders you can win and prepares the bid.",
+      week: ["Watches every tender portal daily", "Ranks each one against your business", "Prepares compliant bid documents", "Never lets a closing date pass"] },
+    { look: "accounts", role: "Accounts clerk", duty: "Gets you paid faster.",
+      week: ["Invoices the moment work is done", "Follows up every unpaid invoice", "Reconciles payments as they land", "Shows you who owes what, every week"] },
+    { look: "sales", role: "Sales rep", duty: "Turns enquiries into paying customers.",
+      week: ["Replies to every lead within minutes", "Sends quotes for your approval", "Follows up until there is an answer", "Keeps your pipeline up to date"] },
+    { look: "marketing", role: "Marketing", duty: "Keeps your business in front of customers.",
+      week: ["Runs your social media all week", "Writes campaigns and emails to customers", "Prepares adverts for you to approve", "Reports what brought in business"] },
+    { look: "operations", role: "Operations", duty: "Keeps the business running smoothly.",
+      week: ["Runs checklists so nothing is missed", "Reorders before you run out", "Coordinates suppliers and deliveries", "Flags problems before they cost you"] },
+    { look: "care", role: "Customer care", duty: "Looks after every customer, day and night.",
+      week: ["Answers customers on email and chat", "Solves common problems on the spot", "Hands you only what needs you", "Checks back that every customer is happy"] },
+    { look: "hr", role: "HR", duty: "Looks after your people and your paperwork.",
+      week: ["Manages leave and attendance", "Prepares contracts for your signature", "Onboards new staff properly", "Keeps every staff file complete"] },
+    { look: "payroll", role: "Payroll", duty: "Pays your people right, on time.",
+      week: ["Collects hours and overtime", "Prepares payroll for your approval", "Sends every payslip", "Keeps you ahead of filing deadlines"] },
+    { look: "stock", role: "Stock controller", duty: "Stops stock-outs and dead stock.",
+      week: ["Tracks stock levels daily", "Warns you before anything runs out", "Prepares supplier orders", "Checks every delivery against the order"] },
+    { look: "books", role: "Bookkeeper", duty: "Keeps your books clean and up to date.",
+      week: ["Captures every bank transaction", "Categorises income and expenses", "Prepares month-end reports", "Has everything ready for your accountant"] },
+  ] as { look: RoleLook; role: string; duty: string; week: string[] }[],
+};
+
+/** Pricing: the plans come live from the hub; only the words live here. */
+export const STICKS_PRICING = {
+  title: "Pricing.",
+  body: "One plan for the whole team. As many Sticks as you need.",
+  per: { Month: "a month", Year: "a year", Week: "a week", Day: "a day" } as Record<string, string>,
+  trial: "{days}-day free trial",
+  cta: "Get the app",
 };
 
 export const STICKS_FEED = {
@@ -273,7 +312,8 @@ export const STICKS_END = {
 };
 
 export const STICKS_FOOTER = {
-  copyright: "© 2026 Sticks",
+  /** The footer's last line is base's SiteCredit: "© <year> Sticks Platforms · Built with ♥ by CORTEX" (Ray, 2026-12-08). */
+  siteName: "Sticks Platforms",
   site: "usesticks.com",
 };
 

@@ -131,7 +131,7 @@ const TROUSERS = ["#3B3F47", "#2E3A55", "#B59E74"] as const;
 
 export type StickProp = "none" | "folder" | "phone" | "laptop" | "notebook" | "clipboard" | "coffee" | "headset";
 export type BodyMood = "neutral" | "happy" | "worried" | "focus" | "glad" | "surprised";
-export type StickPose = "stand" | "push" | "pushed";
+export type StickPose = "stand" | "push" | "pushed" | "back";
 
 export interface StickLook {
   clothes: string;
@@ -158,6 +158,11 @@ export const LOOKS = {
   sales: { clothes: "#9B3B49", shade: "#7C2D39", hair: HAIR, dress: false, hairStyle: 5, trousers: 2, prop: "headset" },
   marketing: { clothes: "#E8704F", shade: "#C25636", hair: HAIR, dress: true, hairStyle: 7, prop: "laptop" },
   operations: { clothes: "#8A8F3A", shade: "#6D712B", hair: HAIR, dress: false, hairStyle: 6, trousers: 1, prop: "clipboard" },
+  care: { clothes: "#3F8FB8", shade: "#2F7193", hair: HAIR, dress: true, hairStyle: 2, prop: "headset" },
+  hr: { clothes: "#6B4F9E", shade: "#553E80", hair: HAIR, dress: false, glasses: true, hairStyle: 6, trousers: 2, prop: "clipboard" },
+  payroll: { clothes: "#2E7D5B", shade: "#226046", hair: HAIR, dress: true, glasses: true, hairStyle: 3, prop: "notebook" },
+  stock: { clothes: "#B5652B", shade: "#93501F", hair: HAIR, dress: false, hairStyle: 4, trousers: 1, prop: "clipboard" },
+  books: { clothes: "#5C6670", shade: "#47505A", hair: HAIR, dress: false, glasses: true, hairStyle: 0, trousers: 0, prop: "laptop" },
   castA: { clothes: "#2F9C95", shade: "#237A74", hair: HAIR, dress: true, hairStyle: 3, prop: "coffee" },
   castB: { clothes: "#8A5CC0", shade: "#7047A3", hair: HAIR, dress: false, hairStyle: 0, trousers: 1, prop: "none" },
   castC: { clothes: "#5AA05A", shade: "#438544", hair: HAIR, dress: true, hairStyle: 2, prop: "none" },
@@ -187,14 +192,22 @@ function Split({ id, a, b }: { id: string; a: string; b: string }) {
   );
 }
 
-function Legs({ look }: { look: StickLook }) {
+function Legs({ look, walk }: { look: StickLook; walk?: number }) {
   const [l, r] = look.dress ? ["M90 204 L86 262", "M110 204 L114 262"] : ["M87 226 L86 262", "M113 226 L114 262"];
+  const hipY = look.dress ? 204 : 226;
+  // Each leg swings around its hip by the walk phase (stick_figure.dart _leg).
+  const swing = (hipX: number, sign: number) =>
+    walk == null ? undefined : `rotate(${((0.38 * Math.sin(walk) * sign * 180) / Math.PI).toFixed(2)} ${hipX} ${hipY})`;
   return (
     <>
-      <Line d={l} />
-      <path d="M86 262 L74 263 Q70 266 76 267 L88 266 Z" fill={BODY_INK} stroke={BODY_INK} strokeWidth={3} strokeLinejoin="round" />
-      <Line d={r} />
-      <path d="M114 262 L126 263 Q130 266 124 267 L112 266 Z" fill={BODY_INK} stroke={BODY_INK} strokeWidth={3} strokeLinejoin="round" />
+      <g transform={swing(90, 1)}>
+        <Line d={l} />
+        <path d="M86 262 L74 263 Q70 266 76 267 L88 266 Z" fill={BODY_INK} stroke={BODY_INK} strokeWidth={3} strokeLinejoin="round" />
+      </g>
+      <g transform={swing(110, -1)}>
+        <Line d={r} />
+        <path d="M114 262 L126 263 Q130 266 124 267 L112 266 Z" fill={BODY_INK} stroke={BODY_INK} strokeWidth={3} strokeLinejoin="round" />
+      </g>
     </>
   );
 }
@@ -297,6 +310,16 @@ function Arms({ look, pose }: { look: StickLook; pose: StickPose }) {
         <Dot x={178} y={140} />
         <Line d="M124 134 Q156 136 182 128" />
         <Dot x={184} y={127} />
+      </>
+    );
+  }
+  if (pose === "back") {
+    return (
+      <>
+        <Line d="M76 134 Q66 168 70 194" />
+        <Dot x={70} y={195} />
+        <Line d="M124 134 Q134 168 130 194" />
+        <Dot x={130} y={195} />
       </>
     );
   }
@@ -471,21 +494,30 @@ export function StickBody({
   mood = "happy",
   pose = "stand",
   facing = 0,
+  walk,
+  hunch = 0,
   id,
 }: {
   look: StickLook;
   mood?: BodyMood;
   pose?: StickPose;
   facing?: -1 | 0 | 1;
+  /** Walk phase in radians: the legs swing (stick_figure.dart `walk`). */
+  walk?: number;
+  /** Bends everything above the hips forward, in radians. */
+  hunch?: number;
   id: string;
 }) {
-  const side = facing !== 0 ? facing : pose === "push" ? 1 : 0;
+  const side = facing !== 0 ? facing : pose === "push" ? 1 : pose === "back" ? -1 : 0;
+  const bend = hunch ? `rotate(${((hunch * (side < 0 ? -1 : 1) * 180) / Math.PI).toFixed(2)} 100 200)` : undefined;
   return (
     <g>
-      <Legs look={look} />
-      <Torso look={look} id={id} />
-      <Arms look={look} pose={pose} />
-      <Head look={look} mood={mood} side={side} id={id} />
+      <Legs look={look} walk={walk} />
+      <g transform={bend}>
+        <Torso look={look} id={id} />
+        <Arms look={look} pose={pose} />
+        <Head look={look} mood={mood} side={side} id={id} />
+      </g>
     </g>
   );
 }
@@ -506,100 +538,6 @@ export function StickFigure({
     <svg viewBox="36 14 148 260" className={className} aria-hidden="true" focusable="false">
       <ellipse cx="100" cy="267" rx="40" ry="6" fill="#000" opacity=".12" />
       <StickBody look={look} mood={mood} id={id} />
-    </svg>
-  );
-}
-
-// ---- The splash coffee scene -------------------------------------------
-// The app's splash and login scene (login_hero.dart, Ray 2026-11-28; on the
-// web page since Ray 2026-12-08): Sticks fight for the spot on flat ground
-// in front of faint line-drawn buildings; the waiting crowd is outer lines
-// only. In the app it loops; here it plays ONCE (about 1.8 s) and settles:
-// the winner steps into the spot, the pusher shoves the coffee Stick out to
-// the right, the coffee tips and drips down the page, and the drip stops
-// with the stain left. Nobody holds the same prop. The resting frame is the
-// SVG as written: the CSS (`.sx-*` in sticks-landing.css) only animates
-// INTO it, so with reduced motion, or before the CSS loads, the settled
-// frame shows. Same 430 x 320 band as the app, ground at y 260.
-
-const SCALE = 185 / 270;
-
-function place(x: number): string {
-  return `translate(${(x - 100 * SCALE).toFixed(1)} ${(260 - 267 * SCALE).toFixed(1)}) scale(${SCALE.toFixed(4)})`;
-}
-
-function OutlineStick({ x, s }: { x: number; s: number }) {
-  return (
-    <g transform={`translate(${x} 260) scale(${s})`} className="sx-crowd" fill="var(--stx-paper)" stroke="var(--stx-crowd)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M-7 -38 L-8 0 M7 -38 L8 0 M-10 -86 L-22 -56 M10 -86 L22 -56" fill="none" />
-      <path d="M-9 -92 L9 -92 L20 -36 L-20 -36 Z" />
-      <circle cx="0" cy="-122" r="30" />
-    </g>
-  );
-}
-
-export function SplashScene({ label }: { label: string }) {
-  return (
-    <svg viewBox="0 0 430 320" className="splash" role="img" aria-label={label}>
-      <g className="sx-city" fill="none" stroke="var(--stx-city)" strokeWidth="1.4">
-        <path d="M0 260V170h40v-40h30v40h26V80h44v180M150 260V140h26v-30h24v30h26v120M236 260V56h36V20h12v36h16v204M312 260V120h38V90h30v30h24v40h26" />
-        <path d="M106 100h24M106 120h24M106 140h24M106 160h24M244 80h48M244 100h48M244 120h48M244 140h48M244 160h48M320 140h24M360 140h36M320 160h24M360 160h36" />
-      </g>
-      <g className="sx-sun" fill="none" stroke="var(--stx-sky)" strokeWidth="1.6" strokeLinecap="round">
-        <circle cx="44" cy="40" r="13" />
-        <path d="M63 40h6M57.4 53.4l4.3 4.3M44 59v6M30.6 53.4l-4.3 4.3M25 40h-6M30.6 26.6l-4.3-4.3M44 21v-6M57.4 26.6l4.3-4.3" />
-      </g>
-      <OutlineStick x={30} s={0.78} />
-      <OutlineStick x={78} s={0.84} />
-      <OutlineStick x={122} s={0.9} />
-
-      {/* The coffee: the spill and its drips run down past the ground onto the page. */}
-      <g className="sx-spill" fill="#6B4226">
-        <ellipse cx="266" cy="259" rx="14" ry="2" />
-        <g className="sx-drip sx-d1">
-          <rect x="256" y="260" width="4" height="96" rx="2" />
-          <circle cx="258" cy="356" r="3.6" />
-        </g>
-        <g className="sx-drip sx-d2">
-          <rect x="265.5" y="260" width="5" height="64" rx="2.5" />
-          <circle cx="268" cy="324" r="4.5" />
-        </g>
-        <g className="sx-drip sx-d3">
-          <rect x="276.5" y="260" width="3" height="38" rx="1.5" />
-          <circle cx="278" cy="298" r="2.7" />
-        </g>
-      </g>
-
-      {/* The winner: walked in from the crowd, shines in the spot. */}
-      <g transform={place(196)}>
-        <g className="sx-win">
-          <StickBody look={LOOKS.castC} mood="glad" id="sx-win" />
-        </g>
-      </g>
-      {/* The coffee Stick: shoved out to the right, surprised, never hurt. */}
-      <g transform={place(392)}>
-        <g className="sx-lose">
-          <StickBody look={{ ...LOOKS.castA, prop: "none" }} mood="surprised" pose="pushed" facing={1} id="sx-lose" />
-        </g>
-      </g>
-      {/* The pusher: an arm's length behind, so no frame reads as a hug. */}
-      <g transform={place(306)}>
-        <g className="sx-push">
-          <StickBody look={LOOKS.castB} mood="focus" pose="push" id="sx-push" />
-        </g>
-      </g>
-
-      {/* The cup: knocked from the coffee Stick's hand, it lands on its side. */}
-      <g transform="translate(258 255) rotate(90) scale(.6)">
-        <g className="sx-cup">
-          <path d="M-8 -10 L8 -10 L6 10 L-6 10 Z" fill="#F2EDE4" />
-          <rect x="-7.5" y="-3" width="15" height="6" fill="#B5764A" />
-          <path d="M-8 -10 L8 -10 L6 10 L-6 10 Z" fill="none" stroke="var(--stx-scene-ink)" strokeWidth="2.5" strokeLinejoin="round" />
-        </g>
-      </g>
-
-      <rect x="0" y="260" width="430" height="14" fill="var(--stx-ledge)" />
-      <line x1="0" y1="260" x2="430" y2="260" stroke="var(--stx-scene-ink)" strokeWidth="2.4" />
     </svg>
   );
 }

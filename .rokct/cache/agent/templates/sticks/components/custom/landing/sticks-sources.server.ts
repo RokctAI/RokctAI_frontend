@@ -35,7 +35,10 @@ import {
   type Downloads,
   type ReleasePayload,
   type TourFiles,
+  STICKS_PLAN_CATEGORY,
 } from "./sticks-sources";
+
+import { platformCall } from "@/app/services/base/platform-gateway";
 
 const HOUR = 3600;
 const HEADERS = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
@@ -70,4 +73,48 @@ export async function loadTourScreens(): Promise<TourFiles> {
     light: light && light.status !== 404 ? tourScreenFiles(light.body) : {},
     dark: dark && dark.status !== 404 ? tourScreenFiles(dark.body) : {},
   };
+}
+
+/** One Sticks plan from the hub's Subscription Plan catalogue. */
+export interface SticksPlan {
+  name: string;
+  cost: number;
+  currency: string;
+  interval: string;
+  trialDays: number;
+}
+
+/**
+ * The Sticks plans, read live from the hub's catalogue the way rokct.ai's
+ * pricing does (base's guest platformCall), filtered to the Sticks plan
+ * category (Ray, 2026-12-08: "its not free. there should be pricing
+ * section"). No price is written in this repo. Empty on any failure: the
+ * pricing section then hides itself.
+ */
+export async function loadSticksPlans(): Promise<SticksPlan[]> {
+  try {
+    const response = await platformCall<unknown>(
+      "frappe.client.get_list",
+      {
+        doctype: "Subscription Plan",
+        fields: ["name", "plan_name", "cost", "currency", "billing_interval", "billing_interval_count", "trial_period_days", "plan_category"],
+        filters: [["plan_category", "=", STICKS_PLAN_CATEGORY]],
+        order_by: "cost asc",
+      },
+      { requireAuth: false },
+    );
+    const rows = Array.isArray(response) ? response : (response as { message?: unknown } | null)?.message;
+    if (!Array.isArray(rows)) return [];
+    return rows
+      .map((r: Record<string, unknown>) => ({
+        name: String(r.plan_name ?? r.name ?? ""),
+        cost: Number(r.cost),
+        currency: String(r.currency ?? "ZAR"),
+        interval: String(r.billing_interval ?? "Month"),
+        trialDays: Number(r.trial_period_days ?? 0) || 0,
+      }))
+      .filter((p) => p.name && Number.isFinite(p.cost));
+  } catch {
+    return [];
+  }
 }

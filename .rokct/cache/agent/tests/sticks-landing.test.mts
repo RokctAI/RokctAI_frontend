@@ -28,6 +28,7 @@ import {
   missingDarkScreens,
   pickDownloads,
   tourScreen,
+  trimTourSvg,
   tourScreenFiles,
   tourScreenUrl,
 } from './sticks-sources.ts';
@@ -55,6 +56,13 @@ describe('pickDownloads: the newest release, never an invented link', () => {
     assert.equal(d.android?.sizeMb, 30);
     assert.equal(d.windows?.url, DL + 'sticks-windows-setup-v1.2.12.exe');
     assert.equal(d.windows?.sizeMb, null);
+    assert.equal(d.chrome, null, 'update_package.zip is not the Chrome extension');
+  });
+
+  it('links the Teach a Stick Chrome extension zip when the release carries it', () => {
+    const zip = { name: 'teach-a-stick-v0.1.0.zip', browser_download_url: DL + 'teach-a-stick-v0.1.0.zip' };
+    const d = pickDownloads({ ...RELEASE, assets: [...RELEASE.assets, zip] });
+    assert.equal(d.chrome?.url, DL + 'teach-a-stick-v0.1.0.zip');
   });
 
   it('leaves out a platform the release does not carry', () => {
@@ -107,9 +115,16 @@ describe('tour screens: matched by step id, light and dark', () => {
 
   it('answers a dark capture only when the dark listing has it', () => {
     const files = { light: tourScreenFiles(listing), dark: tourScreenFiles([{ name: '06-sticks_stick.png' }]) };
-    assert.match(tourScreen('sticks_stick', files).dark ?? '', /\/screenshots-dark\/06-sticks_stick\.png$/);
-    assert.equal(tourScreen('sticks_hire', files).dark, null);
+    assert.match(tourScreen('sticks_stick', files, {}).dark ?? '', /\/screenshots-dark\/06-sticks_stick\.png$/);
+    assert.equal(tourScreen('sticks_hire', files, {}).dark, null);
     assert.deepEqual(missingDarkScreens(['sticks_stick', 'sticks_hire'], files), ['sticks_hire']);
+  });
+
+  it('trims a tour SVG review sheet to its screen and points the page steps at it', () => {
+    const sheet = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1148.0 2022.0" width="1148" height="2022"><image width="1080.0"/></svg>';
+    assert.match(trimTourSvg(sheet) ?? '', /viewBox="34 68 1080 1920" width="1080" height="1920">/);
+    assert.equal(trimTourSvg('<svg viewBox="0 0 10 10"></svg>'), null);
+    assert.deepEqual(tourScreen('sticks_team'), { light: '/screens/sticks-team.svg', dark: null });
   });
 
   it('takes a render from the one screens map when a step has one', () => {
@@ -128,7 +143,8 @@ describe('tour screens: matched by step id, light and dark', () => {
     assert.equal(new Set(steps).size, steps.length, 'no screen is shown twice');
     // The ad-style page: six roles, each drawn as a whole Stick, and the
     // gallery keeps One Stick (Ray: "like this").
-    assert.equal(STICKS_MEET.roles.length, 6);
+    assert.equal(STICKS_MEET.roles.length, 11);
+    for (const r of STICKS_MEET.roles) assert.equal(r.week.length, 4, r.role);
     assert.ok(STICKS_GALLERY.screens.some((s) => s.step === 'sticks_stick'));
   });
 });
@@ -144,7 +160,7 @@ describe('copy helpers', () => {
   it('words the downloads as the approved renders do', () => {
     assert.equal(STICKS_ASK.screens.length, 2);
     assert.equal(fill(STICKS_DOWNLOAD.missing, { platform: 'Windows' }), 'Windows is coming soon');
-    assert.equal(STICKS_DOWNLOAD.platforms, 'Free on Android phones and Windows PCs.');
+    assert.ok(!('platforms' in STICKS_DOWNLOAD), 'the buttons name the platforms; no line under them (Ray, 2026-12-08)');
     assert.ok(!/github/i.test(JSON.stringify(STICKS_DOWNLOAD)), 'no GitHub wording by the buttons');
   });
 });

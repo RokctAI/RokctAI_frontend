@@ -36,6 +36,7 @@ import React from "react";
 import { PLATFORM_NAME } from "@/app/config/platform";
 import {
   SITE_CREDIT_HEART,
+  SITE_CREDIT_HEART_CSS,
   SITE_CREDIT_MAKER,
   SITE_CREDIT_MAKER_URL,
   SITE_CREDIT_SEPARATOR,
@@ -80,7 +81,10 @@ export function SiteCredit({
       {copyright && <span aria-hidden="true">{separator}</span>}
       <span data-site-credit-maker="">
         {words.builtWith}{" "}
-        <span role="img" aria-label={words.love} className={heartClassName}>
+        <style href="site-credit-heart" precedence="low">
+          {SITE_CREDIT_HEART_CSS}
+        </style>
+        <span role="img" aria-label={words.love} className={heartClassName} data-site-credit-heart="">
           {SITE_CREDIT_HEART}
         </span>{" "}
         {words.by}{" "}

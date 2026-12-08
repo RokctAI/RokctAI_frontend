@@ -1,3 +1,10 @@
+## 1.36.0
+
+* Sticks hero splash: the app's login_hero.dart scene, ported line by line (real steps, the push, the cup flying and spilling). Plays once, rests with the newcomer in the spot and the pusher beside it.
+* Hero download buttons stay on one row, and the line under them is gone (the buttons name the platforms).
+* Hero adds "Add to Chrome" (/download/chrome): the Teach a Stick extension zip from the Sticks release. Until a release carries teach-a-stick-vX.zip it shows Coming soon.
+* Header Get the app opens a menu (Android, Windows, Teach a Stick) with the platforms' own logos; the footer carries round app links.
+
 ## 1.35.0
 
 * feat(sticks): the ad-style usesticks.com home page (Ray approved the
