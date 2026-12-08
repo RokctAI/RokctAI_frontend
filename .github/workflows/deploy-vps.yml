@@ -1,0 +1,20 @@
+name: Deploy to VPS
+
+# A merge to main redeploys this site on the Master VPS (PlatformStack deploy-site.yml, Ray 2026-12-08).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask PlatformStack to deploy this site
+        env:
+          GH_TOKEN: ${{ secrets.MONOREPO_PAT }}
+        run: |
+          gh api repos/RokctAI/PlatformStack/dispatches -f event_type=site-deploy -f "client_payload[repo]=${{ github.repository }}"
