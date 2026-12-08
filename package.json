@@ -5,10 +5,11 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "next dev --turbo",
-    "build": "tsx -r dotenv/config db/migrate && next build",
+    "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "db:migrate": "tsx -r dotenv/config db/migrate",
+    "migrate:generate": "drizzle-kit generate",
     "migrate:generate": "drizzle-kit generate",
     "typecheck": "tsc --noEmit"
   },
