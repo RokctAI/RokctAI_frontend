@@ -1,8 +1,12 @@
 name: Deploy to VPS
 
-# A merge to main redeploys this site on the Master VPS (PlatformStack deploy-site.yml, Ray 2026-12-08).
+# A green build of main redeploys this site on the Master VPS (PlatformStack deploy-site.yml, Ray 2026-12-08).
+# It follows the build run, not the push: auto-merged PRs are merged with GITHUB_TOKEN, which starts no push
+# run, but the merge bot dispatches the build, and workflow_run fires for that too. Only green builds deploy.
 on:
-  push:
+  workflow_run:
+    workflows: ["Build (Smart)"]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -11,6 +15,9 @@ permissions:
 
 jobs:
   dispatch:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     steps:
       - name: Ask PlatformStack to deploy this site
