@@ -17,14 +17,8 @@
     "Products built on that platform"
   ],
   "feature_shots": [
-    [
-      ".rokct/features/divisions.png"
-    ],
-    [
-      ".rokct/features/platform.png"
-    ],
-    [
-      ".rokct/features/products.png"
-    ]
+    [".rokct/features/divisions.png"],
+    [".rokct/features/platform.png"],
+    [".rokct/features/products.png"]
   ]
 }
