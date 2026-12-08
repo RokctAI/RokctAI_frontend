@@ -1027,7 +1027,7 @@ class TestManifest(unittest.TestCase):
         self.assertIn("dataMode?: SiteDataMode;", header)
         # 1.60.0: and only when a pair is registered in the slot.
         self.assertIn("const hasAuth = !!user || (hasHeaderAuth() && showsHeaderAuth(dataMode));", header)
-        self.assertEqual(header.count("!hasAuth ? null :"), 2, "the desktop element and the stacked panel")
+        self.assertEqual(header.count("!hasAuth || menuHidesAuth ? null :"), 2, "the desktop element and the stacked panel")
         content = read(LANDING_CONTENT)
         self.assertIn('import type { SiteDataMode } from "@/lib/site-data/kinds";', content)
         self.assertIn("dataMode?: SiteDataMode;", content)

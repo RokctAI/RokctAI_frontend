@@ -43,9 +43,10 @@ export const STICKS_META = {
 // frame - a flat colour block, one big line, one small line and a real
 // Stick. The words below are the renders' (web_landing.dart).
 export const STICKS_NAV = [
-  { href: "#does", label: "What a Stick does" },
-  { href: "#asks", label: "Asks" },
-  { href: "#how", label: "How it works" },
+  { href: "/#does", label: "What a Stick does" },
+  { href: "/#asks", label: "Asks" },
+  { href: "/#how", label: "How it works" },
+  { href: "/funding", label: "Funding" },
 ] as const;
 
 export const STICKS_HEADER = {
@@ -94,6 +95,25 @@ export const STICKS_ASK_AD = {
     meta: ["Gauteng", "Closes 15 January"],
     decline: "Decline",
     accept: "Accept",
+    /** After Accept: the Stick at work, as in the tenders ad. */
+    working: "Working on: Office cleaning",
+    steps: [
+      "Bid or no bid: worth it",
+      "Compliance documents checked",
+      "Scoring matrix read",
+      "SBD and MBD forms filled",
+      "Price and points checked",
+      "Answers written to score",
+    ],
+    /** Index of the step where the Stick asks to call the supplier. */
+    callStep: 4,
+    call: {
+      ask: "Can I call Mokoena Supplies to confirm the price?",
+      no: "Not now",
+      yes: "Call",
+      calling: "Calling Mokoena Supplies...",
+      done: "Price confirmed: R18 400 a month.",
+    },
   },
 };
 
@@ -152,7 +172,12 @@ export const STICKS_PRICING = {
   body: "One plan for the whole team. As many Sticks as you need.",
   per: { Month: "a month", Year: "a year", Week: "a week", Day: "a day" } as Record<string, string>,
   trial: "{days}-day free trial",
-  cta: "Get the app",
+  cta: "Start free trial",
+  ctaFree: "Start free",
+  storage: "{gb} GB for photos and files",
+  tenders: "Finds and drafts tenders",
+  seats: "{count} team logins included",
+  shared: "Unlimited Sticks, one shared credit pool",
 };
 
 export const STICKS_FEED = {
@@ -329,3 +354,7 @@ export function feedTime(minutes: number): string {
 export function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? values[key] : whole));
 }
+
+/** Header Sign in (Ray 2026-12-08: "give sticks web sign in buttons"): the hub's sign-in. */
+export const STICKS_SIGN_IN = "https://platform.usesticks.com/login";
+export const STICKS_SIGN_UP = "https://platform.usesticks.com/signup";

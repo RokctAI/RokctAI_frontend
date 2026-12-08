@@ -35,6 +35,9 @@ import {
   RiArrowLeftRightLine,
   RiChromeFill,
   RiArrowRightLine,
+  RiLoader4Line,
+  RiPhoneFill,
+  RiCheckboxBlankCircleLine,
   RiCheckboxCircleFill,
   RiCloseLine,
   RiContrast2Line,
@@ -54,10 +57,13 @@ import { StickHead } from "./sticks-art";
 import {
   FEED_START_MINUTES,
   STICKS_ASK,
+  STICKS_ASK_AD,
   STICKS_END,
   STICKS_FEED,
   STICKS_HEADER,
   STICKS_NAV,
+  STICKS_SIGN_IN,
+  STICKS_SIGN_UP,
   STICKS_SITE_NAME,
   feedTime,
 } from "./sticks-landing-config";
@@ -158,7 +164,26 @@ function GetAppMenu({ links }: { links: AppLinks }) {
   );
 }
 
-export function SticksHeader({ links }: { links: AppLinks }) {
+/** Time zones of the countries the platform serves (rokct.ai's list), for a visitor the edge did not place. */
+const ZONE_CODES: Readonly<Record<string, string>> = {
+  "Africa/Johannesburg": "ZA", "Africa/Gaborone": "BW", "Africa/Harare": "ZW", "Africa/Maputo": "MZ",
+  "Africa/Windhoek": "NA", "Africa/Maseru": "LS", "Africa/Mbabane": "SZ", "Africa/Lusaka": "ZM",
+  "Africa/Blantyre": "MW", "Africa/Lagos": "NG", "Africa/Nairobi": "KE", "Africa/Accra": "GH", "Europe/London": "GB",
+};
+
+export function SticksHeader({ links, country = "" }: { links: AppLinks; country?: string }) {
+  // The country code sits right after the wordmark, small and raised, as
+  // rokct.ai draws it (Ray, 2026-12-08). The edge's code first; else the
+  // visitor's time zone; else nothing rather than a guess.
+  const [code, setCode] = useState(country);
+  useEffect(() => {
+    if (country) return;
+    try {
+      setCode(ZONE_CODES[Intl.DateTimeFormat().resolvedOptions().timeZone] ?? "");
+    } catch {
+      /* no time zone: no code */
+    }
+  }, [country]);
   const [scrolled, setScrolled] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
 
@@ -174,6 +199,7 @@ export function SticksHeader({ links }: { links: AppLinks }) {
       <div className="wrap bar">
         <a className="brand" href="/" aria-label={STICKS_HEADER.home}>
           {tx(STICKS_SITE_NAME)}
+          {code && <sup className="brand-cc">{code}</sup>}
         </a>
         <nav className="nav-links" aria-label={STICKS_HEADER.sections}>
           {STICKS_NAV.map((item) => (
@@ -194,9 +220,20 @@ export function SticksHeader({ links }: { links: AppLinks }) {
             </i>
           </button>
           <LanguageToggle className="lang" />
+          <a className="sign-in" href={STICKS_SIGN_IN}>
+            {tx("Sign in")}
+          </a>
+          <a className="sign-in sign-up" href={STICKS_SIGN_UP}>
+            {tx("Sign up")}
+          </a>
           <GetAppMenu links={links} />
         </div>
       </div>
+      <nav className="wrap mob-links" aria-label={STICKS_HEADER.sections}>
+        <a href="/funding">{tx("Funding")}</a>
+        <a href={STICKS_SIGN_IN}>{tx("Sign in")}</a>
+        <a href={STICKS_SIGN_UP}>{tx("Sign up")}</a>
+      </nav>
     </header>
   );
 }
@@ -491,4 +528,162 @@ export function SticksEndCard({ children }: { children: ReactNode }) {
       </div>
     </div>
   );
+}
+
+// ---- The tender card plays Accept ------------------------------------------
+// Ray 2026-12-08: the "Your Stick asks first." card shows being accepted,
+// then the Stick at work, like the tenders ad. When the card is on screen
+// the Accept button presses itself, the card turns into "Working on: ..."
+// and lists every step; a loader works through them one by one (Ray:
+// "show all then it move one by one"), ticking each off, the last still running. It plays
+// once. Reduced motion (or no IntersectionObserver): the working card shows.
+
+const ACCEPT_AT_MS = 1400;
+const WORK_AT_MS = 1900;
+const STEP_MS = 900;
+/** Ray 2026-12-08 ("also do a call"): on the price step the Stick asks to
+ * call the supplier; the yes is pressed, the call confirms the price, then
+ * the work carries on. Times are after the price step starts. */
+const CALL_ASK_MS = 600;
+const CALL_PRESS_MS = 1900;
+const CALL_DONE_MS = 2500;
+const CALL_RESUME_MS = 4100;
+
+type CallState = "none" | "ask" | "press" | "calling" | "done";
+
+export function TenderAccept() {
+  const ad = STICKS_ASK_AD.card;
+  const ref = useRef<HTMLDivElement>(null);
+  const [phase, setPhase] = useState<"ask" | "press" | "work">("ask");
+  const [shown, setShown] = useState(0);
+  const [call, setCall] = useState<CallState>("none");
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      setPhase("work");
+      setShown(ad.steps.length);
+      setCall("done");
+      return;
+    }
+    const timers: number[] = [];
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        at(ACCEPT_AT_MS, () => setPhase("press"));
+        at(WORK_AT_MS, () => setPhase("work"));
+        let t = WORK_AT_MS + 300;
+        ad.steps.forEach((_, i) => {
+          at(t, () => setShown(i + 1));
+          if (i === ad.callStep) {
+            const start = t;
+            at(start + CALL_ASK_MS, () => setCall("ask"));
+            at(start + CALL_PRESS_MS, () => setCall("press"));
+            at(start + CALL_DONE_MS, () => setCall("calling"));
+            at(start + CALL_RESUME_MS, () => setCall("done"));
+            t += CALL_RESUME_MS;
+          } else {
+            t += STEP_MS;
+          }
+        });
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [ad.steps, ad.callStep]);
+
+  return (
+    <div ref={ref} className={`match rise is-${phase}`} aria-label={ad.label}>
+      {phase !== "work" ? (
+        <>
+          <span className="kind">{tx(ad.kind)}</span>
+          <b>{tx(ad.title)}</b>
+          <span className="meta">
+            {tx(ad.meta[0])}
+            <span aria-hidden="true"> · </span>
+            {tx(ad.meta[1])}
+          </span>
+          <span className="match-btns" aria-hidden="true">
+            <span className="m-no">{tx(ad.decline)}</span>
+            <span className="m-yes">{tx(ad.accept)}</span>
+          </span>
+        </>
+      ) : (
+        <div className="work" role="status">
+          <b className="work-h">
+            <span className="dot" aria-hidden="true" />
+            {tx(ad.working)}
+          </b>
+          <ul>
+            {ad.steps.map((step, i) => {
+              const state = i < shown - 1 ? "done" : i === shown - 1 ? "now" : "todo";
+              return (
+                <li key={step} className={state}>
+                  <i aria-hidden="true">
+                    {state === "done" ? <RiCheckboxCircleFill /> : state === "now" ? <RiLoader4Line /> : <RiCheckboxBlankCircleLine />}
+                  </i>
+                  {tx(step)}
+                </li>
+              );
+            })}
+          </ul>
+          {call !== "none" && (
+            <div className={`call-ask is-${call}`}>
+              <i aria-hidden="true">
+                {call === "done" ? <RiCheckboxCircleFill /> : <RiPhoneFill />}
+              </i>
+              <span>
+                {tx(call === "calling" ? ad.call.calling : call === "done" ? ad.call.done : ad.call.ask)}
+              </span>
+              {(call === "ask" || call === "press") && (
+                <span className="match-btns" aria-hidden="true">
+                  <span className="m-no">{tx(ad.call.no)}</span>
+                  <span className="m-yes">{tx(ad.call.yes)}</span>
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---- Cards that come in one by one ----------------------------------------
+// Ray 2026-12-08: the Who-talks-to-whom and house-rule cards must not all show
+// at once, "like lazy load". Each card fades up on its own when it reaches
+// the screen; cards still below stay hidden until the reader gets there.
+// Cards that arrive together follow each other by 140 ms. No JS or reduced
+// motion: nothing is hidden.
+
+export function CardsReveal() {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const root = document.querySelector(".stx");
+    const cards = Array.from(document.querySelectorAll<HTMLElement>(".stx .line, .stx .rule"));
+    if (!root || !cards.length) return;
+    root.classList.add("cards-armed");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries
+          .filter((e) => e.isIntersecting)
+          .forEach((e, i) => {
+            const el = e.target as HTMLElement;
+            el.style.transitionDelay = `${i * 140}ms`;
+            el.classList.add("in");
+            io.unobserve(el);
+          });
+      },
+      { threshold: 0.6 },
+    );
+    cards.forEach((c) => io.observe(c));
+    return () => io.disconnect();
+  }, []);
+  return null;
 }

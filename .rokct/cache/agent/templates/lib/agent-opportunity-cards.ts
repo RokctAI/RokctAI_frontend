@@ -15,17 +15,14 @@
  */
 
 
-// agent_sdk 1.21.0: the opportunity detail pages at
-// rokct.ai/opportunities/<grants|tenders|equity>/<slug>, the URLs the landing
-// search (agent-opportunities.tsx getOpportunityPath) and the factory's Reel
-// links point at. Built on the server from the public RokctAI/opportunities
+// The opportunity pages at usesticks.com/funding/<grants|tenders|equity>/<slug>
+// (agent_sdk 1.37.0; they were rokct.ai/opportunities until Ray moved them on
+// 2026-12-08). rokct.ai's landing search links there. Built on the server from the public RokctAI/opportunities
 // repo, read from raw.githubusercontent.com with no auth and cached by Next's
 // revalidate. No client call is made here.
 // agent_sdk 1.21.1: the rows come from OpportunityPublicService
 // (app/services/public/opportunities.ts), the same loader the landing search
-// uses: the backend (control:get_public_opportunities, which reads
-// published/api/<kind>.json) first, GitHub's published/api only as its
-// fallback. This module only turns those rows into the page's card and
+// uses: GitHub's published/api/<kind>.json (agent_sdk 1.37.1). This module only turns those rows into the page's card and
 // summaries; the markdown cards are never fetched or parsed. It is pure, so
 // node tests it.
 
@@ -60,6 +57,10 @@ export interface OpportunitySummary {
   title: string;
   organization: string | null;
   deadline: string | null;
+  /** What it is about, the card's headline (Ray 2026-12-08: never the tender number). */
+  about: string;
+  /** The small line under it: the tender number, or a funder's stage, industry and country. */
+  reference: string;
 }
 
 const SLUG_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -72,16 +73,18 @@ export function isValidSlug(slug: string): boolean {
   return SLUG_RE.test(slug) && !slug.includes("..");
 }
 
+// Ray 2026-12-08: the public opportunities pages live on the Sticks site at
+// usesticks.com/funding (the free first layer; a Stick finds them for you on
+// top). rokct.ai links there; it no longer has pages of its own.
+export const FUNDING_SITE = "https://usesticks.com";
+
 export function opportunityHref(kind: OpportunityKind, slug: string): string {
-  return `/opportunities/${kind}/${encodeURIComponent(slug)}`;
+  return `/funding/${kind}/${encodeURIComponent(slug)}`;
 }
 
-// agent_sdk 1.22.0: a tender page's "Bid with TenderAssist" goes through
-// sign-up and back to the same tender (auth_sdk >= 1.9.0 honours ?next=;
-// an older one just lands on the home page). Ray, 2026-10-01: a Reel viewer
-// must not lose the tender they saw because they had to sign up first.
-export function bidHref(slug: string): string {
-  return `/register?next=${encodeURIComponent(opportunityHref("tenders", slug))}`;
+/** The same page as a full address, for sites other than usesticks.com. */
+export function fundingUrl(kind?: OpportunityKind, slug?: string): string {
+  return kind && slug ? `${FUNDING_SITE}${opportunityHref(kind, slug)}` : `${FUNDING_SITE}/funding`;
 }
 
 export function cleanTitle(title: string): string {
@@ -147,6 +150,44 @@ export function cardFromRow(kind: OpportunityKind, row: Record<string, any>): Op
   };
 }
 
+// A title that is only a reference ("TNPA/2026/06/0004/114472/RFP",
+// "E2420GXPOU Regret", "DSTI001-2026") says nothing about the work.
+export function isReferenceOnly(title: string): boolean {
+  const t = title.trim();
+  if (!t) return true;
+  if (/^[A-Z0-9/_.-]*\d[A-Z0-9/_.-]*(\s+regret)?$/i.test(t)) return true;
+  return !/\s/.test(t) && /\d/.test(t);
+}
+
+function nice(v: unknown): string {
+  return typeof v === "string" ? cleanValue(v) : "";
+}
+
+// The headline and the small line for a row. Tenders: the feed's `about`
+// (one line from the description or the documents), else the title when it
+// says something, else category and place; the tender number goes small.
+// Equity: the funder's name, with stage, industry and country small.
+export function aboutOf(kind: OpportunityKind, row: Record<string, any>): { about: string; reference: string } {
+  const title = cleanTitle(String(row.title ?? row.slug ?? ""));
+  if (kind === "equity") {
+    return {
+      about: title,
+      reference: [row.funding_type, row.industry, row.country].map(nice).filter(Boolean).join(" · "),
+    };
+  }
+  const number = nice(row.tender_number) && !/^ocds-/i.test(row.tender_number) ? nice(row.tender_number) : "";
+  const about = nice(row.about);
+  if (about) return { about, reference: isReferenceOnly(title) ? title : number || "" };
+  if (!isReferenceOnly(title)) {
+    const lead = /^(RFQ|RFP|RFB|BID|TENDER)[\w/-]*\s+/i.exec(title);
+    const clean = title.replace(/\s*\(pdf\)$/i, "");
+    return lead ? { about: clean.slice(lead[0].length), reference: lead[0].trim() } : { about: clean, reference: number };
+  }
+  const place = nice(row.place_required).split(" - ")[0].trim();
+  const where = place ? place.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : nice(row.province);
+  return { about: [nice(row.category), where].filter(Boolean).join(", ") || title, reference: title };
+}
+
 export function summaryFromRow(kind: OpportunityKind, row: Record<string, any>): OpportunitySummary {
   return {
     kind,
@@ -154,6 +195,7 @@ export function summaryFromRow(kind: OpportunityKind, row: Record<string, any>):
     title: cleanTitle(String(row.title ?? row.slug)),
     organization: cleanValue(String(row.organization ?? row.institution ?? "")) || null,
     deadline: parseDate(row.deadline ?? row.closing_date),
+    ...aboutOf(kind, row),
   };
 }
 

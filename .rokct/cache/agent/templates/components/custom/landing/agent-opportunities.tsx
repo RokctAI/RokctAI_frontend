@@ -35,6 +35,7 @@ import { RiArrowDownSLine, RiExternalLinkLine, RiCloseLine } from "@remixicon/re
 
 import { searchPublicOpportunities } from "@/app/actions/ai/opportunities";
 import t from "@/app/lib/i18n";
+import { STICKS_WEB_URL } from "@/components/custom/landing/corp-links";
 import { analyzeIntent } from "@/app/lib/intent-engine";
 import type { Opportunity } from "@/app/services/public/opportunities";
 import { Badge } from "@/components/ui/badge";
@@ -284,12 +285,12 @@ export default function AgentOpportunitiesSection({
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                      rokct.ai › {getOpportunityPath(result.type)} ›{" "}
+                      usesticks.com › funding › {getOpportunityPath(result.type)} ›{" "}
                       {result.slug}
                     </span>
                   </div>
                   <Link
-                    href={`/opportunities/${getOpportunityPath(result.type)}/${encodeURIComponent(result.slug)}`}
+                    href={`${STICKS_WEB_URL}/funding/${getOpportunityPath(result.type)}/${encodeURIComponent(result.slug)}`}
                     className="text-xl text-blue-600 dark:text-blue-400 font-medium hover:underline flex items-center gap-2"
                   >
                     {result.title}

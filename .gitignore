@@ -661,9 +661,6 @@ migrate_working_dir/
 /app/manager/settings/parcel/page.tsx
 /app/manager/settings/working-hours/page.tsx
 /app/opengraph-image.tsx
-/app/opportunities/\[type\]/\[slug\]/page.tsx
-/app/opportunities/opportunity-list.tsx
-/app/opportunities/page.tsx
 /app/services/all/accounting/assets.ts
 /app/services/all/accounting/budgets.ts
 /app/services/all/accounting/buying.ts

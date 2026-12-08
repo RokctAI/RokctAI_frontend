@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.73.0
+
+* A home SDK's header menu may say `auth: false` to draw no Log in / Sign up pair (Ray, 2026-12-08: rokct.ai is a corporate site). Absent or `true` keeps the pair, so other shells are unchanged.
+
 ## 1.72.0
 
 * The site credit's heart is red and breathes on every site (Ray, 2026-12-08). The colour and keyframes live in components/custom/landing/site-credit.ts; `:where()` keeps them at zero specificity so a footer's heartClassName still wins. Reduced motion keeps it still; site shots pause the loop on its resting frame.

@@ -38,7 +38,6 @@ export const RC_ANCHORS = {
   divisions: "divisions",
   platform: "platform",
   products: "products",
-  opportunities: "opportunities",
   investors: "investors",
 } as const;
 
@@ -48,7 +47,6 @@ export const meta: PageSectionMeta = {
     { id: RC_ANCHORS.divisions, label: "Divisions" },
     { id: RC_ANCHORS.platform, label: "Platform" },
     { id: RC_ANCHORS.products, label: "Products" },
-    { id: RC_ANCHORS.opportunities, label: "Opportunities" },
     { id: RC_ANCHORS.investors, label: "Investors" },
   ],
   rootClass: RK_ROOT_CLASS,
@@ -63,9 +61,6 @@ export const RC_PRODUCTS = [
   { name: "Sticks", key: "agents", href: STICKS_WEB_URL },
 ] as const;
 
-export const RC_OPPORTUNITY_KINDS = ["grants", "tenders", "equity"] as const;
-
-export const OPPORTUNITIES_HREF = "/opportunities";
 export const INVESTORS_HREF = "/about";
 
 function Head({ index, label, title, lede }: { index: string; label: string; title: string; lede?: string }) {
@@ -156,30 +151,10 @@ export default function RokctCorporateSection({ id }: PageSectionProps) {
         </div>
       </section>
 
-      <section className="rc-band" id={RC_ANCHORS.opportunities}>
-        <div className="rc-wrap rc-s rc-flat">
-          <Head index="04" label={t("agent.opportunities")} title={t("agent.corp_opps_title")} lede={t("agent.corp_opps_lede")} />
-          <div className="rc-grid">
-            {RC_OPPORTUNITY_KINDS.map((k) => (
-              <Link key={k} href={`${OPPORTUNITIES_HREF}#${k}`} className="rc-cell rc-link">
-                <span className="rc-kicker">{t("agent.corp_open_now")}</span>
-                <h3 className="rc-h3">{t(`agent.corp_opps_${k}`)}</h3>
-                <p>{t(`agent.corp_opps_${k}_lede`)}</p>
-              </Link>
-            ))}
-            <div className="rc-cell rc-cta">
-              <Link href={OPPORTUNITIES_HREF} className="rc-btn">
-                {t("agent.corp_opps_all")} <RiArrowRightLine size={16} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section className="rc-dark" id={RC_ANCHORS.investors}>
         <div className="rc-wrap rc-inv">
           <div>
-            <div className="rc-kicker">05 · {t("agent.corp_investors")}</div>
+            <div className="rc-kicker">04 · {t("agent.corp_investors")}</div>
             <h2 className="rc-h2 rc-big">{t("agent.corp_inv_title")}</h2>
             <p className="rc-lede">{t("agent.corp_inv_lede")}</p>
             <Link href={INVESTORS_HREF} className="rc-btn rc-btn-acc">{t("agent.corp_inv_cta")}</Link>

@@ -52,8 +52,14 @@ export const STICKS_TOUR_DARK_DIR = "marketing/tour/screenshots-dark";
 export const STICKS_TOUR_DARK_LISTING_API = `https://api.github.com/repos/${STICKS_APP_REPO}/contents/${STICKS_TOUR_DARK_DIR}?ref=main`;
 export const STICKS_TOUR_DARK_RAW = `https://raw.githubusercontent.com/${STICKS_APP_REPO}/main/${STICKS_TOUR_DARK_DIR}`;
 
-/** The hub plan category the Sticks plans carry (Subscription Plan.plan_category). */
-export const STICKS_PLAN_CATEGORY = "Sticks";
+/**
+ * The hub plan category the Sticks plans carry (Subscription Plan.plan_category):
+ * the hub's own AI plans (Ray, 2026-12-08: "same amounts from hub").
+ */
+export const STICKS_PLAN_CATEGORY = "rokct";
+
+/** Where a plan button goes: the hub's sign-up, with the plan named. */
+export const STICKS_SIGNUP = "https://platform.usesticks.com/signup";
 
 /** The release APK: `app-v1.2.12.apk`, never `app-debug-v1.2.12.apk`. */
 export const ANDROID_ASSET = /^app-v\d+(?:\.\d+)*\.apk$/;
@@ -240,4 +246,12 @@ export function tourScreen(
 /** The steps this page shows that have no dark capture yet. */
 export function missingDarkScreens(steps: readonly string[], files: TourFiles): string[] {
   return steps.filter((step) => !files.dark[step]);
+}
+
+/** Where a download button goes: our /download route, or null when the release has no such file. */
+export function downloadHref(downloads: Downloads, platform: "android" | "windows" | "chrome"): string | null {
+  if (downloads[platform]) return `/download/${platform}`;
+  // GitHub could not be asked: the route still answers (it re-reads the
+  // release and falls back to the releases page itself).
+  return downloads.state === "unknown" ? `/download/${platform}` : null;
 }

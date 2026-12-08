@@ -49,6 +49,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { LOOKS, StickFigure, StickHead } from "./sticks-art";
 import { SplashScene } from "./splash-scene.client";
+import { GalleryScroll } from "./gallery-scroll.client";
 import "@/app/styles/rokct-marquee.css";
 import { SiteCredit } from "@/components/custom/site-credit";
 import {
@@ -67,9 +68,9 @@ import {
   fill,
   STICKS_RULES,
 } from "./sticks-landing-config";
-import { FooterApps, SticksAsk, SticksEndCard, SticksFeed, SticksHeader } from "./sticks-landing.client";
-import { tourScreen, type Downloads, type TourScreen } from "./sticks-sources";
-import { loadDownloads, loadSticksPlans, loadTourScreens } from "./sticks-sources.server";
+import { CardsReveal, FooterApps, SticksAsk, SticksEndCard, SticksFeed, SticksHeader, TenderAccept } from "./sticks-landing.client";
+import { STICKS_SIGNUP, downloadHref, tourScreen, type Downloads, type TourScreen } from "./sticks-sources";
+import { loadDownloads, loadSticksPlans, loadTourScreens, visitorCountry } from "./sticks-sources.server";
 
 import { tx } from "@/app/lib/i18n/phrases";
 
@@ -112,13 +113,6 @@ function WindowsMark() {
 }
 
 /** Our own /download/<platform> route (app/download), never the GitHub URL. */
-function downloadHref(downloads: Downloads, platform: "android" | "windows" | "chrome"): string | null {
-  if (downloads[platform]) return `/download/${platform}`;
-  // GitHub could not be asked: the route still answers (it re-reads the
-  // release and falls back to the releases page itself).
-  return downloads.state === "unknown" ? `/download/${platform}` : null;
-}
-
 function DownloadRow({ downloads, onInk = false }: { downloads: Downloads; onInk?: boolean }) {
   const soon = downloads.state === "none";
   const platforms = [
@@ -188,13 +182,13 @@ function Words({ id, title, body }: { id: string; title: string; body: string })
 const joined = (p: { before: string; mark: string; after: string }) => `${p.before}${p.mark}${p.after}`;
 
 export async function SticksLanding({ fontClassName }: { fontClassName: string }) {
-  const [downloads, tour, plans] = await Promise.all([loadDownloads(), loadTourScreens(), loadSticksPlans()]);
+  const country = await visitorCountry();
+  const [downloads, tour, plans] = await Promise.all([loadDownloads(), loadTourScreens(), loadSticksPlans(country)]);
   const screen = (step: string) => tourScreen(step, tour);
   // A step the app's tour no longer captures (its listing is known and does
   // not name it) is left out of the gallery, rather than drawn as a broken
   // picture.
   const listed = (step: string) => Object.keys(tour.light).length === 0 || step in tour.light;
-  const ad = STICKS_ASK_AD.card;
   const appLinks = {
     android: downloadHref(downloads, "android"),
     windows: downloadHref(downloads, "windows"),
@@ -203,7 +197,8 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
 
   return (
     <div className={`stx ${fontClassName}`}>
-      <SticksHeader links={appLinks} />
+      <SticksHeader links={appLinks} country={country} />
+      <CardsReveal />
 
       <main id="top">
         {/* HERO: the big line, the downloads and the splash coffee scene. */}
@@ -232,19 +227,7 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
         <Frame id="asks" tone="green" labelledBy="asks-h">
           <div className="split mid">
             <Words id="asks-h" title={STICKS_ASK_AD.title} body={STICKS_ASK_AD.body} />
-            <div className="match rise" aria-label={ad.label}>
-              <span className="kind">{tx(ad.kind)}</span>
-              <b>{tx(ad.title)}</b>
-              <span className="meta">
-                {tx(ad.meta[0])}
-                <span aria-hidden="true"> · </span>
-                {tx(ad.meta[1])}
-              </span>
-              <span className="match-btns" aria-hidden="true">
-                <span className="m-no">{tx(ad.decline)}</span>
-                <span className="m-yes">{tx(ad.accept)}</span>
-              </span>
-            </div>
+            <TenderAccept />
           </div>
         </Frame>
 
@@ -264,7 +247,7 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
                     <div className="role-flip">
                       <div className="role-front">
                         <span className="role-badge">{tx(STICKS_MEET.badge)}</span>
-                        <StickFigure look={LOOKS[r.look]} id={`st-${r.look}-${copy}`} className="fig" />
+                        <StickFigure look={LOOKS[r.look]} id={`st-${r.look}-${copy}`} className="fig" gesture />
                         <div className="role-foot">
                           <h3>{tx(r.role)}</h3>
                           <p>{tx(r.duty)}</p>
@@ -374,7 +357,7 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
           <div className="wrap">
             <Words id="gal-h" title={STICKS_GALLERY.title} body={STICKS_GALLERY.body} />
           </div>
-          <div className="gal" tabIndex={0} role="region" aria-label={STICKS_GALLERY.label}>
+          <GalleryScroll label={STICKS_GALLERY.label}>
             {STICKS_GALLERY.screens.filter((s) => listed(s.step)).map((s) => (
               <figure key={s.step}>
                 <Phone shot={screen(s.step)} alt={`${s.title}: ${s.body}`} eager />
@@ -384,7 +367,7 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
                 </figcaption>
               </figure>
             ))}
-          </div>
+          </GalleryScroll>
         </section>
 
         {/* THE HOUSE RULE */}
@@ -448,8 +431,14 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
                     <span>{tx(STICKS_PRICING.per[p.interval] ?? STICKS_PRICING.per.Month)}</span>
                   </p>
                   {p.trialDays > 0 && <p className="plan-trial">{tx(fill(STICKS_PRICING.trial, { days: String(p.trialDays) }))}</p>}
-                  <a className="btn btn-ink" href="#get">
-                    {tx(STICKS_PRICING.cta)}
+                  <ul className="plan-facts">
+                    {!p.free && <li>{tx(STICKS_PRICING.shared)}</li>}
+                    {p.storageGb !== null && <li>{tx(fill(STICKS_PRICING.storage, { gb: String(p.storageGb) }))}</li>}
+                    {p.tenders && <li>{tx(STICKS_PRICING.tenders)}</li>}
+                    {p.seats !== null && <li>{tx(fill(STICKS_PRICING.seats, { count: String(p.seats) }))}</li>}
+                  </ul>
+                  <a className="btn btn-ink" href={`${STICKS_SIGNUP}?plan=${encodeURIComponent(p.name)}`}>
+                    {tx(p.free ? STICKS_PRICING.ctaFree : STICKS_PRICING.cta)}
                   </a>
                 </li>
               ))}
@@ -469,7 +458,7 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
 
       <footer className="foot">
         <div className="wrap">
-          <SiteCredit as="span" siteName={STICKS_FOOTER.siteName} heartClassName="heart" className="credit" />
+          <SiteCredit as="span" siteName={STICKS_FOOTER.siteName} className="credit" />
           <FooterApps links={appLinks} />
           <b>{tx(STICKS_FOOTER.site)}</b>
         </div>

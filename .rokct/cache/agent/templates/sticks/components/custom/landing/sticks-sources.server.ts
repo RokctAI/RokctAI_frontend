@@ -38,6 +38,7 @@ import {
   STICKS_PLAN_CATEGORY,
 } from "./sticks-sources";
 
+import { headers } from "next/headers";
 import { platformCall } from "@/app/services/base/platform-gateway";
 
 const HOUR = 3600;
@@ -75,44 +76,85 @@ export async function loadTourScreens(): Promise<TourFiles> {
   };
 }
 
-/** One Sticks plan from the hub's Subscription Plan catalogue. */
+/** One Sticks plan from the hub's Subscription Plan catalogue, priced for the visitor. */
 export interface SticksPlan {
   name: string;
+  /** The hub's own amount, times the hub's exchange rate for the visitor's country. */
   cost: number;
   currency: string;
   interval: string;
   trialDays: number;
+  storageGb: number | null;
+  tenders: boolean;
+  seats: number | null;
+  free: boolean;
+}
+
+/** The visitor's country code (ISO 2), from the edge headers rokct.ai reads; "" when unknown. */
+export async function visitorCountry(): Promise<string> {
+  try {
+    const h = await headers();
+    const code = h.get("cf-ipcountry") || h.get("x-vercel-ip-country") || h.get("x-country-code") || "";
+    return /^[A-Za-z]{2}$/.test(code) && code.toUpperCase() !== "XX" ? code.toUpperCase() : "";
+  } catch {
+    return "";
+  }
 }
 
 /**
- * The Sticks plans, read live from the hub's catalogue the way rokct.ai's
- * pricing does (base's guest platformCall), filtered to the Sticks plan
- * category (Ray, 2026-12-08: "its not free. there should be pricing
- * section"). No price is written in this repo. Empty on any failure: the
+ * The hub's currency and exchange rate for a country, the way rokct.ai's
+ * pricing asks (control:get_pricing_metadata). USD at 1.0 when the hub
+ * does not answer: the plans' own amounts, never a guessed rate.
+ */
+async function priceLocale(country: string): Promise<{ currency: string; rate: number }> {
+  if (!country) return { currency: "USD", rate: 1 };
+  try {
+    const answer = await platformCall<unknown>("control:get_pricing_metadata", { country_code: country }, { requireAuth: false });
+    const m = (Array.isArray(answer) ? null : ((answer as { message?: unknown } | null)?.message ?? answer)) as
+      | { currency?: unknown; exchange_rate?: unknown }
+      | null;
+    const currency = typeof m?.currency === "string" && m.currency ? m.currency : "USD";
+    const rate = Number(m?.exchange_rate);
+    return Number.isFinite(rate) && rate > 0 ? { currency, rate } : { currency: "USD", rate: 1 };
+  } catch {
+    return { currency: "USD", rate: 1 };
+  }
+}
+
+/**
+ * The Sticks plans: the hub's own plans and amounts (Ray, 2026-12-08:
+ * "same amounts from hub, converted to rand if you in south africa"),
+ * monthly rows only, converted with the hub's rate for the visitor's
+ * country. No price is written in this repo. Empty on any failure: the
  * pricing section then hides itself.
  */
-export async function loadSticksPlans(): Promise<SticksPlan[]> {
+export async function loadSticksPlans(country: string): Promise<SticksPlan[]> {
   try {
-    const response = await platformCall<unknown>(
-      "frappe.client.get_list",
-      {
-        doctype: "Subscription Plan",
-        fields: ["name", "plan_name", "cost", "currency", "billing_interval", "billing_interval_count", "trial_period_days", "plan_category"],
-        filters: [["plan_category", "=", STICKS_PLAN_CATEGORY]],
-        order_by: "cost asc",
-      },
-      { requireAuth: false },
-    );
+    const [response, locale] = await Promise.all([
+      // The hub's guest plans command (control:get_subscription_plans), as
+      // rokct.ai reads them; the hub refuses a guest frappe.client.get_list.
+      platformCall<unknown>("control:get_subscription_plans", { category: STICKS_PLAN_CATEGORY }, { requireAuth: false }),
+      priceLocale(country),
+    ]);
     const rows = Array.isArray(response) ? response : (response as { message?: unknown } | null)?.message;
     if (!Array.isArray(rows)) return [];
     return rows
-      .map((r: Record<string, unknown>) => ({
-        name: String(r.plan_name ?? r.name ?? ""),
-        cost: Number(r.cost),
-        currency: String(r.currency ?? "ZAR"),
-        interval: String(r.billing_interval ?? "Month"),
-        trialDays: Number(r.trial_period_days ?? 0) || 0,
-      }))
+      .filter((r: Record<string, unknown>) => String(r.billing_cycle ?? "Monthly") === "Monthly" && Number(r.allow_self_subscription ?? 1) === 1)
+      .map((r: Record<string, unknown>) => {
+        const usd = String(r.currency ?? "USD") === "USD";
+        const cost = Number(r.cost);
+        return {
+          name: String(r.plan_name ?? r.item ?? "").replace(/\s*\((Monthly|Yearly)\)\s*$/, ""),
+          cost: usd ? Math.round(cost * locale.rate) : cost,
+          currency: usd ? locale.currency : String(r.currency),
+          interval: "Month",
+          trialDays: Number(r.trial_period_days ?? 0) || 0,
+          storageGb: Number(r.storage_quota_gb) > 0 ? Number(r.storage_quota_gb) : null,
+          tenders: Number(r.enable_tenders) === 1,
+          seats: Number(r.base_user_count) > 0 ? Number(r.base_user_count) : null,
+          free: Number(r.is_free_plan) === 1 || cost === 0,
+        };
+      })
       .filter((p) => p.name && Number.isFinite(p.cost));
   } catch {
     return [];

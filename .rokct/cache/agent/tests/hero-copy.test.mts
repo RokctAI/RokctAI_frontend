@@ -18,7 +18,7 @@
 // frame is not drawn on rokct.ai, so the hero copy empties what it would
 // say beyond the words (1.15.0 to 1.23.0 laid the store marks over its
 // badges); the header menu draws the yellow R tile, keeps the collapsing
-// brand with its country code, links to the five sections and carries one
+// brand with its country code, links to the four sections and carries no
 // call to action. Run by tests/test_manifest.py against staged copies of
 // components/custom/landing/agent-hero-copy.ts and agent-header-menu.ts.
 
@@ -54,21 +54,17 @@ describe('agent-header-menu: the redesign\'s header (1.24.0)', () => {
     assert.equal(collapse.code, brandingCode);
   });
 
-  it('links to the five sections, in order, and to nothing else', () => {
-    assert.deepEqual(RK_HEADER_ANCHORS, ['divisions', 'platform', 'products', 'opportunities', 'investors']);
+  it('links to the four sections, in order, and to nothing else', () => {
+    assert.deepEqual(RK_HEADER_ANCHORS, ['divisions', 'platform', 'products', 'investors']);
     assert.deepEqual(menu.anchors, [...RK_HEADER_ANCHORS]);
     assert.deepEqual(menu.links, []);
     assert.deepEqual(menu.groups, []);
   });
 
-  it('carries one call to action, to sign-up, and no extension button', () => {
-    const actions = menu.actions ?? [];
-    assert.deepEqual(actions.map((a) => a.id), ['start']);
-    assert.equal(actions[0].href, '/register');
-    assert.equal(actions[0].variant, 'primary');
-    assert.equal(actions[0].label, 'Start with ROKCT');
-    assert.equal(actions[0].icon, undefined);
-    assert.ok(!JSON.stringify(menu).includes('chrome'));
+  it('carries no call to action and turns the sign-in pair off (rokct.ai is corporate)', () => {
+    assert.deepEqual(menu.actions, []);
+    assert.equal(menu.auth, false);
+    assert.ok(!JSON.stringify(menu).includes('/register'));
   });
 
   it('gives a served time zone its country code, and any other zone none', () => {

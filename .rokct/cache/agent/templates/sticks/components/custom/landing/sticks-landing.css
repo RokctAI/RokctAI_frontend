@@ -131,6 +131,8 @@ html:has(.stx)::-webkit-scrollbar-thumb{background:var(--stx-ink);border-radius:
   .stx .split{flex-direction:row;align-items:flex-end;gap:48px}
   .stx .split>:first-child{flex:1 1 auto;min-width:0}
   .stx .split.mid{align-items:center}
+  /* Ray 2026-12-08: the Between Sticks phones rise into the empty space beside the heading. */
+  .stx .split>.bw-phones{align-self:flex-start}
 }
 .stx .words h2{max-width:14ch}
 .stx .words p{margin-top:clamp(14px,1.8vw,24px);font-size:var(--sm);max-width:36ch}
@@ -157,7 +159,28 @@ html:has(.stx)::-webkit-scrollbar-thumb{background:var(--stx-ink);border-radius:
 .stx .match-btns{display:flex;gap:12px;margin-top:14px}
 .stx .match-btns span{font:900 clamp(14px,1.4vw,20px)/1 var(--display);border-radius:999px;padding:.6em 1.3em}
 .stx .m-no{border:2px solid #E2DED5}
-.stx .m-yes{background:#2E6B47;color:#FFFFFF}
+.stx .m-yes{background:#2E6B47;color:#FFFFFF;transition:transform .15s ease,background .15s ease}
+/* Ray 2026-12-08: the card presses Accept, then shows the Stick at work (TenderAccept). */
+.stx .match.is-press .m-yes{transform:scale(.94);background:#22543A}
+.stx .match .work{animation:sx-fade .35s ease both}
+.stx .match .work-h{display:flex;align-items:center;gap:10px;font-size:clamp(18px,1.9vw,26px)}
+.stx .match .work-h .dot{width:12px;height:12px;border-radius:50%;background:var(--go);flex:none}
+.stx .match .work ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.stx .match .work li{display:flex;align-items:center;gap:10px;font-size:clamp(14px,1.3vw,18px);color:#1C1C1C;transition:color .3s ease}
+.stx .match .work li.todo{color:#9A958C}
+.stx .match .work li i{display:flex;font-size:1.25em}
+.stx .match .work li.done i{color:var(--go)}
+.stx .match .work li.now i{color:#E0A21B}
+.stx .match .work li.todo i{color:#D4D0C8}
+.stx .match .work li.now i svg{animation:sx-spin 1s linear infinite}
+.stx .match .call-ask{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:#FFF6E0;border-radius:16px;padding:12px 14px;font-size:clamp(14px,1.3vw,17px);animation:sx-fade .3s ease both}
+.stx .match .call-ask>i{display:flex;font-size:1.2em;color:#E0A21B}
+.stx .match .call-ask>span:first-of-type{flex:1 1 200px}
+.stx .match .call-ask .match-btns{margin-top:0}
+.stx .match .call-ask.is-press .m-yes{transform:scale(.94);background:#22543A}
+.stx .match .call-ask.is-done{background:#EAF4EE}
+.stx .match .call-ask.is-done>i{color:var(--go)}
+@keyframes sx-spin{to{transform:rotate(360deg)}}
 
 /* ---- roles ---- */
 /* Hire for the job: one row of tall cards that scrolls by itself (Ray, 2026-12-08: supacharge's tutor cards) */
@@ -263,7 +286,8 @@ html:has(.stx)::-webkit-scrollbar-thumb{background:var(--stx-ink);border-radius:
 
 /* ---- inside the app ---- */
 .stx .gallery .words h2{max-width:18ch}
-.stx .gal{display:flex;align-items:flex-start;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gut);padding:clamp(28px,3.4vw,48px) var(--gut) 8px;scrollbar-width:thin;max-width:1440px;margin:0 auto}
+.stx .gal{display:flex;align-items:flex-start;gap:20px;overflow-x:auto;scroll-padding-inline:var(--gut);padding:clamp(28px,3.4vw,48px) var(--gut) 8px;scrollbar-width:none;max-width:1440px;margin:0 auto}
+.stx .gal::-webkit-scrollbar{display:none}
 .stx .gal figure{flex:0 0 clamp(200px,20vw,260px);scroll-snap-align:start}
 .stx .gal .phone{border-color:#45423C}
 .stx .gal figcaption b{display:block;font:900 18px var(--display)}
@@ -310,6 +334,9 @@ html:has(.stx)::-webkit-scrollbar-thumb{background:var(--stx-ink);border-radius:
     .stx .rise{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
   }
 }
+/* Ray 2026-12-08: cards come in one by one, like lazy load (CardsReveal). */
+.stx.cards-armed .line,.stx.cards-armed .rule{opacity:0;transition:opacity .6s ease}
+.stx.cards-armed .line.in,.stx.cards-armed .rule.in{opacity:1}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 
 @media (prefers-reduced-motion:reduce){
@@ -338,7 +365,6 @@ html:has(.stx)::-webkit-scrollbar-thumb{background:var(--stx-ink);border-radius:
 .stx .foot-app{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);color:#FFFFFF;font-size:20px}
 .stx .foot-app:hover,.stx .foot-app:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
 @media(max-width:560px){.stx .foot .wrap{flex-wrap:wrap}}
-.stx .foot .heart{color:#D6453D}
 .stx .foot .credit{font-size:calc(var(--sm) * .7);color:rgba(255,255,255,.7)}
 .stx .foot .credit a{color:#FFFFFF;font-weight:800}
 /* Pricing (live plans) */
@@ -349,6 +375,43 @@ html:has(.stx)::-webkit-scrollbar-thumb{background:var(--stx-ink);border-radius:
 .stx .plan-price span{color:#45423C;font-size:16px}
 .stx .plan-trial{color:var(--go);font-weight:700}
 .stx .plan .btn{margin-top:auto;align-self:flex-start}
-/* Role cards: the Stick moves on hover; a tap or click flips the card */
-@keyframes stx-hop{0%,100%{transform:translateX(-50%) translateY(0) rotate(0)}25%{transform:translateX(-50%) translateY(-10px) rotate(-4deg)}50%{transform:translateX(-50%) translateY(0) rotate(0)}75%{transform:translateX(-50%) translateY(-6px) rotate(4deg)}}
-@media (prefers-reduced-motion:no-preference){.stx .role-card:hover .role-front .fig{animation:stx-hop .9s ease-in-out 2}}
+.stx .plan-facts{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:6px;font-size:15px;color:#45423C}
+.stx .plan-facts li::before{content:"✓";color:var(--go);font-weight:900;margin-right:8px}
+.stx .brand-cc{font-size:.28em;font-weight:300;letter-spacing:0;position:relative;top:-.2em;vertical-align:baseline;margin-left:.05em}
+/* Role cards: each Stick moves its body (Ray 2026-12-08: "raise a hand to wave"). A free arm
+   waves, desk Sticks type, clipboard Sticks write, and every head nods. Turns about the shoulder
+   or neck in the 200 x 270 drawing; a pause between rounds; each card starts at its own time. */
+.stx .sx-g{transform-box:view-box}
+.stx .sx-up{opacity:0}
+.stx .sx-fore-l{transform-origin:36px 150px}
+.stx .sx-fore-r{transform-origin:164px 150px}
+.stx .sx-write{transform-origin:124px 132px}
+.stx .sx-type{transform-origin:100px 150px}
+.stx .sx-head{transform-origin:100px 132px}
+@keyframes sx-down{0%,9%,47%,100%{opacity:1}10%,46%{opacity:0}}
+@keyframes sx-up{0%,9%,47%,100%{opacity:0}10%,46%{opacity:1}}
+@keyframes sx-fore-l{0%,12%,44%,100%{transform:rotate(0)}17%,27%,37%{transform:rotate(-16deg)}22%,32%,42%{transform:rotate(12deg)}}
+@keyframes sx-fore-r{0%,12%,44%,100%{transform:rotate(0)}17%,27%,37%{transform:rotate(16deg)}22%,32%,42%{transform:rotate(-12deg)}}
+@keyframes sx-write{0%,60%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(-7deg) translate(2px,2px)}20%,40%{transform:rotate(5deg)}}
+@keyframes sx-type{0%,60%,100%{transform:translateY(0)}8%,24%,40%{transform:translateY(-4px)}16%,32%,48%{transform:translateY(2px)}}
+@keyframes sx-nod{0%,56%,100%{transform:rotate(0)}14%{transform:rotate(-6deg)}28%{transform:rotate(4deg)}42%{transform:rotate(-3deg)}}
+@media (prefers-reduced-motion:no-preference){
+  .stx .role-card .sx-down{animation:sx-down 4.2s step-end infinite}
+  .stx .role-card .sx-up{animation:sx-up 4.2s step-end infinite}
+  .stx .role-card .sx-fore-l{animation:sx-fore-l 4.2s ease-in-out infinite}
+  .stx .role-card .sx-fore-r{animation:sx-fore-r 4.2s ease-in-out infinite}
+  .stx .role-card .sx-write{animation:sx-write 2.4s ease-in-out infinite}
+  .stx .role-card .sx-type{animation:sx-type 2s ease-in-out infinite}
+  .stx .role-card .sx-head{animation:sx-nod 4.2s ease-in-out infinite}
+  .stx .role-card.k1 .sx-g{animation-delay:-.7s}.stx .role-card.k2 .sx-g{animation-delay:-1.4s}
+  .stx .role-card.k3 .sx-g{animation-delay:-2.1s}.stx .role-card.k4 .sx-g{animation-delay:-2.8s}
+  .stx .role-card.k5 .sx-g{animation-delay:-3.5s}
+}
+.stx .sign-in{font:700 15px var(--body);color:var(--ink);text-decoration:none;padding:8px 14px;border:1.5px solid var(--ink);border-radius:999px;white-space:nowrap}
+.stx .sign-up{background:var(--ink);color:var(--paper,#fff)}@media(max-width:600px){.stx .sign-in:not(.sign-up){display:none}}
+.stx .nav-links a{white-space:nowrap}
+@media(min-width:900px){.stx .nav-links{gap:24px}}
+.stx .mob-links{display:flex;gap:22px;padding-top:4px;padding-bottom:10px;font:700 15px var(--body)}
+.stx .mob-links a{color:var(--ink);text-decoration:none}
+@media(min-width:900px){.stx .mob-links{display:none}}
+@media(max-width:899px){.stx .sign-in{display:none}}
