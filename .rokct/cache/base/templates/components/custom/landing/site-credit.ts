@@ -46,6 +46,19 @@ export const SITE_CREDIT_MAKER_URL =
 export const SITE_CREDIT_HEART = "♥";
 
 /**
+ * The heart is red and breathes (Ray, 2026-12-08: "let base love be red"
+ * and "animate like a breathing heart"). `:where()` keeps the rule at zero
+ * specificity, so a footer's own heartClassName still wins. Reduced motion
+ * keeps it still. The loop is endless: site shots pause it on its first
+ * frame (scale 1), which is the heart at rest.
+ */
+export const SITE_CREDIT_HEART_COLOUR = "#E0245E";
+export const SITE_CREDIT_HEART_CSS =
+  `:where([data-site-credit-heart]){display:inline-block;color:${SITE_CREDIT_HEART_COLOUR};transform-origin:50% 55%;animation:site-credit-breathe 1.6s ease-in-out infinite}` +
+  "@keyframes site-credit-breathe{0%,100%{transform:scale(1)}30%{transform:scale(1.18)}45%{transform:scale(1.04)}60%{transform:scale(1.14)}}" +
+  "@media (prefers-reduced-motion:reduce){[data-site-credit-heart]{animation:none}}";
+
+/**
  * What goes between the copyright and the credit when a footer does not
  * name its own separator. A footer keeps its own identity by passing the
  * separator its type already uses.

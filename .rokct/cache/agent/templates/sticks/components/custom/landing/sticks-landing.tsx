@@ -43,11 +43,14 @@ import {
   RiKey2Line,
   RiSpyLine,
   RiUserForbidLine,
-  RiWindowsFill,
+  RiChromeFill,
 } from "@remixicon/react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
-import { LOOKS, SplashScene, StickFigure, StickHead } from "./sticks-art";
+import { LOOKS, StickFigure, StickHead } from "./sticks-art";
+import { SplashScene } from "./splash-scene.client";
+import "@/app/styles/rokct-marquee.css";
+import { SiteCredit } from "@/components/custom/site-credit";
 import {
   STICKS_ASK,
   STICKS_ASK_AD,
@@ -60,11 +63,13 @@ import {
   STICKS_HOW,
   STICKS_MEET,
   STICKS_PAIN,
+  STICKS_PRICING,
+  fill,
   STICKS_RULES,
 } from "./sticks-landing-config";
-import { SticksAsk, SticksEndCard, SticksFeed, SticksHeader } from "./sticks-landing.client";
+import { FooterApps, SticksAsk, SticksEndCard, SticksFeed, SticksHeader } from "./sticks-landing.client";
 import { tourScreen, type Downloads, type TourScreen } from "./sticks-sources";
-import { loadDownloads, loadTourScreens } from "./sticks-sources.server";
+import { loadDownloads, loadSticksPlans, loadTourScreens } from "./sticks-sources.server";
 
 import { tx } from "@/app/lib/i18n/phrases";
 
@@ -97,8 +102,17 @@ function Phone({ shot, alt, eager }: { shot: TourScreen; alt: string; eager?: bo
 const RULE_ICONS = { "user-forbid": RiUserForbidLine, key: RiKey2Line, "hand-heart": RiHandHeartLine } as const;
 const LINE_ICONS = { swap: RiArrowLeftRightLine, inbox: RiInboxArchiveLine, spy: RiSpyLine } as const;
 
+/** Today's Windows mark: four flat panes (Ray, 2026-12-08: not the old tilted flag). */
+function WindowsMark() {
+  return (
+    <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">
+      <path fill="currentColor" d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z" />
+    </svg>
+  );
+}
+
 /** Our own /download/<platform> route (app/download), never the GitHub URL. */
-function downloadHref(downloads: Downloads, platform: "android" | "windows"): string | null {
+function downloadHref(downloads: Downloads, platform: "android" | "windows" | "chrome"): string | null {
   if (downloads[platform]) return `/download/${platform}`;
   // GitHub could not be asked: the route still answers (it re-reads the
   // release and falls back to the releases page itself).
@@ -109,7 +123,8 @@ function DownloadRow({ downloads, onInk = false }: { downloads: Downloads; onInk
   const soon = downloads.state === "none";
   const platforms = [
     { key: "android", label: STICKS_DOWNLOAD.android, icon: <RiAndroidFill />, href: downloadHref(downloads, "android"), cls: "btn btn-go" },
-    { key: "windows", label: STICKS_DOWNLOAD.windows, icon: <RiWindowsFill />, href: downloadHref(downloads, "windows"), cls: onInk ? "btn btn-line on-ink" : "btn btn-line" },
+    { key: "windows", label: STICKS_DOWNLOAD.windows, icon: <WindowsMark />, href: downloadHref(downloads, "windows"), cls: onInk ? "btn btn-line on-ink" : "btn btn-line" },
+    { key: "chrome", label: STICKS_DOWNLOAD.chrome, icon: <RiChromeFill />, href: downloadHref(downloads, "chrome"), cls: onInk ? "btn btn-line on-ink" : "btn btn-line" },
   ];
   return (
     <div className="dl">
@@ -124,7 +139,6 @@ function DownloadRow({ downloads, onInk = false }: { downloads: Downloads; onInk
             <span key={p.key} className={`${p.cls} is-soon`} aria-disabled="true" data-download={p.key}>
               <I>{p.icon}</I>
               {tx(p.label)}
-              <small>{tx(STICKS_DOWNLOAD.soon)}</small>
             </span>
           ),
         )}
@@ -174,20 +188,22 @@ function Words({ id, title, body }: { id: string; title: string; body: string })
 const joined = (p: { before: string; mark: string; after: string }) => `${p.before}${p.mark}${p.after}`;
 
 export async function SticksLanding({ fontClassName }: { fontClassName: string }) {
-  const [downloads, tour] = await Promise.all([loadDownloads(), loadTourScreens()]);
+  const [downloads, tour, plans] = await Promise.all([loadDownloads(), loadTourScreens(), loadSticksPlans()]);
   const screen = (step: string) => tourScreen(step, tour);
   // A step the app's tour no longer captures (its listing is known and does
   // not name it) is left out of the gallery, rather than drawn as a broken
   // picture.
   const listed = (step: string) => Object.keys(tour.light).length === 0 || step in tour.light;
   const ad = STICKS_ASK_AD.card;
+  const appLinks = {
+    android: downloadHref(downloads, "android"),
+    windows: downloadHref(downloads, "windows"),
+    chrome: downloadHref(downloads, "chrome"),
+  };
 
   return (
     <div className={`stx ${fontClassName}`}>
-      <SticksHeader
-        android={downloads.android ? "/download/android" : null}
-        windows={downloads.windows ? "/download/windows" : null}
-      />
+      <SticksHeader links={appLinks} />
 
       <main id="top">
         {/* HERO: the big line, the downloads and the splash coffee scene. */}
@@ -197,7 +213,6 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
               <h1 id="hero-h">{tx(STICKS_HERO.title)}</h1>
               <p className="lede">{tx(STICKS_HERO.lede)}</p>
               <DownloadRow downloads={downloads} />
-              <p className="fine">{tx(STICKS_DOWNLOAD.platforms)}</p>
             </div>
             <div className="hero-art">
               <SplashScene label={STICKS_HERO.sceneLabel} />
@@ -236,15 +251,44 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
         {/* HIRE FOR THE JOB */}
         <Frame id="does" tone="yellow" labelledBy="meet-h">
           <Words id="meet-h" title={STICKS_MEET.title} body={STICKS_MEET.body} />
-          <ul className="roles">
-            {STICKS_MEET.roles.map((r) => (
-              <li className="role rise" key={r.role}>
-                <StickFigure look={LOOKS[r.look]} id={`st-${r.look}`} className="fig" />
-                <h3>{tx(r.role)}</h3>
-                <p>{tx(r.duty)}</p>
-              </li>
+          {/* One row of tall role cards that scrolls by itself, the cards
+            supacharge.school's tutors use (Ray, 2026-12-08). Three copies:
+            the base marquee travels one third. Hover pauses it; reduced
+            motion stops it and the row scrolls by hand. */}
+        <div className="roles-row group" role="region" aria-label={STICKS_MEET.title}>
+          <div className="rokct-marquee rokct-marquee-track roles-track" style={{ "--rokct-marquee-duration": "48s" } as CSSProperties}>
+            {[0, 1, 2].map((copy) => (
+              <ul key={copy} className="roles" aria-hidden={copy > 0 || undefined}>
+                {STICKS_MEET.roles.map((r, i) => (
+                  <li className={`role-card k${i % 6}`} key={r.role} tabIndex={copy > 0 ? -1 : 0} aria-label={copy > 0 ? undefined : `${r.role}: ${r.duty}`}>
+                    <div className="role-flip">
+                      <div className="role-front">
+                        <span className="role-badge">{tx(STICKS_MEET.badge)}</span>
+                        <StickFigure look={LOOKS[r.look]} id={`st-${r.look}-${copy}`} className="fig" />
+                        <div className="role-foot">
+                          <h3>{tx(r.role)}</h3>
+                          <p>{tx(r.duty)}</p>
+                        </div>
+                      </div>
+                      <div className="role-back">
+                        <h3>{tx(r.role)}</h3>
+                        <p className="role-week">{tx(STICKS_MEET.weekTitle)}</p>
+                        <ul>
+                          {r.week.map((w) => (
+                            <li key={w}>{tx(w)}</li>
+                          ))}
+                        </ul>
+                        <a className="role-cta" href="#get" tabIndex={copy > 0 ? -1 : undefined}>
+                          {tx(STICKS_MEET.cta)}
+                        </a>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             ))}
-          </ul>
+          </div>
+        </div>
         </Frame>
 
         {/* THE LIVE FEED */}
@@ -391,6 +435,28 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
           </ol>
         </Frame>
 
+        {/* PRICING: live from the hub's catalogue; hidden when it has no Sticks plan */}
+        {plans.length > 0 && (
+          <Frame id="pricing" tone="yellow" labelledBy="price-h">
+            <Words id="price-h" title={STICKS_PRICING.title} body={STICKS_PRICING.body} />
+            <ul className="plans">
+              {plans.map((p) => (
+                <li className="plan rise" key={p.name}>
+                  <h3>{tx(p.name)}</h3>
+                  <p className="plan-price">
+                    <b>{new Intl.NumberFormat("en-ZA", { style: "currency", currency: p.currency, maximumFractionDigits: 0 }).format(p.cost)}</b>{" "}
+                    <span>{tx(STICKS_PRICING.per[p.interval] ?? STICKS_PRICING.per.Month)}</span>
+                  </p>
+                  {p.trialDays > 0 && <p className="plan-trial">{tx(fill(STICKS_PRICING.trial, { days: String(p.trialDays) }))}</p>}
+                  <a className="btn btn-ink" href="#get">
+                    {tx(STICKS_PRICING.cta)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Frame>
+        )}
+
         {/* THE END CARD */}
         <section id="get" className="frame t-ink end" aria-labelledby="end-h">
           <div className="wrap">
@@ -403,7 +469,8 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
 
       <footer className="foot">
         <div className="wrap">
-          <span>{tx(STICKS_FOOTER.copyright)}</span>
+          <SiteCredit as="span" siteName={STICKS_FOOTER.siteName} heartClassName="heart" className="credit" />
+          <FooterApps links={appLinks} />
           <b>{tx(STICKS_FOOTER.site)}</b>
         </div>
       </footer>

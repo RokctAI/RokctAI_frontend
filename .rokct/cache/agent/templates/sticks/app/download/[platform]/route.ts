@@ -26,7 +26,7 @@ import { NextResponse } from "next/server";
 
 import { loadDownloads } from "@/components/custom/landing/sticks-sources.server";
 
-const PLATFORMS = ["android", "windows"] as const;
+const PLATFORMS = ["android", "windows", "chrome"] as const;
 type Platform = (typeof PLATFORMS)[number];
 
 function isPrefetch(request: Request): boolean {

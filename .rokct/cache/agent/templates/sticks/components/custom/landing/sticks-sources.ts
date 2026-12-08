@@ -52,10 +52,15 @@ export const STICKS_TOUR_DARK_DIR = "marketing/tour/screenshots-dark";
 export const STICKS_TOUR_DARK_LISTING_API = `https://api.github.com/repos/${STICKS_APP_REPO}/contents/${STICKS_TOUR_DARK_DIR}?ref=main`;
 export const STICKS_TOUR_DARK_RAW = `https://raw.githubusercontent.com/${STICKS_APP_REPO}/main/${STICKS_TOUR_DARK_DIR}`;
 
+/** The hub plan category the Sticks plans carry (Subscription Plan.plan_category). */
+export const STICKS_PLAN_CATEGORY = "Sticks";
+
 /** The release APK: `app-v1.2.12.apk`, never `app-debug-v1.2.12.apk`. */
 export const ANDROID_ASSET = /^app-v\d+(?:\.\d+)*\.apk$/;
 /** The Windows installer: `sticks-windows-setup-v1.2.12.exe`. */
 export const WINDOWS_ASSET = /^sticks-windows-setup-v\d+(?:\.\d+)*\.exe$/;
+/** The Teach a Stick Chrome extension (sticks-web extensions/teach-a-stick): `teach-a-stick-v0.1.0.zip`. */
+export const CHROME_ASSET = /^teach-a-stick-v\d+(?:\.\d+)*\.zip$/;
 
 export interface ReleaseAsset {
   name: string;
@@ -90,6 +95,7 @@ export interface Downloads {
   releaseUrl: string;
   android: DownloadLink | null;
   windows: DownloadLink | null;
+  chrome: DownloadLink | null;
 }
 
 function link(asset: ReleaseAsset | undefined): DownloadLink | null {
@@ -102,23 +108,24 @@ function link(asset: ReleaseAsset | undefined): DownloadLink | null {
 /** The buttons for one GitHub answer: a release payload, `null` for "no release" (404), `undefined` for no answer. */
 export function pickDownloads(release: ReleasePayload | null | undefined): Downloads {
   if (release === undefined) {
-    return { state: "unknown", version: null, releaseUrl: `${STICKS_RELEASES_PAGE}/latest`, android: null, windows: null };
+    return { state: "unknown", version: null, releaseUrl: `${STICKS_RELEASES_PAGE}/latest`, android: null, windows: null, chrome: null };
   }
   if (release === null || release.draft) {
-    return { state: "none", version: null, releaseUrl: STICKS_RELEASES_PAGE, android: null, windows: null };
+    return { state: "none", version: null, releaseUrl: STICKS_RELEASES_PAGE, android: null, windows: null, chrome: null };
   }
   const assets = Array.isArray(release.assets) ? release.assets : [];
   const android = link(assets.find((a) => ANDROID_ASSET.test(a?.name ?? "")));
   const windows = link(assets.find((a) => WINDOWS_ASSET.test(a?.name ?? "")));
+  const chrome = link(assets.find((a) => CHROME_ASSET.test(a?.name ?? "")));
   const tag = typeof release.tag_name === "string" && release.tag_name ? release.tag_name : null;
   const releaseUrl =
     typeof release.html_url === "string" && release.html_url.startsWith("https://github.com/")
       ? release.html_url
       : `${STICKS_RELEASES_PAGE}/latest`;
-  if (!android && !windows) {
-    return { state: "none", version: tag, releaseUrl, android: null, windows: null };
+  if (!android && !windows && !chrome) {
+    return { state: "none", version: tag, releaseUrl, android: null, windows: null, chrome: null };
   }
-  return { state: "ready", version: tag, releaseUrl, android, windows };
+  return { state: "ready", version: tag, releaseUrl, android, windows, chrome };
 }
 
 /** The tour steps this page shows, with the file name each had when the page was written. */
@@ -183,7 +190,37 @@ export interface TourScreen {
  * the render's URL (or public path), `dark` its dark twin (omit when the
  * SVG follows the theme by itself). Steps not listed stay on the tour.
  */
-export const SCREEN_RENDERS: Partial<Record<string, { light: string; dark?: string }>> = {};
+export const STICKS_TOUR_SVG_RAW = `https://raw.githubusercontent.com/${STICKS_APP_REPO}/main/marketing/tour/svg`;
+
+/** The screen box inside every marketing/tour/svg/*.clean.svg review sheet. */
+export const TOUR_SVG_SCREEN = { x: 34, y: 68, width: 1080, height: 1920 } as const;
+
+/**
+ * One review sheet trimmed to its screen: the root <svg>'s viewBox, width
+ * and height become the screen box, so the "SHIPPED" chip, the title and
+ * the phone frame fall outside it. Null when it is not such a sheet.
+ */
+export function trimTourSvg(svg: string): string | null {
+  const open = /<svg\b[^>]*>/.exec(svg);
+  if (!open || !svg.includes(`width="${TOUR_SVG_SCREEN.width}.0"`)) return null;
+  const { x, y, width, height } = TOUR_SVG_SCREEN;
+  const root = open[0]
+    .replace(/\sviewBox="[^"]*"/, "")
+    .replace(/\swidth="[^"]*"/, "")
+    .replace(/\sheight="[^"]*"/, "")
+    .replace(/>$/, ` viewBox="${x} ${y} ${width} ${height}" width="${width}" height="${height}">`);
+  return svg.replace(open[0], root);
+}
+
+/** The page's steps, each on its trimmed SVG render (Ray, 2026-12-08); light only, so both themes show it. */
+const SVG_STEPS = [
+  "sticks_ask", "sticks_give", "sticks_talk", "sticks_inbox", "sticks_team", "sticks_tasks",
+  "sticks_stick", "sticks_calls", "sticks_report", "sticks_profile", "sticks_lock", "sticks_settings",
+] as const;
+
+export const SCREEN_RENDERS: Partial<Record<string, { light: string; dark?: string }>> = Object.fromEntries(
+  SVG_STEPS.map((step) => [step, { light: `/screens/${step.replace(/_/g, "-")}.svg` }]),
+);
 
 /** One step's light and dark pictures: a render when SCREEN_RENDERS has one, else the tour's captures. */
 export function tourScreen(

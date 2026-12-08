@@ -170,14 +170,16 @@ class TestSticksDesignRules(unittest.TestCase):
         # Brand rule (Ray): never "by ROKCT", "made by ROKCT" or "Sticks OS".
         page = landing("sticks-landing.tsx")
         footer = page[page.index('<footer className="foot">'):]
-        self.assertIn("STICKS_FOOTER.copyright", footer)
-        self.assertNotIn("SiteCredit", page)
+        # The last line is base's one site credit (Ray, 2026-12-08: every
+        # site uses it): "© <year> Sticks Platforms · Built with ♥ by CORTEX".
+        self.assertIn("<SiteCredit", footer)
+        self.assertIn('siteName: "Sticks Platforms"', landing("sticks-landing-config.ts"))
         for name in os.listdir(LANDING):
             text = landing(name)
             self.assertNotRegex(text, r'"[^"]*\bby ROKCT\b', name)
             self.assertNotIn("Sticks OS", text, name)
         config = landing("sticks-landing-config.ts")
-        self.assertIn('copyright: "© 2026 Sticks"', config)
+        self.assertIn('siteName: "Sticks Platforms"', config)
         self.assertNotRegex(config, r'"[^"]*\bbots?\b', "a Stick is never called a bot")
         self.assertIn('STICKS_SITE_NAME = "Sticks"', config)
 
@@ -194,12 +196,14 @@ class TestSticksDesignRules(unittest.TestCase):
         self.assertIn("components/custom/language-toggle.tsx", block()["requires"])
 
     def test_first_screen_settles(self):
-        # Site shots needs a still first screen: the hero scene's animations
-        # are finite (no `infinite`) and the scene's resting frame is the SVG.
+        # Site shots needs a still first screen: no endless CSS animation, and
+        # the splash scene (the app's login_hero.dart timeline) plays once and
+        # stops at SPLASH_END, with reduced motion going straight there.
         css = landing("sticks-landing.css")
         self.assertNotIn("infinite", css)
-        for name in ("sx-win", "sx-push", "sx-lose", "sx-cup", "sx-drip"):
-            self.assertRegex(css, r"\.%s\{[^}]*animation:[^}]*both" % name)
+        scene = landing("splash-scene.client.tsx")
+        self.assertIn("if (v < SPLASH_END) raf = requestAnimationFrame(tick)", scene)
+        self.assertIn("prefers-reduced-motion: reduce", scene)
 
     def test_header_logo_links_home(self):
         self.assertRegex(landing("sticks-landing.client.tsx"), r'<a className="brand" href="/"')

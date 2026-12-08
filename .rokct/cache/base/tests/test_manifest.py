@@ -3999,9 +3999,12 @@ class TestSiteCredit(unittest.TestCase):
             "const copyright = siteCopyright(siteName, year);",
             '{copyright && <span data-site-credit-copyright="">{copyright}</span>}',
             '{copyright && <span aria-hidden="true">{separator}</span>}',
-            '<span role="img" aria-label={words.love} className={heartClassName}>',
+            '<span role="img" aria-label={words.love} className={heartClassName} data-site-credit-heart="">',
+            '<style href="site-credit-heart" precedence="low">',
             "{SITE_CREDIT_HEART}",
-            "{words.by} {SITE_CREDIT_MAKER}",
+            # 1.70.0 made the maker a link to its site.
+            "href={SITE_CREDIT_MAKER_URL}",
+            "{SITE_CREDIT_MAKER}",
             "export default SiteCredit;",
         ):
             self.assertIn(needle, credit, needle)
@@ -4013,6 +4016,9 @@ class TestSiteCredit(unittest.TestCase):
         for needle in (
             'export const SITE_CREDIT_MAKER = "CORTEX";',
             'export const SITE_CREDIT_HEART = "\u2665";',
+            # 1.72.0: red and breathing (Ray, 2026-12-08), still for reduced motion.
+            "animation:site-credit-breathe",
+            "@media (prefers-reduced-motion:reduce){[data-site-credit-heart]{animation:none}}",
             'export const SITE_CREDIT_SEPARATOR = " \u00b7 ";',
             '  builtWith: "Built with",',
             '  love: "love",',

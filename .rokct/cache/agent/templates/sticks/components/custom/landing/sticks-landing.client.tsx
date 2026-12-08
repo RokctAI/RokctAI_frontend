@@ -30,7 +30,10 @@ import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
+  RiAndroidFill,
+  RiArrowDownSLine,
   RiArrowLeftRightLine,
+  RiChromeFill,
   RiArrowRightLine,
   RiCheckboxCircleFill,
   RiCloseLine,
@@ -76,19 +79,87 @@ export function deviceDownload(
   return null;
 }
 
-export function SticksHeader({
-  android = null,
-  windows = null,
-}: {
-  android?: string | null;
-  windows?: string | null;
-}) {
-  const [scrolled, setScrolled] = useState(false);
-  const [getHref, setGetHref] = useState("#get");
+export type AppLinks = { android: string | null; windows: string | null; chrome: string | null };
 
+// The platforms' own marks in one colour, ink or white (Ray, 2026-12-08:
+// "logos in one color. black or white"): the Android robot, today's flat
+// four-pane Windows mark, and the Chrome wheel.
+function AndroidLogo() {
+  return <RiAndroidFill />;
+}
+function WindowsLogo() {
+  return (
+    <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">
+      <path fill="currentColor" d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z" />
+    </svg>
+  );
+}
+function ChromeLogo() {
+  return <RiChromeFill />;
+}
+
+export const APP_ICONS = { android: AndroidLogo, windows: WindowsLogo, chrome: ChromeLogo } as const;
+
+/** The Get the app menu: Android, Windows and Teach a Stick, each through /download/<platform>. */
+function GetAppMenu({ links }: { links: AppLinks }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    setGetHref(deviceDownload(navigator.userAgent, { android, windows }) ?? "#get");
-  }, [android, windows]);
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  return (
+    <div className="getapp" ref={box}>
+      <button type="button" className="btn btn-ink btn-sm" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>
+        {tx(STICKS_HEADER.getApp)}
+        <i aria-hidden="true" className="caret">
+          <RiArrowDownSLine />
+        </i>
+      </button>
+      {open && (
+        <div className="getapp-menu">
+          {STICKS_HEADER.menu.map((m) => {
+            const key = m.key as keyof AppLinks;
+            const Icon = APP_ICONS[key];
+            const href = links[key];
+            const body = (
+              <>
+                <span className={`getapp-ic ic-${key}`} aria-hidden="true">
+                  <Icon />
+                </span>
+                <span className="getapp-txt">
+                  <b>{tx(m.title)}</b>
+                  <small>{tx(m.sub)}</small>
+                </span>
+              </>
+            );
+            return href ? (
+              <a key={key} className="getapp-item" href={href} rel="noopener" data-download={key}>
+                {body}
+              </a>
+            ) : (
+              <span key={key} className="getapp-item is-soon" aria-disabled="true" title={STICKS_HEADER.soon} data-download={key}>
+                {body}
+              </span>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SticksHeader({ links }: { links: AppLinks }) {
+  const [scrolled, setScrolled] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
 
   useEffect(() => {
@@ -123,12 +194,28 @@ export function SticksHeader({
             </i>
           </button>
           <LanguageToggle className="lang" />
-          <a className="btn btn-ink btn-sm" href={getHref} rel={getHref === "#get" ? undefined : "noopener"}>
-            {tx(STICKS_HEADER.getApp)}
-          </a>
+          <GetAppMenu links={links} />
         </div>
       </div>
     </header>
+  );
+}
+
+/** The footer's round app links, one per platform that has a file. */
+export function FooterApps({ links }: { links: AppLinks }) {
+  return (
+    <nav className="foot-apps" aria-label={STICKS_HEADER.footerGet}>
+      {STICKS_HEADER.menu.map((m) => {
+        const key = m.key as keyof AppLinks;
+        const Icon = APP_ICONS[key];
+        const href = links[key];
+        return href ? (
+          <a key={key} className="foot-app" href={href} rel="noopener" aria-label={m.title} data-download={key}>
+            <Icon />
+          </a>
+        ) : null;
+      })}
+    </nav>
   );
 }
 
