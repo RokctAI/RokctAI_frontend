@@ -15,5 +15,16 @@
     "Divisions that grow into companies of their own",
     "One shared platform every division runs on",
     "Products built on that platform"
+  ],
+  "feature_shots": [
+    [
+      ".rokct/features/divisions.png"
+    ],
+    [
+      ".rokct/features/platform.png"
+    ],
+    [
+      ".rokct/features/products.png"
+    ]
   ]
 }
