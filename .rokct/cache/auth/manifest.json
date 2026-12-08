@@ -1,6 +1,6 @@
 {
   "name": "auth_sdk",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "_comment_version_1_16_0": "1.15.0 -> 1.16.0 (Ray 2026-12-07: no shell needs chat saving; it came from the template): the Chat table and User.apiKey, apiSecret, isOnboarded and onboardingData are gone (migration 0002_drop_chat_storage). Chats and onboarding live in the shared Sticks engine and answers go to the hub. The local User row keeps only the email-to-tenant-site link; TenantLinkLogin and TenantLinkRegistration carry only siteName, so the tenant API secret is no longer written to Postgres in plaintext (it stays in the session's encrypted NextAuth cookie). Host code that imports `chat` from db/schema must drop it (agent_sdk 1.33.0, RokctAI_frontend).",
   "_comment_version_1_12_1": "1.12.0 -> 1.12.1: the auth card reads well in any site shell: bordered inputs, SiteShellLogo (the shell's own mark) above the card.",
   "_comment_version_1_12_0": "1.11.0 -> 1.12.0: login, register and forgot-password render inside SiteShell (components/custom/site-shell.tsx: children plus the optional openLoginPopup / openSignupPopup header handlers) instead of importing base_sdk's generic Header directly. auth_sdk installs the default, which is that same Header above the page, so a shell with no home SDK looks as before. A home SDK replaces it by installing its own components/custom/site-shell.tsx: the installer never lets a non-home SDK write a path the home SDK installs, so the site's real header and footer frame the auth card whatever the compose order.",

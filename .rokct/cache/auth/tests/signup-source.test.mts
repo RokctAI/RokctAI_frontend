@@ -23,7 +23,7 @@ import { test } from 'node:test';
 import {
   decodeSource,
   encodeSource,
-  sourceCookieHeader,
+  sourceCookie,
   sourceFromRequest,
   SIGNUP_SOURCE_COOKIE,
 } from './signup-source.ts';
@@ -57,8 +57,8 @@ test('the cookie value round-trips and a foreign value is refused', () => {
   assert.equal(decodeSource(undefined), null);
 });
 
-test('the Set-Cookie header is first-party, http-only and secure on https', () => {
-  const h = sourceCookieHeader(sourceFromRequest(new URL('https://a.example.test/'), null, NOW), true);
+test('the cookie is first-party and secure on https', () => {
+  const h = sourceCookie(sourceFromRequest(new URL('https://a.example.test/'), null, NOW), true);
   assert.ok(h.startsWith(SIGNUP_SOURCE_COOKIE + '='));
-  assert.match(h, /; Path=\/; Max-Age=7776000; SameSite=Lax; HttpOnly; Secure$/);
+  assert.match(h, /; Path=\/; Max-Age=7776000; SameSite=Lax; Secure$/);
 });

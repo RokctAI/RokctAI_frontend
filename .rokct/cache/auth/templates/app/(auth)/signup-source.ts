@@ -85,7 +85,12 @@ export function decodeSource(value: string | undefined | null): SignupSource | n
   }
 }
 
-/** The Set-Cookie value middleware adds on a first visit. */
-export function sourceCookieHeader(src: SignupSource, secure: boolean): string {
-  return `${SIGNUP_SOURCE_COOKIE}=${encodeSource(src)}; Path=/; Max-Age=${SIGNUP_SOURCE_MAX_AGE}; SameSite=Lax; HttpOnly${secure ? "; Secure" : ""}`;
+/**
+ * The cookie the browser writes on a first visit (session-provider.tsx, 1.17.0).
+ * Written client-side, not by middleware, so signed-out pages carry no
+ * Set-Cookie and the ingress can cache them. Not HttpOnly for that reason; it
+ * holds only where the visitor came from.
+ */
+export function sourceCookie(src: SignupSource, secure: boolean): string {
+  return `${SIGNUP_SOURCE_COOKIE}=${encodeSource(src)}; Path=/; Max-Age=${SIGNUP_SOURCE_MAX_AGE}; SameSite=Lax${secure ? "; Secure" : ""}`;
 }
