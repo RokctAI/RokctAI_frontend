@@ -24,7 +24,6 @@ import { NetworkStrip } from "@/components/custom/network-strip";
 import { FooterChromeRow } from "@/components/custom/footer-chrome";
 import type { FooterChromeConfig } from "@/components/custom/landing/footer-chrome-config";
 import { legalFooterLinks } from "@/components/custom/landing/legal-links";
-import versionData from "@/version.json";
 
 // rokct.ai's footer, in the redesign Ray approved on 2026-11-01: the yellow
 // R tile and the ROKCT wordmark with the platform's one line, then three
@@ -36,7 +35,7 @@ import versionData from "@/version.json";
 // row's Legal group. The extension-era columns (AI tools, summarisers,
 // social icons and a Contact us button with nowhere to go) are gone.
 //
-// The copyright / platform-status / version row is base_sdk's footer chrome
+// The copyright / platform-status row is base_sdk's footer chrome
 // (components/custom/footer-chrome.tsx, composed). It probes the platform
 // through the gateway AFTER hydration via the getPlatformStatus() server
 // action. Its site credit reads `© <year> ROKCT · Built with ♥ by ROKCT`
@@ -48,12 +47,10 @@ import versionData from "@/version.json";
 const FOOTER_CHROME: FooterChromeConfig = {
   siteName: "ROKCT",
   copyrightHolder: LEGAL_COMPANY_NAME,
-  version: versionData.frontend,
   labels: {
     statusPrefix: t("system.status_prefix"),
     operational: t("system.online"),
     offline: t("system.offline"),
-    version: t("system.version"),
   },
 };
 
