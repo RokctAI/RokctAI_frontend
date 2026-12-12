@@ -1,0 +1,16 @@
+{
+  "_comment": "House rules for this repo. See RokctAI/shared-workflows scripts/house_rules/RULES.md.",
+  "conventional_title": true,
+  "ui_paths": [
+    "app/**/*.tsx",
+    "components/**"
+  ],
+  "copy_paths_extra": [
+    "app/**/*.tsx",
+    "components/**/*.tsx"
+  ],
+  "_branding": "rokct.ai is the corporate site: crediting ROKCT is right here, so branding is off.",
+  "disable": [
+    "branding"
+  ]
+}
