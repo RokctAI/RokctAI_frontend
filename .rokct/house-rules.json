@@ -1,10 +1,10 @@
 {
   "_comment": "House rules for this repo. See RokctAI/shared-workflows scripts/house_rules/RULES.md.",
   "conventional_title": true,
-  "ui_paths": [
-    "app/**/*.tsx",
-    "components/**"
-  ],
+  "ui_paths": {
+    "app/**/*.tsx": "screenshot",
+    "components/**": "screenshot"
+  },
   "copy_paths_extra": [
     "app/**/*.tsx",
     "components/**/*.tsx"
