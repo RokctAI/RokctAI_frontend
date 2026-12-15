@@ -1,6 +1,18 @@
 {
   "name": "agent_sdk",
-  "version": "1.39.0",
+  "version": "1.45.3",
+  "_comment_version_1_45_3": "1.45.2 -> 1.45.3 (Ray 2026-12-15: a usesticks.com sign-up must get a Sticks tenant, never a Supacharge one): app/(auth)/sticks-register-provision.ts refuses a plan that is not one of the Sticks plans (loadSticksPlans, the hub's Sticks category the dropdown lists) before the hub is called, so a hand-edited form cannot provision another product's plan. No install or floor change.",
+  "_comment_version_1_45_2": "1.45.1 -> 1.45.2 (Ray 2026-12-15: \"price is not in the currency we see in home\"): the /register plan dropdown prices each plan as the landing's PlanPrice does: a USD plan in the visitor's currency through the same rates (loadPriceRates, read by register/page.tsx) and country (edge code, else time zone), whole units, en-ZA format.",
+  "_comment_version_1_45_1": "1.45.0 -> 1.45.1 (Ray 2026-12-15: the plan dropdown \"showed as loading\"): the Sticks block installs its own app/(auth)/register/page.tsx over auth_sdk's, which reads the Sticks plans with prices on the server (sticksPlanChoices, the landing pricing's hub call) and hands them to the view, so the dropdown is filled in the first HTML; the browser asks again only if the server got none.",
+  "_comment_version_1_45_0": "1.44.2 -> 1.45.0 (Ray 2026-12-15: \"its not what i approved\", \"plan had price in dropdown\"): usesticks.com /login and /register are drawn as the approved renders (site-login-page.png, site-register-business.png, site-register-personal.png). The Sticks block installs its own app/(auth)/login/login-view.tsx and app/(auth)/register/register-view.tsx over auth_sdk's: no card or logo, a page-title-size heading (the landing's 120px --h1 no longer reaches it), the Business | Personal pill, Plan as a dropdown labelled with each plan's price (Pro · $20 a month, sticks-register-actions.ts sticksPlanChoices), one Name field (split into first and last for the register action), Create account, and the render's copy. auth_sdk's pages, actions and session are untouched.",
+  "_comment_version_1_44_2": "1.44.1 -> 1.44.2: the Sticks Product menu opens on mouse hover (Ray 2026-12-15), 150 ms close delay; touch and keyboard keep click.",
+  "_comment_version_1_44_1": "1.44.0 -> 1.44.1: agent-register-provision.ts types profileType as \"business\" | \"life\", which ProvisionInput needs; the sticks-web build stopped on it (queue item 54).",
+  "_comment_version_1_44_0": "1.43.6 -> 1.44.0 (queue item 54; Ray 2026-12-14, renders site-register-business.png and site-register-personal.png approved): usesticks.com gets real sign-in and sign-up. The Sticks block installs its own components/custom/site-shell.tsx (the Sticks header and look around auth_sdk's card, sticks-auth.css), components/custom/auth/sticks-register-config.ts (Business or Personal first with Business selected, Personal hides the company name and the workspace is named after the person; the plan as one dropdown preselected from ?plan=; the hub's email code step) registered at // @rokct-sdk-register-start, and app/(auth)/sticks-register-provision.ts (rokct.ai's provisioner with the shown plan name turned back into the hub's plan_name) at // @rokct-sdk-register-provision-start, plus the rokct.ai register files it reuses. Header Sign in goes to /login, Sign up to /register, each plan button to /register?plan=<plan>. Needs auth_sdk >= 1.18.0 composed in the shell (cards, hiddenWhen); the shell selects the single-tenant tenant link (no database).",
+  "_comment_version_1_43_4": "1.43.3 -> 1.43.4: a blog post's link previews (og:image, twitter:image) use the Blog's share_img (core base_pulsar 0.2.1), else its cover; the page keeps the cover. Ships public/blog-covers/built-on-rakazo-share.png (Ray 2026-12-13: Sticks name shows when shared, not on the site).",
+  "_comment_version_1_43_1": "1.43.0 -> 1.43.1: the Sticks site serves blog cover pictures from public/blog-covers/ (first: built-on-rakazo.png, the cover of the Rakazo article that control hub_pulsar seeds as a Blog row). Hub file uploads are not served publicly yet, so seeded posts point at these.",
+  "_comment_version_1_43_0": "1.42.0 -> 1.43.0 (Ray 2026-12-13: \"use the blog SDK\"): usesticks.com/blog reads base's Blog doctype on the hub through the blog SDK's guest cmds (api.blog.get_blogs, api.blog.get_blog_details; core base/pulsar cmds.py) instead of Markdown files in sticks-web. blog-markdown.tsx is deleted; blog-body.tsx draws the Text Editor HTML through a small allow-list. Cover = the Blog's img, made absolute against ROKCT_BASE_URL.",
+  "_comment_version_1_42_0": "1.41.3 -> 1.42.0 (Ray 2026-12-12): usesticks.com/blog. app/blog (list) and app/blog/[slug] (one post) in the site header and footer; posts are Markdown files in RokctAI/sticks-web blog/ read from GitHub hourly (blog.server.ts), drawn by a small safe Markdown reader (blog-markdown.tsx, React elements only), styled by blog.css. No header link yet (waits on Ray's render yes).",
+  "_comment_version_1_40_0": "1.39.3 -> 1.40.0 (Ray 2026-12-10, two cards render approved): the web register form asks business or life first (profile_type cards). Life hides industry and company name; the provisioner names the account after the person, industry Personal, and sends profile_type to control:provision_new_tenant (control#314). Needs auth_sdk >= 1.18.0 (cards field, hiddenWhen).",
   "_comment_version_1_36_1": "1.36.0 -> 1.36.1 (Ray, 2026-12-08: the site's app screens as true vector): /screens/<step>.svg serves the app repo's marketing/tour/svg/<step>.vector.svg first (real shapes and text, recorded on the emulator by shared-workflows' tour_vector.dart), as is, and falls back to the trimmed <step>.clean.svg picture when there is none.",
   "_comment_version_1_36_0": "1.35.0 -> 1.36.0 (Ray, 2026-12-08): the Sticks hero splash is the app's login_hero.dart timeline ported line by line (splash-scene.client.tsx): real walking steps, the push, the cup flying and spilling; it plays once and rests with the newcomer in the spot. Hero downloads stay on one row; the line under them is gone.",
   "_comment_version_1_35_0": "feat(sticks): the ad-style usesticks.com home page Ray approved on 2026-12-08 (sticks-web docs/redesign-ad-style): flat colour ad frames, whole Stick figures ported from the app, the splash coffee scene in the hero (plays once and settles), the EN | AF toggle in the header (requires base_sdk components/custom/language-toggle.tsx), the end card stickers; no maker credit in the footer; the crowd pictures are gone.",
@@ -500,7 +512,7 @@
   },
   "app_type": {
     "sticks": {
-      "_comment": "The Sticks website (RokctAI/sticks-web, app_type sticks; Ray, 2026-10-11: Sticks is its own product, used in its Dart app, with Next.js as the landing shell only, and no new sticks SDK - the AI lives in agent_sdk). \"common\": false (The-Rokct-Protocol's Next.js installer, the persona opt-out added with this block) keeps everything at this manifest's top level - rokct.ai's chat, register flow and opportunities, which need db/, auth_sdk and a backend - out of that shell: it composes only the files below. The block owns app/page.tsx (the landing the concept artifact PDm9514Z16ypx8dk3oQQtq draws, since 1.35.0 the ad-style page Ray approved on 2026-12-08: flat colour ad frames with whole Sticks and the splash coffee scene drawn in code, no pictures shipped), the favicon, and two registry lines: the site metadata and the Back to top style. No header auth: the site has nothing to sign in to and composes no auth_sdk. Downloads and phone screens are read from RokctAI/sticks on GitHub (newest release; the guided tour's light and dark captures, matched by step id) with an hour's revalidate. Floors: base_sdk >= 1.56.0 (back-to-top-style registry, SiteCredit since 1.54.0).",
+      "_comment": "The Sticks website (RokctAI/sticks-web, app_type sticks; Ray, 2026-10-11: Sticks is its own product, used in its Dart app, with Next.js as the landing shell only, and no new sticks SDK - the AI lives in agent_sdk). \"common\": false (The-Rokct-Protocol's Next.js installer, the persona opt-out added with this block) keeps everything at this manifest's top level - rokct.ai's chat, register flow and opportunities, which need db/, auth_sdk and a backend - out of that shell: it composes only the files below. The block owns app/page.tsx (the landing the concept artifact PDm9514Z16ypx8dk3oQQtq draws, since 1.35.0 the ad-style page Ray approved on 2026-12-08: flat colour ad frames with whole Sticks and the splash coffee scene drawn in code, no pictures shipped), the favicon, and two registry lines: the site metadata and the Back to top style. Since 1.44.0 the site composes auth_sdk (queue item 54): /login and /register in the Sticks frame, the Sticks sign-up config and provisioner. Downloads and phone screens are read from RokctAI/sticks on GitHub (newest release; the guided tour's light and dark captures, matched by step id) with an hour's revalidate. Floors: base_sdk >= 1.56.0 (back-to-top-style registry, SiteCredit since 1.54.0).",
       "common": false,
       "installs": [
         {
@@ -526,6 +538,34 @@
         {
           "from": "templates/sticks/public/sticks-icon.svg",
           "to": "public/sticks-icon.svg"
+        },
+        {
+          "from": "templates/sticks/public/blog-covers/built-on-rakazo.png",
+          "to": "public/blog-covers/built-on-rakazo.png"
+        },
+        {
+          "from": "templates/sticks/public/blog-covers/built-on-rakazo-share.png",
+          "to": "public/blog-covers/built-on-rakazo-share.png"
+        },
+        {
+          "from": "templates/sticks/public/apps/gmail.svg",
+          "to": "public/apps/gmail.svg"
+        },
+        {
+          "from": "templates/sticks/public/apps/google-calendar.svg",
+          "to": "public/apps/google-calendar.svg"
+        },
+        {
+          "from": "templates/sticks/public/apps/xero.svg",
+          "to": "public/apps/xero.svg"
+        },
+        {
+          "from": "templates/sticks/public/apps/whatsapp.svg",
+          "to": "public/apps/whatsapp.svg"
+        },
+        {
+          "from": "templates/sticks/public/apps/slack.svg",
+          "to": "public/apps/slack.svg"
         },
         {
           "from": "templates/sticks/components/custom/landing/sticks-landing.tsx",
@@ -580,6 +620,22 @@
           "to": "app/funding"
         },
         {
+          "from": "templates/sticks/app/blog",
+          "to": "app/blog"
+        },
+        {
+          "from": "templates/sticks/components/custom/landing/blog.server.ts",
+          "to": "components/custom/landing/blog.server.ts"
+        },
+        {
+          "from": "templates/sticks/components/custom/landing/blog-body.tsx",
+          "to": "components/custom/landing/blog-body.tsx"
+        },
+        {
+          "from": "templates/sticks/components/custom/landing/blog.css",
+          "to": "components/custom/landing/blog.css"
+        },
+        {
           "from": "templates/sticks/components/custom/landing/funding.tsx",
           "to": "components/custom/landing/funding.tsx"
         },
@@ -592,6 +648,10 @@
           "to": "components/custom/landing/funding-share.client.tsx"
         },
         {
+          "from": "templates/sticks/components/custom/landing/funding-filter.client.tsx",
+          "to": "components/custom/landing/funding-filter.client.tsx"
+        },
+        {
           "from": "templates/sticks/components/custom/landing/funding-offer.client.tsx",
           "to": "components/custom/landing/funding-offer.client.tsx"
         },
@@ -602,6 +662,78 @@
         {
           "from": "templates/app/services/public/opportunities.ts",
           "to": "app/services/public/opportunities.ts"
+        },
+        {
+          "from": "templates/sticks/components/custom/site-shell.tsx",
+          "to": "components/custom/site-shell.tsx"
+        },
+        {
+          "from": "templates/sticks/components/custom/sticks-auth.css",
+          "to": "components/custom/sticks-auth.css"
+        },
+        {
+          "from": "templates/sticks/components/custom/auth/sticks-register-config.ts",
+          "to": "components/custom/auth/sticks-register-config.ts"
+        },
+        {
+          "from": "templates/sticks/app/(auth)/sticks-register-actions.ts",
+          "to": "app/(auth)/sticks-register-actions.ts"
+        },
+        {
+          "from": "templates/sticks/app/(auth)/sticks-register-provision.ts",
+          "to": "app/(auth)/sticks-register-provision.ts"
+        },
+        {
+          "from": "templates/app/(auth)/agent-register-provision.ts",
+          "to": "app/(auth)/agent-register-provision.ts"
+        },
+        {
+          "from": "templates/app/(auth)/agent-register-helpers.ts",
+          "to": "app/(auth)/agent-register-helpers.ts"
+        },
+        {
+          "from": "templates/app/(auth)/agent-register-actions.ts",
+          "to": "app/(auth)/agent-register-actions.ts"
+        },
+        {
+          "from": "templates/app/(auth)/agent-onboarding-session.ts",
+          "to": "app/(auth)/agent-onboarding-session.ts"
+        },
+        {
+          "from": "templates/app/(auth)/agent-onboarding-pin.ts",
+          "to": "app/(auth)/agent-onboarding-pin.ts"
+        },
+        {
+          "from": "templates/components/custom/auth/agent-verify-pin-step.tsx",
+          "to": "components/custom/auth/agent-verify-pin-step.tsx"
+        },
+        {
+          "from": "templates/app/(auth)/agent-paid-signup.ts",
+          "to": "app/(auth)/agent-paid-signup.ts"
+        },
+        {
+          "from": "templates/app/(auth)/register/paid/page.tsx",
+          "to": "app/(auth)/register/paid/page.tsx"
+        },
+        {
+          "from": "templates/components/custom/auth/agent-paid-signup.tsx",
+          "to": "components/custom/auth/agent-paid-signup.tsx"
+        },
+        {
+          "from": "templates/components/custom/hub",
+          "to": "components/custom/hub"
+        },
+        {
+          "from": "templates/sticks/app/(auth)/login/login-view.tsx",
+          "to": "app/(auth)/login/login-view.tsx"
+        },
+        {
+          "from": "templates/sticks/app/(auth)/register/register-view.tsx",
+          "to": "app/(auth)/register/register-view.tsx"
+        },
+        {
+          "from": "templates/sticks/app/(auth)/register/page.tsx",
+          "to": "app/(auth)/register/page.tsx"
         }
       ],
       "dependencies": {
@@ -619,6 +751,16 @@
           "target": "components/custom/landing/back-to-top-style.ts",
           "placeholder": "// @rokct-sdk-back-to-top-style-start",
           "replacement": "  { id: \"sticks-back-to-top\", load: () => import(\"@/components/custom/landing/sticks-back-to-top\") },"
+        },
+        {
+          "target": "components/custom/auth/register-registry.ts",
+          "placeholder": "// @rokct-sdk-register-start",
+          "replacement": "  { id: \"sticks-register-config\", load: () => import(\"@/components/custom/auth/sticks-register-config\") },"
+        },
+        {
+          "target": "app/(auth)/register-provision.ts",
+          "placeholder": "// @rokct-sdk-register-provision-start",
+          "replacement": "  { id: \"sticks-register-provision\", load: () => import(\"@/app/(auth)/sticks-register-provision\") },"
         }
       ],
       "requires": [
@@ -632,7 +774,14 @@
         "components/custom/landing/back-to-top-style.ts",
         "components/custom/landing/back-to-top.ts",
         "components/custom/theme-provider.tsx",
-        "app/config/platform.ts"
+        "app/config/platform.ts",
+        "components/custom/auth/register-registry.ts",
+        "app/(auth)/register-provision.ts",
+        "app/(auth)/tenant-link.ts",
+        "app/(auth)/actions.ts",
+        "lib/actions/getSubscriptionPlans.ts",
+        "app/(auth)/return-to.ts",
+        "app/(auth)/tenant-host.ts"
       ]
     }
   },

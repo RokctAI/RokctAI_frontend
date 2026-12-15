@@ -69,6 +69,8 @@ export interface RegisterCopy {
 export interface RegisterFieldOption {
   value: string;
   label: string;
+  /** One line under the label; shown by `cards`. */
+  description?: string;
 }
 
 /**
@@ -90,6 +92,7 @@ export interface RegisterField {
     | "number"
     | "select"
     | "checkbox"
+    | "cards"
     | "hidden";
   placeholder?: string;
   required?: boolean;
@@ -105,6 +108,13 @@ export interface RegisterField {
   loadOptions?: () => Promise<RegisterFieldOption[]>;
   /** How many of the form's two columns the control spans; 1 by default. */
   span?: 1 | 2;
+  /**
+   * Leave this field out (not drawn, not required, not sent) while another
+   * field holds a value - e.g. no company name when `profile_type` is
+   * "life". Only a `cards` field can be the other field: it is the one
+   * control whose value the form follows as it changes.
+   */
+  hiddenWhen?: { field: string; equals: string };
 }
 
 /** What a post-account step's component receives. */

@@ -101,6 +101,22 @@ const AGENT_REGISTER_CONFIG: RegisterConfig = {
     signInLabel: "Sign in",
   },
   fields: [
+    // Business or life (Ray chose two cards, render approved 2026-12-10;
+    // auth_sdk >= 1.18.0 for "cards" and hiddenWhen). A life account
+    // asks no industry or company: the provisioner names it after the
+    // person and the hub drops the business plugins.
+    {
+      name: "profile_type",
+      label: "What will Sticks run?",
+      type: "cards",
+      defaultValue: "business",
+      required: true,
+      options: [
+        { value: "business", label: "A business", description: "Customers, sales, stock and staff" },
+        { value: "life", label: "My life", description: "Budget, bills, goals and to-dos" },
+      ],
+      span: 2,
+    },
     {
       name: "plan",
       label: t("auth.selected_plan"),
@@ -113,6 +129,7 @@ const AGENT_REGISTER_CONFIG: RegisterConfig = {
     },
     {
       name: "industry",
+      hiddenWhen: { field: "profile_type", equals: "life" },
       label: t("auth.label_industry"),
       type: "select",
       placeholder: t("auth.ph_select_industry"),
@@ -121,6 +138,7 @@ const AGENT_REGISTER_CONFIG: RegisterConfig = {
     },
     {
       name: "company_name",
+      hiddenWhen: { field: "profile_type", equals: "life" },
       label: t("auth.label_company_name"),
       type: "text",
       placeholder: t("auth.ph_company_name"),

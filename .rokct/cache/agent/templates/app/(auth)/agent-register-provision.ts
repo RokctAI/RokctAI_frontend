@@ -68,8 +68,12 @@ import {
 const agentRegisterProvisioner: RegisterProvisioner = {
   async provision(submission: RegisterSubmission): Promise<RegisterOutcome> {
     const { email, password, firstName, lastName, values } = submission;
-    const companyName = values.company_name ?? "";
-    const industry = values.industry ?? "";
+    const profileType: "business" | "life" = values.profile_type === "life" ? "life" : "business";
+    const life = profileType === "life";
+    const companyName = life
+      ? `${firstName} ${lastName}`.trim()
+      : values.company_name ?? "";
+    const industry = life ? "Personal" : values.industry ?? "";
     const voucherCode = values.voucher_code || null;
     const plan = values.plan ?? "";
     const countryInput = values.country || DEFAULT_COUNTRY;
@@ -117,6 +121,7 @@ const agentRegisterProvisioner: RegisterProvisioner = {
           industry,
           voucherCode,
           domain,
+          profileType,
         };
         const result = servicePlan
           ? await provisionServiceSubscription(input)

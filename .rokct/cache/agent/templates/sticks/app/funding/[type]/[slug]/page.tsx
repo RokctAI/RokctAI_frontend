@@ -24,7 +24,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { FundingOffer } from "@/components/custom/landing/funding-offer.client";
-import { FundingFrame, FundingPitch, FUNDING_WORDS } from "@/components/custom/landing/funding";
+import { FundingFrame, FundingPitch, FundingStickHelp, FUNDING_WORDS } from "@/components/custom/landing/funding";
+import { STICKS_SIGN_UP } from "@/components/custom/landing/sticks-landing-config";
 import { FundingShare } from "@/components/custom/landing/funding-share.client";
 import { tx } from "@/app/lib/i18n/phrases";
 import { OpportunityPublicService } from "@/app/services/public/opportunities";
@@ -101,7 +102,8 @@ function facts(kind: OpportunityKind, row: Record<string, any>): { label: string
 // grant's application link and an equity funder's website.
 function outsideLink(kind: OpportunityKind, row: Record<string, any>): { label: string; url: string } | null {
   const url = (v: unknown) => (/^https?:\/\//.test(val(v)) ? val(v) : "");
-  if (kind === "grants" && url(row.applying_link)) return { label: "Apply for this grant", url: url(row.applying_link) };
+  // Ray 2026-12-10: never send people to where we found it; an apply link that is the source page is no link.
+  if (kind === "grants" && url(row.applying_link) && url(row.applying_link) !== url(row.source)) return { label: "Apply for this grant", url: url(row.applying_link) };
   if (kind === "equity" && url(row.website)) return { label: "Visit the funder", url: url(row.website) };
   return null;
 }
@@ -143,13 +145,13 @@ export default async function FundingItemPage({ params }: { params: Promise<Para
           {docs.length > 0 ? (
             <>
               <h2 style={{ marginTop: 36, fontSize: "clamp(24px,3vw,36px)" }}>{tx("Documents")}</h2>
-              <ul className="fund-docs">
+              <ol className="fund-docs">
                 {docs.map((d) => (
                   <li key={d.url}>
                     <a href={d.url} rel="noopener" target="_blank">{d.title}</a>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </>
           ) : null}
           <div className="fund-actions">
@@ -171,7 +173,8 @@ export default async function FundingItemPage({ params }: { params: Promise<Para
         </div>
       </section>
 
-      <FundingPitch />
+      <FundingStickHelp kind={kind} signUp={STICKS_SIGN_UP} />
+      <FundingPitch kind={kind} />
       <FundingOffer ask={OFFER_ASK[kind]} />
     </FundingFrame>
   );

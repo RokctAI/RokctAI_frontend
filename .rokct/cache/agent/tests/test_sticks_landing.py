@@ -57,6 +57,20 @@ def landing(name):
     return read(os.path.join(LANDING, name))
 
 
+SHARED_AUTH = {
+    "templates/app/(auth)/agent-register-provision.ts",
+    "templates/app/(auth)/agent-register-helpers.ts",
+    "templates/app/(auth)/agent-register-actions.ts",
+    "templates/app/(auth)/agent-onboarding-session.ts",
+    "templates/app/(auth)/agent-onboarding-pin.ts",
+    "templates/components/custom/auth/agent-verify-pin-step.tsx",
+    "templates/app/(auth)/agent-paid-signup.ts",
+    "templates/app/(auth)/register/paid/page.tsx",
+    "templates/components/custom/auth/agent-paid-signup.tsx",
+    "templates/components/custom/hub",
+}
+
+
 class TestSticksBlock(unittest.TestCase):
     def test_the_block_opts_out_of_the_top_level(self):
         self.assertIs(block()["common"], False)
@@ -64,37 +78,41 @@ class TestSticksBlock(unittest.TestCase):
     def test_every_install_source_exists_and_lives_in_the_persona_folder(self):
         targets = []
         for entry in block()["installs"]:
-            self.assertTrue(entry["from"].startswith("templates/sticks/"), entry["from"])
+            # Sign-up (queue item 54) reuses rokct.ai's register files as they are.
+            self.assertTrue(entry["from"].startswith("templates/sticks/") or entry["from"] in SHARED_AUTH, entry["from"])
             self.assertTrue(os.path.exists(os.path.join(SDK_ROOT, entry["from"])), entry["from"])
             targets.append(entry["to"])
         self.assertEqual(len(targets), len(set(targets)))
         self.assertIn("app/page.tsx", targets)
         installed = {os.path.relpath(os.path.join(r, f), STICKS) for r, _, fs in os.walk(STICKS) for f in fs}
-        sources = {e["from"][len("templates/sticks/"):] for e in block()["installs"]}
+        sources = {e["from"][len("templates/sticks/"):] for e in block()["installs"] if e["from"].startswith("templates/sticks/")}
         self.assertEqual(installed, sources, "every file under templates/sticks is installed")
 
     def test_registry_lines_are_base_one_line_contract(self):
         lines = {i["placeholder"]: i["replacement"] for i in block()["integrations"]}
-        self.assertEqual(set(lines), {"// @rokct-sdk-site-metadata-start", "// @rokct-sdk-back-to-top-style-start"})
+        self.assertEqual(
+            set(lines),
+            {
+                "// @rokct-sdk-site-metadata-start",
+                "// @rokct-sdk-back-to-top-style-start",
+                "// @rokct-sdk-register-start",
+                "// @rokct-sdk-register-provision-start",
+            },
+        )
         for replacement in lines.values():
             self.assertRegex(
                 replacement,
-                r'^  \{ id: "sticks-[a-z-]+", load: \(\) => import\("@/components/custom/landing/sticks-[a-z-]+"\) \},$',
+                r'^  \{ id: "sticks-[a-z-]+", load: \(\) => import\("@/[a-z/()-]+/sticks-[a-z-]+"\) \},$',
             )
         targets = {e["to"] for e in block()["installs"]}
         for replacement in lines.values():
             module = re.search(r'import\("@/([^"]+)"\)', replacement).group(1)
             self.assertIn(module + ".ts", targets)
 
-    def test_requires_are_not_installed_and_no_auth(self):
+    def test_requires_are_not_installed(self):
         targets = {e["to"] for e in block()["installs"]}
         for req in block()["requires"]:
             self.assertNotIn(req, targets)
-        everything = "".join(
-            read(os.path.join(r, f)) for r, _, fs in os.walk(STICKS) for f in fs if not f.endswith(".webp")
-        )
-        for word in ("header-auth", "/login", "/register", "auth_sdk/"):
-            self.assertNotIn(word, everything.replace("composes no auth_sdk", ""))
 
     def test_imports_resolve_to_installs_requires_or_packages(self):
         targets = {e["to"] for e in block()["installs"]}

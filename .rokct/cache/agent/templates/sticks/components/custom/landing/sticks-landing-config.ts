@@ -42,18 +42,37 @@ export const STICKS_META = {
 // 2026-12-08, sticks-web docs/redesign-ad-style): every section is an ad
 // frame - a flat colour block, one big line, one small line and a real
 // Stick. The words below are the renders' (web_landing.dart).
+/**
+ * The header menu (Ray 2026-12-14, queue 65): "What a Stick does", "Asks" and
+ * "How it works" sit under one "Product" menu so the top row stays short.
+ */
+export const STICKS_PRODUCT = {
+  label: "Product",
+  items: [
+    { href: "/#does", label: "What a Stick does" },
+    { href: "/#asks", label: "Asks" },
+    { href: "/#how", label: "How it works" },
+  ],
+} as const;
+
 export const STICKS_NAV = [
-  { href: "/#does", label: "What a Stick does" },
-  { href: "/#asks", label: "Asks" },
-  { href: "/#how", label: "How it works" },
+  { href: "/#pricing", label: "Pricing" },
   { href: "/funding", label: "Funding" },
 ] as const;
+
+/** Blog lives in the footer, not the header (Ray 2026-12-14, queue 55: more header buttons cut things off). */
+export const STICKS_FOOTER_LINKS = [{ href: "/blog", label: "Blog" }] as const;
 
 export const STICKS_HEADER = {
   home: "Sticks home",
   sections: "Sections",
   theme: "Switch light or dark",
   getApp: "Get the app",
+  /** Phones (queue 64): the shorter label. */
+  getAppShort: "Get app",
+  /** Phones (queue 64): the account button, and the hint shown by itself until it is used. */
+  account: "Account",
+  startHere: "Start here",
   /** The Get the app menu (Ray, 2026-12-08 proposal render). */
   menu: [
     { key: "android", title: "Android", sub: "The Sticks app for your phone" },
@@ -66,6 +85,8 @@ export const STICKS_HEADER = {
 
 export const STICKS_DOWNLOAD = {
   android: "Download for Android",
+  /** The phone label (queue 56): the full one ran off the button at phone width. */
+  androidShort: "Android",
   windows: "Download for Windows",
   chrome: "Add to Chrome",
   soon: "Coming soon",
@@ -167,6 +188,24 @@ export const STICKS_MEET = {
 };
 
 /** Pricing: the plans come live from the hub; only the words live here. */
+/** Apps a Stick works with (Ray 2026-12-08): five real logos, then "plus {count} more".
+ *  Logos are the brands' own marks (gilbarbara/logos, CC0) under public/apps/.
+ *  `count` is the rest of the catalogue shown as "+count" (render approved by
+ *  Ray 2026-12-11): today the integrations.sh total, 5,689. */
+export const STICKS_APPS = {
+  title: "Works with the apps you already use.",
+  body: "Connect an app once. Every Stick on your team can use it, and asks you before anything leaves.",
+  more: "plus {count} more",
+  count: "5,689",
+  apps: [
+    { key: "gmail", name: "Gmail" },
+    { key: "google-calendar", name: "Google Calendar" },
+    { key: "xero", name: "Xero" },
+    { key: "whatsapp", name: "WhatsApp" },
+    { key: "slack", name: "Slack" },
+  ] as { key: string; name: string }[],
+};
+
 export const STICKS_PRICING = {
   title: "Pricing.",
   body: "One plan for the whole team. As many Sticks as you need.",
@@ -176,7 +215,6 @@ export const STICKS_PRICING = {
   ctaFree: "Start free",
   storage: "{gb} GB for photos and files",
   tenders: "Finds and drafts tenders",
-  seats: "{count} team logins included",
   shared: "Unlimited Sticks, one shared credit pool",
 };
 
@@ -205,8 +243,8 @@ export const STICKS_FEED = {
     { stick: "naledi", name: "Naledi", state: "off", label: "Off duty" },
   ] as { stick: StickKey; name: string; state: "work" | "wait" | "off"; label: string }[],
   events: [
-    { stick: "tumi", name: "Tumi", role: "Tenders Officer", what: "Drafted the email for the Musina bid pack", pill: "ask" },
-    { stick: "thandi", name: "Thandi", role: "Secretary", what: "Held Wednesday morning for the Musina closing" },
+    { stick: "tumi", name: "Tumi", role: "Tenders Officer", what: "Drafted the email for the Johannesburg bid pack", pill: "ask" },
+    { stick: "thandi", name: "Thandi", role: "Secretary", what: "Held Wednesday morning for the Johannesburg closing" },
     { stick: "kabelo", name: "Kabelo", role: "Accounts Clerk", what: "Asked Thandi for the tender pricing", pill: "hand" },
     { stick: "thandi", name: "Thandi", role: "Secretary", what: "Took a message for you from Tumi: which bank statement to use", pill: "msg" },
     { stick: "kabelo", name: "Kabelo", role: "Accounts Clerk", what: "Wants to call Mokoena Builders about INV-0412", pill: "ask" },
@@ -240,8 +278,8 @@ export const STICKS_ASK = {
     ],
     you: { name: "You", did: "decide" },
     why: "Tumi drafted an email to the municipality with the bid pack, as Kabelo asked. Send it?",
-    to: ["To", "bids@musina.example"] as [string, string],
-    subject: ["Subject", "Musina ICT bid pack"] as [string, string],
+    to: ["To", "bids@joburg.city"] as [string, string],
+    subject: ["Subject", "Johannesburg ICT bid pack"] as [string, string],
     body: "Good day, please find our bid pack attached. Regards, Acme",
     attachment: "bid-pack.pdf",
     guard: "Nothing goes out until you answer. Tumi waits.",
@@ -355,6 +393,16 @@ export function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? values[key] : whole));
 }
 
-/** Header Sign in (Ray 2026-12-08: "give sticks web sign in buttons"): the hub's sign-in. */
-export const STICKS_SIGN_IN = "https://platform.usesticks.com/login";
-export const STICKS_SIGN_UP = "https://platform.usesticks.com/signup";
+/**
+ * Header Sign in and Sign up (Ray 2026-12-08: "give sticks web sign in buttons").
+ * Real pages since queue item 54 (Ray 2026-12-14: Sign in goes to a sign-in
+ * page, Sign up and every plan button to sign-up with the plan preselected):
+ * auth_sdk's /login and /register in the Sticks frame (site-shell.tsx).
+ */
+export const STICKS_SIGN_IN = "/login";
+export const STICKS_SIGN_UP = "/register";
+
+/** Sign-up with a plan preselected (the register config's plan field reads ?plan=). */
+export function planSignUpHref(plan: string): string {
+  return `${STICKS_SIGN_UP}?plan=${encodeURIComponent(plan)}`;
+}

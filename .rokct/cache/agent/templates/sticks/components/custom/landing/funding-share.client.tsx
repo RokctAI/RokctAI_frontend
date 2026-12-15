@@ -27,7 +27,7 @@ import { useState } from "react";
 
 import { tx } from "@/app/lib/i18n/phrases";
 
-export function FundingShare({ card, page, title }: { card: string; page: string; title: string }) {
+export function FundingShare({ card, page, title, compact = false }: { card: string; page: string; title: string; compact?: boolean }) {
   const [note, setNote] = useState<string | null>(null);
 
   async function share() {
@@ -51,9 +51,11 @@ export function FundingShare({ card, page, title }: { card: string; page: string
   }
 
   return (
-    <div className="fund-sharebox">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={card} alt={title} width={1080} height={1080} loading="lazy" />
+    <div className={compact ? "fund-sharebox compact" : "fund-sharebox"}>
+      {compact ? null : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={card} alt={title} width={1080} height={1080} loading="lazy" />
+      )}
       <button type="button" className="btn btn-ink" onClick={share} style={{ justifyContent: "center" }}>
         <RiShareLine aria-hidden="true" /> {tx("Share")}
       </button>

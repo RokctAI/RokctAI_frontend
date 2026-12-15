@@ -1,3 +1,104 @@
+## 1.45.3
+
+usesticks.com sign-up only accepts a Sticks plan: any other plan name sent to the form is refused on the server before the hub is asked to make a tenant.
+
+## 1.45.2
+
+The usesticks.com sign-up plan dropdown shows prices in the same currency as the homepage Pricing (same rates and conversion).
+
+## 1.45.1
+
+usesticks.com `/register` reads the plans with prices on the server, so the Plan dropdown is filled when the page arrives instead of sitting on "Loading plans…".
+
+## 1.45.0
+
+usesticks.com `/login` and `/register` match Ray's approved renders: the Sticks block's own login and register views (no card, page-title heading, Business | Personal pill, Plan dropdown with prices, one Name field, Create account).
+
+## 1.44.2
+
+- Sticks header: the Product menu opens on mouse hover (Ray 2026-12-15); touch and keyboard still open it by click.
+
+## 1.44.1
+
+`agent-register-provision.ts` types `profileType` as `"business" | "life"`, as `ProvisionInput` needs; the sticks-web build stopped on it.
+
+## 1.44.0
+
+usesticks.com sign-in and sign-up (queue item 54; Ray 2026-12-14, renders
+`site-register-business.png` and `site-register-personal.png` approved).
+Header Sign in goes to `/login`, Sign up to `/register`, and each plan button
+to `/register?plan=<plan>`, which starts with that plan selected. The Sticks
+block installs its own `site-shell.tsx` (Sticks header and look around
+auth_sdk's card), `sticks-register-config.ts` (Business or Personal, Business
+selected; Personal hides the company name and names the workspace after the
+person; the plan as a dropdown; the email code step) and
+`sticks-register-provision.ts`, plus the rokct.ai register files it reuses.
+Needs auth_sdk >= 1.18.0 composed in sticks-web.
+
+## 1.43.6
+- Sticks header: a Pricing link (to #pricing) on desktop and the phone row (af: Pryse).
+- Sticks download row on phones: Android (the phone's own) is the full button; Windows and Chrome are footer-style icons on the same row. Desktop unchanged.
+
+## 1.43.5
+- Sticks pricing converts plan prices in the browser from the same visitor country as the wordmark's code (edge code, else time zone), with hub rates for every placed country. A cached page no longer shows dollars to South African visitors.
+
+## 1.43.4
+- Sticks pricing keeps the last good plan list when the hub is restarting (fetch fails or comes back empty), so a hub deploy no longer hides the section until the next hourly refresh.
+
+## 1.43.3
+- Sticks pricing: type the hub's base_currency field (1.43.2 failed the site type check).
+
+## 1.43.2
+- Sticks pricing: the hub's rates run from ZAR, so USD plan amounts are now turned into the visitor's currency through the hub's USD rate (a $20 plan shows about R349 in South Africa, not R20).
+
+## 1.43.0
+- Sticks /blog now uses the blog SDK (Ray 2026-12-13): posts are Blog rows on the hub (title, short description, cover image, body), read through api.blog.get_blogs and api.blog.get_blog_details. The Markdown-files reader and blog-markdown.tsx are gone.
+
+## 1.42.0
+- Sticks site blog (Ray 2026-12-12): usesticks.com/blog lists posts newest first and /blog/<slug> shows one. Posts are Markdown files in RokctAI/sticks-web blog/ (front matter: title, date, summary, author, optional cover image; draft: true or a future date hides one), picked up within the hour with no deploy. "Blog" sits after Funding in the header (desktop and phone).
+
+## 1.41.3
+- Sticks /funding (Ray 2026-12-11): the offer is now "Finding is free. A Stick bids for you." (grants: applies for you); the help list says what your Stick does once you accept.
+
+## 1.41.2
+- Sticks apps row: the five logos load eagerly (no lazy loading), so they show with the section instead of popping in late (Ray 2026-12-11: "loads slow").
+
+## 1.41.1
+- Sticks role cards: every waving hand is now drawn like the HR card's (Ray 2026-12-11: "this is the right hand"): the hand dot with three short fingers fanned straight up, mirrored on the left arm, in place of fingers spread along the forearm (which read as a V on the Sales rep card).
+
+## 1.41.0
+- Sticks landing apps section (Ray 2026-12-11, render approved): "Works with the apps you already use." on blue, the five real logos in overlapping circles, then "+5,689" (integrations.sh total) as plain text. Placed before How it works.
+
+## 1.40.6
+- Sticks landing ask card: bids@joburg.city in place of bids@joburg.example (Ray 2026-12-11).
+
+## 1.40.5
+- Sticks landing, apps section groundwork (Ray 2026-12-11: build everything but the screen while the render waits): five real app logos (Gmail, Google Calendar, Xero, WhatsApp, Slack; gilbarbara/logos, CC0) installed to public/apps/, STICKS_APPS copy in the landing config, and its Afrikaans. Nothing draws them yet.
+
+## 1.40.4
+- Sticks /funding cards (Ray 2026-12-10): tender number stays on one line and ends with … when too long (full number on the tender page).
+
+## 1.40.3
+- Sticks /funding cards (Ray 2026-12-10): closing date on its own line on every card, as "Closes 10 Dec" (year only when not this year).
+
+## 1.40.2
+- Sticks /funding (Ray 2026-12-10): tenders and grants without a closing date are no longer listed; only ones whose closing date has not passed show. Equity (no closing dates) unchanged.
+
+## 1.40.1
+- Sticks /funding (Ray 2026-12-10): filter fields readable in dark mode; Apply, chips and Clear update the page in place (no full reload, scroll kept, other lists' filters kept); stock tender openings ("Appointment of a service provider for the") shown small above the headline so the card says what it is for.
+
+## 1.40.0
+- Web sign-up asks business or life first (two cards, Ray's render 2026-12-10). Life hides industry and company name; the account is named after the person, industry Personal, and profile_type goes to the hub (control#314). Needs auth_sdk >= 1.18.0.
+
+## 1.39.3
+- Sticks landing (Ray 2026-12-09): Musina replaced with Johannesburg in every language; missing Afrikaans strings added (tender card steps and call, header Funding/Sign in/Sign up, pricing lines); ask card's To/Subject labels no longer collide and its buttons wrap instead of overflowing.
+
+## 1.39.2
+- Sticks /funding: filters per list (search, province/country, category/stage), kept across Show more/less. Hero Share button with a totals picture (/funding/card).
+
+## 1.39.1
+- Sticks /funding: offer waits for a scroll or 20s; Accept opens a "What a Stick does" section with Try a Stick (sign-up); back link spacing; tighter hero top so the pills show.
+
 ## 1.39.0
 - rokct.ai is a corporate site (Ray 2026-12-08): the header loses "Start with ROKCT" and, through base_sdk 1.73.0's `auth: false`, the Log in / Sign up pair. The corporate page loses its Opportunities band and header anchor (the pages live at usesticks.com/funding); Investors is now 04. The unused corp_opps_* strings are gone.
 

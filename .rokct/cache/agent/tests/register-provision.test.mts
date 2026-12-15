@@ -179,6 +179,7 @@ describe('the provisioner', () => {
       country: 'Kenya',
       industry: 'Retail',
       voucher_code: 'V1',
+      profile_type: 'business',
     });
     assert.deepEqual(call.options, {
       baseUrl: CONTROL,
@@ -190,6 +191,16 @@ describe('the provisioner', () => {
     assert.equal(outcome.status, 'success');
     if (outcome.status !== 'success') return;
     assert.equal(outcome.siteName, 'a-company.rokct.invalid');
+  });
+
+  it('names a life account after the person, industry Personal, and tells the hub', async () => {
+    await provisioner.provision(
+      submission({ profile_type: 'life', company_name: '', industry: '' }),
+    );
+    const payload = provisionCalls()[0].payload as Record<string, unknown>;
+    assert.equal(payload.company_name, 'First Last');
+    assert.equal(payload.industry, 'Personal');
+    assert.equal(payload.profile_type, 'life');
   });
 
   it('keeps the hub onboarding session a tenant sign-up opened, for the email PIN step', async () => {

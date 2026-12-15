@@ -226,7 +226,8 @@ class TestRegisterMovedOut(unittest.TestCase):
             self.assertNotIn(gone, src, f"auth-form.tsx still carries {gone}")
         for kept in ('name="first_name"', 'name="last_name"', 'name="email"', 'name="password"'):
             self.assertIn(kept, src)
-        self.assertIn("extraFields.map((field) => (", src)
+        self.assertIn("extraFields.filter(", src)
+        self.assertIn("shown.map((field) => (", src)
 
     def test_register_page_redirects_when_not_offered(self):
         page = read(os.path.join(AUTH_GROUP, "register", "page.tsx"))
