@@ -67,7 +67,9 @@ describe('agent-opportunity-cards', () => {
       { kind: 'grants', slug: 'c', title: 'C', organization: null, deadline: '2026-12-01', about: 'C', reference: '' },
       { kind: 'grants', slug: 'd', title: 'D', organization: null, deadline: '2026-10-01', about: 'D', reference: '' },
     ] as const;
-    assert.deepEqual(openSummaries([...rows], now, 'c').map((r) => r.slug), ['d', 'b']);
+    assert.deepEqual(openSummaries([...rows], now, 'c').map((r) => r.slug), ['d']);
+    const eq = [{ kind: 'equity', slug: 'e', title: 'E', organization: null, deadline: null, about: 'E', reference: '' }] as const;
+    assert.deepEqual(openSummaries([...eq], now).map((r) => r.slug), ['e']);
   });
 
   it('links to usesticks.com/funding (Ray 2026-12-08)', () => {

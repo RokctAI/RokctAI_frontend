@@ -153,6 +153,8 @@ export interface ProvisionInput {
   industry: string;
   voucherCode: string | null;
   domain: string | null;
+  /** "business" or "life" (Company Subscription profile_type at the hub). */
+  profileType: "business" | "life";
 }
 
 export type ProvisionResult =
@@ -271,6 +273,7 @@ export async function provisionNewTenant(
         country: input.country,
         industry: input.industry,
         voucher_code: input.voucherCode,
+        profile_type: input.profileType,
       },
       {
         baseUrl: input.baseUrl,

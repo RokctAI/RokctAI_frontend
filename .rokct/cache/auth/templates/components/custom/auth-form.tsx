@@ -25,7 +25,7 @@
 // account form the Dart auth SDK shows an app whose home SDK declares
 // nothing.
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import t from "@/app/lib/i18n";
@@ -50,10 +50,13 @@ const CONTROL = "bg-background text-md md:text-sm border border-input";
 function ExtraField({
   field,
   value,
+  onPick,
 }: {
   field: RegisterField;
   /** A prefilled value (from `fromQuery`); the field's own default otherwise. */
   value?: string | null;
+  /** A `cards` field reports each pick, so fields with `hiddenWhen` can follow it. */
+  onPick?: (value: string) => void;
 }) {
   const [options, setOptions] = useState<RegisterFieldOption[]>(
     field.options ?? [],
@@ -80,6 +83,12 @@ function ExtraField({
     return <input type="hidden" name={field.name} value={initial} />;
   }
   const span = field.span === 2 ? "md:col-span-2" : "";
+
+  if (type === "cards") {
+    return (
+      <CardsField field={field} options={options} initial={initial} span={span} onPick={onPick} />
+    );
+  }
 
   if (type === "checkbox") {
     return (
@@ -136,6 +145,60 @@ function ExtraField({
   );
 }
 
+/** Big choice cards, one picked; the value goes out in a hidden input. */
+function CardsField({
+  field,
+  options,
+  initial,
+  span,
+  onPick,
+}: {
+  field: RegisterField;
+  options: RegisterFieldOption[];
+  initial: string;
+  span: string;
+  onPick?: (value: string) => void;
+}) {
+  const [picked, setPicked] = useState(initial || options[0]?.value || "");
+  useEffect(() => {
+    if (!picked && options[0]) setPicked(options[0].value);
+  }, [options, picked]);
+  useEffect(() => {
+    if (picked) onPick?.(picked);
+  }, [picked, onPick]);
+  return (
+    <fieldset className={`flex flex-col gap-2 ${span}`}>
+      <legend className={`${LABEL} text-sm mb-2`}>{field.label}</legend>
+      <input type="hidden" name={field.name} value={picked} />
+      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label={field.label}>
+        {options.map((option) => {
+          const on = option.value === picked;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setPicked(option.value)}
+              className={`text-left rounded-xl bg-background px-4 py-3 transition-colors ${
+                on ? "border-2 border-foreground" : "border border-input hover:border-foreground/40"
+              }`}
+            >
+              <span className="block font-semibold text-sm">{option.label}</span>
+              {option.description && (
+                <span className="block text-xs text-muted-foreground mt-1 leading-snug">
+                  {option.description}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
+    </fieldset>
+  );
+}
+
 export function AuthForm({
   action,
   children,
@@ -154,6 +217,15 @@ export function AuthForm({
   prefilled?: Record<string, string | null | undefined>;
 }) {
   const signup = mode === "signup";
+  const [picks, setPicks] = useState<Record<string, string>>({});
+  const pick = useCallback(
+    (name: string) => (value: string) =>
+      setPicks((was) => (was[name] === value ? was : { ...was, [name]: value })),
+    [],
+  );
+  const shown = extraFields.filter(
+    (f) => !f.hiddenWhen || picks[f.hiddenWhen.field] !== f.hiddenWhen.equals,
+  );
   return (
     <form action={action} className="flex flex-col gap-4 px-0 pt-8 relative">
       <div className="flex flex-col gap-2">
@@ -220,13 +292,14 @@ export function AuthForm({
           />
         </div>
 
-        {signup && extraFields.length > 0 && (
+        {signup && shown.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            {extraFields.map((field) => (
+            {shown.map((field) => (
               <ExtraField
                 key={field.name}
                 field={field}
                 value={prefilled[field.name]}
+                onPick={field.type === "cards" ? pick(field.name) : undefined}
               />
             ))}
           </div>

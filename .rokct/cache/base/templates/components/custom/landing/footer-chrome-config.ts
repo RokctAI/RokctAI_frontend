@@ -15,7 +15,7 @@
  */
 
 // The generic chrome of a page foot: the copyright line, the platform
-// status indicator and the version string. Shell-agnostic on purpose -
+// status indicator. Shell-agnostic on purpose -
 // every rokct shell grows the same row, so it lives here rather than being
 // copied per product (the scrollbar treatment moved for the same reason).
 //
@@ -224,8 +224,6 @@ export interface FooterChromeLabels {
   offline: string;
   /** While the first probe is still in flight. */
   checking: string;
-  /** Shown before the version string ("Version 1.4.3"). */
-  version: string;
   /** The accessible name of the download buttons' nav (since 1.41.0). */
   downloads: string;
 }
@@ -236,7 +234,6 @@ export const FOOTER_CHROME_LABELS: FooterChromeLabels = {
   maintenance: "Maintenance",
   offline: "Offline",
   checking: "Checking",
-  version: "Version",
   downloads: "Downloads",
 };
 
@@ -358,11 +355,6 @@ export interface FooterChromeConfig {
    * 1.54.0). Defaults to SITE_CREDIT_SEPARATOR, " · ".
    */
   creditSeparator?: string;
-  /**
-   * The version to advertise. `null` or empty hides the version string
-   * rather than showing a made-up number.
-   */
-  version?: string | null;
   labels?: Partial<FooterChromeLabels>;
   statusColors?: FooterChromeStatusColors;
   /**
@@ -380,11 +372,8 @@ export interface FooterChromeConfig {
 }
 
 /**
- * The generic default: the version comes from the environment, and the
- * copyright line names the host's PLATFORM_NAME (since 1.54.0; before it,
+ * The generic default: the copyright line names the host's PLATFORM_NAME (since 1.54.0; before it,
  * the holder came from NEXT_PUBLIC_COPYRIGHT_HOLDER), so a shell gets the
  * whole row with no code at all.
  */
-export const FOOTER_CHROME_CONFIG: FooterChromeConfig = {
-  version: process.env.NEXT_PUBLIC_APP_VERSION ?? null,
-};
+export const FOOTER_CHROME_CONFIG: FooterChromeConfig = {};

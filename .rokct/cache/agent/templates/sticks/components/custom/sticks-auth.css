@@ -1,0 +1,25 @@
+/* usesticks.com sign-in and sign-up (agent_sdk Sticks block), as Ray approved them
+   (renders site-login-page.png, site-register-business.png, site-register-personal.png, 2026-12-14).
+   Scoped to .sx-auth; the page title is set here, not by the landing's 120px --h1. */
+.stx.sx-auth{min-height:100dvh;display:flex;flex-direction:column}
+.stx .sx-auth-main{flex:1;display:flex;justify-content:center;padding:48px 20px 80px}
+.stx .sx-auth-col{width:100%;max-width:540px}
+.stx .sx-auth-h{font:900 clamp(40px,5vw,64px)/1 var(--display);letter-spacing:-.035em;margin:0}
+.stx .sx-auth-sub{margin:12px 0 28px;font:600 clamp(17px,1.6vw,20px)/1.4 var(--body);color:var(--ink2)}
+.stx .sx-auth-form{display:grid;gap:18px}
+.stx .sx-field{display:grid;gap:8px}
+.stx .sx-field span{font:800 15px/1.2 var(--body)}
+.stx .sx-field input,.stx .sx-field select{width:100%;font:600 18px/1.2 var(--body);color:var(--ink);background:var(--card);
+  border:1.5px solid var(--line);border-radius:16px;padding:18px 20px;outline:none;appearance:none;-webkit-appearance:none}
+.stx .sx-field select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);
+  background-position:calc(100% - 26px) 50%,calc(100% - 19px) 50%;background-size:7px 7px;background-repeat:no-repeat;padding-right:48px}
+.stx .sx-field input:focus,.stx .sx-field select:focus{border-color:var(--ink)}
+.stx .sx-pill{display:grid;grid-template-columns:1fr 1fr;padding:5px;border:2px solid var(--ink);border-radius:999px;background:var(--card)}
+.stx .sx-pill button{font:800 17px/1 var(--body);padding:15px 10px;border:0;border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.stx .sx-pill button.on{background:var(--ink);color:var(--paper)}
+.stx .sx-submit{margin-top:10px;width:100%;font:900 clamp(18px,1.6vw,22px)/1 var(--display);padding:20px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);cursor:pointer}
+.stx .sx-submit:disabled{opacity:.6;cursor:progress}
+.stx .sx-error{margin:0;font:700 15px var(--body);color:var(--alert)}
+.stx .sx-auth-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 17px var(--body)}
+.stx .sx-auth-alt{margin:0;font:600 17px var(--body)}
+.stx .sx-auth-form a{font-weight:800;text-decoration:underline;color:var(--ink)}

@@ -53,12 +53,14 @@ import { GalleryScroll } from "./gallery-scroll.client";
 import "@/app/styles/rokct-marquee.css";
 import { SiteCredit } from "@/components/custom/site-credit";
 import {
+  STICKS_APPS,
   STICKS_ASK,
   STICKS_ASK_AD,
   STICKS_BETWEEN,
   STICKS_DOWNLOAD,
   STICKS_FEED,
   STICKS_FOOTER,
+  STICKS_FOOTER_LINKS,
   STICKS_GALLERY,
   STICKS_HERO,
   STICKS_HOW,
@@ -66,11 +68,12 @@ import {
   STICKS_PAIN,
   STICKS_PRICING,
   fill,
+  planSignUpHref,
   STICKS_RULES,
 } from "./sticks-landing-config";
-import { CardsReveal, FooterApps, SticksAsk, SticksEndCard, SticksFeed, SticksHeader, TenderAccept } from "./sticks-landing.client";
-import { STICKS_SIGNUP, downloadHref, tourScreen, type Downloads, type TourScreen } from "./sticks-sources";
-import { loadDownloads, loadSticksPlans, loadTourScreens, visitorCountry } from "./sticks-sources.server";
+import { CardsReveal, FooterApps, PlanPrice, SticksAsk, SticksEndCard, SticksFeed, SticksHeader, TenderAccept } from "./sticks-landing.client";
+import { downloadHref, tourScreen, type Downloads, type TourScreen } from "./sticks-sources";
+import { loadDownloads, loadPriceRates, loadSticksPlans, loadTourScreens, visitorCountry } from "./sticks-sources.server";
 
 import { tx } from "@/app/lib/i18n/phrases";
 
@@ -120,22 +123,45 @@ function DownloadRow({ downloads, onInk = false }: { downloads: Downloads; onInk
     { key: "windows", label: STICKS_DOWNLOAD.windows, icon: <WindowsMark />, href: downloadHref(downloads, "windows"), cls: onInk ? "btn btn-line on-ink" : "btn btn-line" },
     { key: "chrome", label: STICKS_DOWNLOAD.chrome, icon: <RiChromeFill />, href: downloadHref(downloads, "chrome"), cls: onInk ? "btn btn-line on-ink" : "btn btn-line" },
   ];
+  // Android on a phone shows the short label; the full one ran off the button (queue 56).
+  const label = (p: (typeof platforms)[number]) =>
+    p.key === "android" ? (
+      <>
+        <span className="wide-only">{tx(p.label)}</span>
+        <span className="narrow-only">{tx(STICKS_DOWNLOAD.androidShort)}</span>
+      </>
+    ) : (
+      tx(p.label)
+    );
+  const button = (p: (typeof platforms)[number], extra: string) =>
+    p.href ? (
+      <a key={p.key} className={p.cls + extra} href={p.href} rel="noopener" data-download={p.key} aria-label={tx(p.label)}>
+        <I>{p.icon}</I>
+        {label(p)}
+      </a>
+    ) : (
+      <span key={p.key} className={`${p.cls}${extra} is-soon`} aria-disabled="true" data-download={p.key}>
+        <I>{p.icon}</I>
+        {label(p)}
+      </span>
+    );
   return (
     <div className="dl">
       <div className="cta-row">
-        {platforms.map((p) =>
-          p.href ? (
-            <a key={p.key} className={p.cls} href={p.href} rel="noopener" data-download={p.key}>
-              <I>{p.icon}</I>
-              {tx(p.label)}
+        {platforms.map((p) => button(p, p.key === "android" ? "" : " wide-only"))}
+        {/* Phones (Ray, 2026-12-13): every platform is an icon like the footer; the phone's own (Android) is the one opened out. */}
+        {platforms.filter((p) => p.key !== "android").map((p) => {
+          const cls = onInk ? "dl-logo on-ink narrow-only" : "dl-logo narrow-only";
+          return p.href ? (
+            <a key={`${p.key}-logo`} className={cls} href={p.href} rel="noopener" data-download={p.key} aria-label={tx(p.label)} title={tx(p.label)}>
+              {p.icon}
             </a>
           ) : (
-            <span key={p.key} className={`${p.cls} is-soon`} aria-disabled="true" data-download={p.key}>
-              <I>{p.icon}</I>
-              {tx(p.label)}
+            <span key={`${p.key}-logo`} className={`${cls} is-soon`} aria-disabled="true" data-download={p.key} aria-label={tx(p.label)} title={tx(p.label)}>
+              {p.icon}
             </span>
-          ),
-        )}
+          );
+        })}
       </div>
       {soon ? (
         <p className="dl-note">
@@ -158,7 +184,7 @@ function Frame({
   children,
 }: {
   id?: string;
-  tone: "paper" | "red" | "green" | "yellow" | "ink";
+  tone: "paper" | "red" | "green" | "yellow" | "ink" | "blue";
   labelledBy: string;
   className?: string;
   children: ReactNode;
@@ -183,7 +209,7 @@ const joined = (p: { before: string; mark: string; after: string }) => `${p.befo
 
 export async function SticksLanding({ fontClassName }: { fontClassName: string }) {
   const country = await visitorCountry();
-  const [downloads, tour, plans] = await Promise.all([loadDownloads(), loadTourScreens(), loadSticksPlans(country)]);
+  const [downloads, tour, plans, rates] = await Promise.all([loadDownloads(), loadTourScreens(), loadSticksPlans(), loadPriceRates(country)]);
   const screen = (step: string) => tourScreen(step, tour);
   // A step the app's tour no longer captures (its listing is known and does
   // not name it) is left out of the gallery, rather than drawn as a broken
@@ -398,6 +424,22 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
           </div>
         </Frame>
 
+        {/* APPS: overlapping real logos, then the count (Ray 2026-12-11, render approved) */}
+        <Frame id="apps" tone="blue" labelledBy="apps-h">
+          <Words id="apps-h" title={STICKS_APPS.title} body={STICKS_APPS.body} />
+          <div className="apps-row rise">
+            <ul className="apps-stack">
+              {STICKS_APPS.apps.map((a) => (
+                <li key={a.key}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/apps/${a.key}.svg`} alt={a.name} width={56} height={56} loading="eager" decoding="sync" />
+                </li>
+              ))}
+            </ul>
+            <span className="apps-more" aria-label={fill(tx(STICKS_APPS.more), { count: STICKS_APPS.count })}>+{STICKS_APPS.count}</span>
+          </div>
+        </Frame>
+
         {/* HOW IT WORKS */}
         <Frame id="how" tone="paper" labelledBy="how-h">
           <h2 id="how-h" className="rise">
@@ -426,18 +468,15 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
               {plans.map((p) => (
                 <li className="plan rise" key={p.name}>
                   <h3>{tx(p.name)}</h3>
-                  <p className="plan-price">
-                    <b>{new Intl.NumberFormat("en-ZA", { style: "currency", currency: p.currency, maximumFractionDigits: 0 }).format(p.cost)}</b>{" "}
-                    <span>{tx(STICKS_PRICING.per[p.interval] ?? STICKS_PRICING.per.Month)}</span>
-                  </p>
+                  <PlanPrice cost={p.cost} currency={p.currency} rates={rates} country={country}
+                    per={tx(STICKS_PRICING.per[p.interval] ?? STICKS_PRICING.per.Month)} />
                   {p.trialDays > 0 && <p className="plan-trial">{tx(fill(STICKS_PRICING.trial, { days: String(p.trialDays) }))}</p>}
                   <ul className="plan-facts">
                     {!p.free && <li>{tx(STICKS_PRICING.shared)}</li>}
                     {p.storageGb !== null && <li>{tx(fill(STICKS_PRICING.storage, { gb: String(p.storageGb) }))}</li>}
                     {p.tenders && <li>{tx(STICKS_PRICING.tenders)}</li>}
-                    {p.seats !== null && <li>{tx(fill(STICKS_PRICING.seats, { count: String(p.seats) }))}</li>}
                   </ul>
-                  <a className="btn btn-ink" href={`${STICKS_SIGNUP}?plan=${encodeURIComponent(p.name)}`}>
+                  <a className="btn btn-ink" href={planSignUpHref(p.name)}>
                     {tx(p.free ? STICKS_PRICING.ctaFree : STICKS_PRICING.cta)}
                   </a>
                 </li>
@@ -460,6 +499,13 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
         <div className="wrap">
           <SiteCredit as="span" siteName={STICKS_FOOTER.siteName} className="credit" />
           <FooterApps links={appLinks} />
+          <nav className="foot-links" aria-label={tx(STICKS_FOOTER.siteName)}>
+            {STICKS_FOOTER_LINKS.map((l) => (
+              <a key={l.href} href={l.href}>
+                {tx(l.label)}
+              </a>
+            ))}
+          </nav>
           <b>{tx(STICKS_FOOTER.site)}</b>
         </div>
       </footer>

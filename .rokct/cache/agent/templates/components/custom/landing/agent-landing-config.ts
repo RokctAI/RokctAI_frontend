@@ -70,7 +70,6 @@ export interface PricingConfig {
     select: (plan: string) => string;
     annualBilling: string;
     save: (amount: string) => string;
-    seats: string;
     billedAs: (usd: number) => string;
     approx: string;
     global: string;
@@ -116,7 +115,6 @@ export const AGENT_LANDING_CONFIG: AgentLandingConfig = {
       select: (plan) => `Select ${plan}`,
       annualBilling: "Annual Billing",
       save: (amount) => `Save ${amount}/yr!`,
-      seats: "Seats",
       billedAs: (usd) => `Billed as $${usd} USD`,
       approx: "Approx.",
       global: "Global",

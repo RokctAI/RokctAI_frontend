@@ -199,7 +199,8 @@ export function summaryFromRow(kind: OpportunityKind, row: Record<string, any>):
   };
 }
 
-// Open rows first (soonest deadline first, undated after), closed dropped.
+// Open rows, soonest deadline first. Closed rows are dropped, and so are
+// undated tenders and grants (Ray 2026-12-10: only equity has no closing date).
 export function openSummaries(
   rows: OpportunitySummary[],
   now: Date = new Date(),
@@ -207,6 +208,7 @@ export function openSummaries(
 ): OpportunitySummary[] {
   return rows
     .filter((r) => r.slug && r.slug !== exclude && !isClosed(r.deadline, now))
+    .filter((r) => r.kind === "equity" || Boolean(r.deadline))
     .sort((a, b) => {
       if (a.deadline && b.deadline) return a.deadline.localeCompare(b.deadline);
       if (a.deadline) return -1;

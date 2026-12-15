@@ -50,7 +50,7 @@ describe('the register config', () => {
     const fields = config.fields ?? [];
     assert.deepEqual(
       fields.map((f) => f.name),
-      ['plan', 'industry', 'company_name', 'country', 'voucher_code', 'domain'],
+      ['profile_type', 'plan', 'industry', 'company_name', 'country', 'voucher_code', 'domain'],
     );
     const byName = Object.fromEntries(fields.map((f) => [f.name, f]));
     assert.equal(byName.plan.type, 'select');

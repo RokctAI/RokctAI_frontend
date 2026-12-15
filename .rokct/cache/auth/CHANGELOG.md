@@ -1,3 +1,10 @@
+## 1.18.0
+
+* feat(register): a `cards` field type (big choice cards, one picked) and
+  `hiddenWhen` on any extra field, so a home SDK can ask "a business or my
+  life?" and drop the company fields for life (Ray 2026-12-10). Existing
+  configs are unchanged.
+
 ## 1.17.0
 
 * perf(cache): the signup-source cookie is written by the browser

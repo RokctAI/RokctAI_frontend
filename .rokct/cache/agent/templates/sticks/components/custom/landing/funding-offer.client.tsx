@@ -18,16 +18,15 @@
 
 /*
  * A Stick offers help on an opportunity page (Ray 2026-12-08). It never shows
- * on load: it slides up once the visitor reaches the documents, or after 20
- * seconds of reading. Decline hides it for the rest of the visit. Accept goes
- * to sign-up (Ray 2026-12-08).
+ * on load: it slides up once the visitor scrolls into the page, or after 20
+ * seconds of reading. Decline hides it for the rest of the visit. Accept opens
+ * the "What a Stick does" section, which offers a trial (Ray 2026-12-08).
  */
 
 import { useEffect, useState } from "react";
 
 import { tx } from "@/app/lib/i18n/phrases";
 
-import { STICKS_SIGN_UP } from "./sticks-landing-config";
 import { StickHead } from "./sticks-art";
 
 const SEEN = "sticks-funding-offer";
@@ -36,17 +35,20 @@ export function FundingOffer({ ask }: { ask: string }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (sessionStorage.getItem(SEEN) === "declined") return;
-    const show = () => setOpen(true);
+    if (sessionStorage.getItem(SEEN)) return;
+    const show = () => {
+      if (!sessionStorage.getItem(SEEN)) setOpen(true);
+    };
     const timer = window.setTimeout(show, 20000);
-    const target = document.querySelector(".fund-docs, .fund-actions");
-    const seen = target
-      ? new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && show(), { threshold: 0.3 })
-      : null;
-    if (target && seen) seen.observe(target);
+    // Only after the visitor has scrolled into the page (Ray 2026-12-08:
+    // it showed at once when the documents were already on screen).
+    const onScroll = () => {
+      if (window.scrollY > window.innerHeight * 0.6) show();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.clearTimeout(timer);
-      seen?.disconnect();
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
@@ -68,7 +70,7 @@ export function FundingOffer({ ask }: { ask: string }) {
           >
             {tx("Decline")}
           </button>
-          <a className="btn btn-ink btn-sm" href={STICKS_SIGN_UP}>{tx("Accept")}</a>
+          <a className="btn btn-ink btn-sm" href="#stick-help" onClick={() => { sessionStorage.setItem(SEEN, "accepted"); setOpen(false); }}>{tx("Accept")}</a>
         </div>
       </div>
     </aside>

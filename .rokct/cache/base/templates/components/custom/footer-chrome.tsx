@@ -17,12 +17,12 @@
 "use client";
 
 // The copyright row every rokct shell ends its page with: the copyright
-// line on the left, the platform status indicator and the version string on
+// line on the left, the platform status indicator on
 // the right. Generic chrome, not product content - the same row rokct.ai
 // carries, here so each shell renders it instead of keeping a copy.
 //
 // Shell-agnostic by construction. No product name, no company, no brand
-// colour: the copyright holder, the version and the words all arrive as
+// colour: the copyright holder and the words all arrive as
 // config ([FooterChromeConfig]), and the only colours the markup names are
 // neutral black/white alphas that sit on whatever ground the footer has.
 // The status dot's three state colours are the deliberate exception and are
@@ -153,7 +153,6 @@ export function FooterChromeRow({
   const downloads = normaliseDownloads(config.downloads);
 
   const siteName = config.siteName?.trim() || undefined;
-  const version = config.version?.trim();
 
   // `null` is "still asking"; `unconfigured` is "nothing to ask", and the
   // row then carries no indicator at all rather than a dot with no meaning.
@@ -264,11 +263,6 @@ export function FooterChromeRow({
                 {stateLabel}
               </span>
             </div>
-          )}
-          {version && (
-            <span className="hidden md:inline text-xs font-mono font-bold uppercase opacity-70">
-              {labels.version} {version}
-            </span>
           )}
         </div>
       </div>

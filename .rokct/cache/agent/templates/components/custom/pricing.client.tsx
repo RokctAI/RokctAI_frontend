@@ -262,7 +262,6 @@ export function Pricing({
         >
           {displayedPlans.map((plan) => {
             const baseName = cleanPlanName(plan.plan_name);
-            const hasSeats = !!plan.is_per_seat_plan;
             const features = Array.isArray(plan.features) ? plan.features : [];
             const isFree = !!plan.is_free_plan || plan.cost === 0;
             const displayTitle = isFree
@@ -302,13 +301,7 @@ export function Pricing({
                       {isFree ? "Free" : formatPrice(plan.cost)}
                       {!isFree && (
                         <span className="text-base font-normal text-muted-foreground ml-1">
-                          {isAnnual
-                            ? hasSeats
-                              ? "/user/year"
-                              : "/year"
-                            : hasSeats
-                              ? "/user/month"
-                              : "/month"}
+                          {isAnnual ? "/year" : "/month"}
                         </span>
                       )}
                     </p>
@@ -352,34 +345,6 @@ export function Pricing({
                           />
                           <div className="w-10 h-5 bg-muted-foreground/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-foreground after:border after:rounded-full after:size-4 after:transition-all peer-checked:bg-primary" />
                         </label>
-                      </div>
-                    ) : (
-                      <div className="invisible" aria-hidden="true" />
-                    )}
-                  </div>
-
-                  <div className="h-16 flex flex-col justify-center">
-                    {hasSeats ? (
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-xs font-semibold">
-                          <span className="text-muted-foreground uppercase tracking-wider">
-                            {labels.seats}
-                          </span>
-                          <span>{plan.base_user_count ?? 3} total</span>
-                        </div>
-                        <input
-                          type="range"
-                          min="2"
-                          max="20"
-                          defaultValue={plan.base_user_count ?? 3}
-                          className="w-full h-1.5 bg-muted-foreground/20 rounded-lg appearance-none cursor-pointer accent-primary"
-                        />
-                        <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
-                          <span>2</span>
-                          <span>5</span>
-                          <span>10</span>
-                          <span>20</span>
-                        </div>
                       </div>
                     ) : (
                       <div className="invisible" aria-hidden="true" />

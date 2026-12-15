@@ -58,9 +58,6 @@ export const STICKS_TOUR_DARK_RAW = `https://raw.githubusercontent.com/${STICKS_
  */
 export const STICKS_PLAN_CATEGORY = "rokct";
 
-/** Where a plan button goes: the hub's sign-up, with the plan named. */
-export const STICKS_SIGNUP = "https://platform.usesticks.com/signup";
-
 /** The release APK: `app-v1.2.12.apk`, never `app-debug-v1.2.12.apk`. */
 export const ANDROID_ASSET = /^app-v\d+(?:\.\d+)*\.apk$/;
 /** The Windows installer: `sticks-windows-setup-v1.2.12.exe`. */
@@ -255,3 +252,13 @@ export function downloadHref(downloads: Downloads, platform: "android" | "window
   // release and falls back to the releases page itself).
   return downloads.state === "unknown" ? `/download/${platform}` : null;
 }
+
+/** Time zones of the countries the platform serves (rokct.ai's list), for a visitor the edge did not place. */
+export const ZONE_CODES: Readonly<Record<string, string>> = {
+  "Africa/Johannesburg": "ZA", "Africa/Gaborone": "BW", "Africa/Harare": "ZW", "Africa/Maputo": "MZ",
+  "Africa/Windhoek": "NA", "Africa/Maseru": "LS", "Africa/Mbabane": "SZ", "Africa/Lusaka": "ZM",
+  "Africa/Blantyre": "MW", "Africa/Lagos": "NG", "Africa/Nairobi": "KE", "Africa/Accra": "GH", "Europe/London": "GB",
+};
+
+/** Country code -> the hub's currency there and how many of it one US dollar buys (hub rates). */
+export type PriceRates = Readonly<Record<string, { currency: string; fromUsd: number }>>;

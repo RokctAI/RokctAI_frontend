@@ -182,22 +182,19 @@ function Dot({ x, y, r = 4.5 }: { x: number; y: number; r?: number }) {
 }
 
 /**
- * An open waving hand (Ray, 2026-12-08: "wave with fingers open"): a palm
- * and five spread fingers, pointing along the arm from (fx,fy) to (x,y).
- * Only the waving arm gets it; resting hands stay a dot.
+ * An open waving hand (Ray, 2026-12-08: "wave with fingers open"; three
+ * fingers, 2026-12-11), drawn like the HR card's raised hand. Only the waving
+ * arm gets it; resting hands stay a dot.
  */
-function OpenHand({ x, y, fx, fy }: { x: number; y: number; fx: number; fy: number }) {
-  const a = Math.atan2(y - fy, x - fx);
-  const fingers = [-70, -32, -8, 16, 40].map((deg, i) => {
-    const r = a + (deg * Math.PI) / 180;
-    const len = i === 0 ? 10 : 15;
-    const sx = x + Math.cos(r) * 5, sy = y + Math.sin(r) * 5;
-    return `M${sx.toFixed(1)} ${sy.toFixed(1)} l${(Math.cos(r) * len).toFixed(1)} ${(Math.sin(r) * len).toFixed(1)}`;
-  });
+function OpenHand({ x, y, side }: { x: number; y: number; side: "l" | "r" }) {
+  // The HR card's hand (Ray, 2026-12-11: "this is the right hand"): the normal
+  // hand dot with three short fingers fanned straight up, mirrored for the left arm.
+  const m = side === "l" ? -1 : 1;
+  const f = (dx: number, dy: number, lx: number, ly: number) => `M${x + m * dx} ${y + dy} l${m * lx} ${ly}`;
   return (
     <>
-      <Dot x={x} y={y} r={7} />
-      <Line d={fingers.join(" ")} w={3.4} />
+      <Dot x={x} y={y} />
+      <Line d={[f(-3, -3, -3, -7), f(1, -4, 0, -8), f(5, -2, 3, -7)].join(" ")} w={3} />
     </>
   );
 }
@@ -227,7 +224,7 @@ function WaveArm({ on, side, d, x, y }: { on: boolean; side: "l" | "r"; d: strin
         <Line d={`M${sx} 134 Q${sx + s * 22} 150 ${ex} ${ey}`} />
         <g className={`sx-g sx-fore-${side}`}>
           <Line d={`M${ex} ${ey} L${hx} ${hy + 6}`} />
-          <OpenHand x={hx} y={hy} fx={ex} fy={ey} />
+          <OpenHand x={hx} y={hy} side={side} />
         </g>
       </g>
     </>
