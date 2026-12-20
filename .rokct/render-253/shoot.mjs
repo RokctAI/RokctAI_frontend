@@ -19,7 +19,17 @@ async function toCodeStep(page, email) {
   await page.fill("#password", "a-right-password");
   await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await page.getByText("Enter your code").waitFor({ timeout: 120000 });
+  // The dev server's own issues badge is not part of the page.
+  await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
   await page.waitForTimeout(800);
+}
+
+// The page down to the sign-in card, not the footer under it.
+async function shot(page, file) {
+  const card = await page.locator("form[aria-busy]").locator("xpath=ancestor::div[contains(@class,'rounded-2xl')][1]").boundingBox();
+  const vp = page.viewportSize();
+  const height = Math.min(Math.ceil(card.y + card.height + 40), 2000);
+  await page.screenshot({ path: file, fullPage: true, clip: { x: 0, y: 0, width: vp.width, height } });
 }
 
 const sizes = {
@@ -33,13 +43,13 @@ for (const [key, opts] of Object.entries(sizes)) {
   page.on("console", (m) => m.type() === "error" && console.log("console:", m.text()));
   // First sign-in: the set-up link and key above the code.
   await toCodeStep(page, "first@example.invalid");
-  await page.screenshot({ path: `${OUT}/first-sign-in-${key}.png`, fullPage: true });
+  await shot(page, `${OUT}/first-sign-in-${key}.png`);
   // A wrong code: the red line, same challenge.
   await page.fill("#two_factor_code", "000000");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("alert").waitFor({ timeout: 60000 });
   await page.waitForTimeout(500);
-  await page.screenshot({ path: `${OUT}/wrong-code-${key}.png`, fullPage: true });
+  await shot(page, `${OUT}/wrong-code-${key}.png`);
   await ctx.close();
 
   // Every later sign-in: just the code.
@@ -48,7 +58,7 @@ for (const [key, opts] of Object.entries(sizes)) {
   await toCodeStep(page2, "admin@example.invalid");
   await page2.fill("#two_factor_code", "48213");
   await page2.waitForTimeout(300);
-  await page2.screenshot({ path: `${OUT}/code-step-${key}.png`, fullPage: true });
+  await shot(page2, `${OUT}/code-step-${key}.png`);
   await ctx2.close();
 }
 await browser.close();

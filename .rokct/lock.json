@@ -46,7 +46,7 @@
       "commit": "claude/project-thread-b72x34 (render only)",
       "version": "1.19.0",
       "install_py_sha256": "b9b0d4156a68d46f528be2b885eed17cc7dba21f6b4b48b2991ba2c3274ae21b",
-      "content_sha256": "566075f2fc7b9ecc7e381aa69087f26deb39fc54d6f353875e21b346138b4f12"
+      "content_sha256": "f1546b5c77b91d04b179ed7bd15000efcc83f86f46e6424b97f5ef3a0820f0b9"
     },
     {
       "name": "corporate_sdk",

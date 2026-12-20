@@ -156,7 +156,7 @@ export function TwoFactorStep({
           autoComplete="one-time-code"
           autoFocus
           maxLength={6}
-          placeholder="000000"
+          placeholder="••••••"
           value={code}
           onChange={(e) => {
             setCode(cleanCode(e.target.value));
