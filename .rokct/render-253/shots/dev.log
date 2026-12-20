@@ -4,11 +4,11 @@
 
 ▲ Next.js 16.1.6 (Turbopack)
 - Local:         http://localhost:3000
-- Network:       http://10.0.128.166:3000
+- Network:       http://10.0.138.107:3000
 
 ✓ Starting...
 ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
-✓ Ready in 957ms
+✓ Ready in 920ms
 ○ Compiling /login ...
 
 [1m[33mwarn[39m[22m - The class `ease-[cubic-bezier(0.23,1,0.32,1)]` is ambiguous and matches multiple utilities.
@@ -36,7 +36,7 @@ params: 1
     localAddress: undefined
   }
 }
- GET /login 200 in 7.9s (compile: 7.1s, proxy.ts: 56ms, render: 719ms)
+ GET /login 200 in 6.7s (compile: 5.9s, proxy.ts: 56ms, render: 691ms)
 Failed to fetch System Keys from DB Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
 params: 1
     at async getSystemControlClient (app/lib/client.ts:72:22)
@@ -60,11 +60,11 @@ params: 1
     localAddress: undefined
   }
 }
- GET /login 200 in 161ms (compile: 5ms, proxy.ts: 8ms, render: 147ms)
+ GET /login 200 in 177ms (compile: 4ms, proxy.ts: 6ms, render: 167ms)
 ⚠ Cross origin request detected from 127.0.0.1 to /_next/* resource. In a future major version of Next.js, you will need to explicitly configure "allowedDevOrigins" in next.config to allow this.
 Read more: https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins
- POST /login 200 in 92ms (compile: 5ms, proxy.ts: 10ms, render: 76ms)
- POST /login 200 in 76ms (compile: 6ms, proxy.ts: 10ms, render: 60ms)
+ POST /login 200 in 279ms (compile: 24ms, proxy.ts: 17ms, render: 238ms)
+ POST /login 200 in 36ms (compile: 6ms, proxy.ts: 7ms, render: 24ms)
 Failed to fetch global settings: Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
 params: 1
     at async GlobalSettingsService.getGlobalSettings (app/services/control/global_settings.ts:48:24)
@@ -110,10 +110,10 @@ params: 1
     localAddress: undefined
   }
 }
- POST /login 200 in 761ms (compile: 10ms, proxy.ts: 24ms, render: 727ms)
- POST /api/visitor 200 in 1222ms (compile: 1143ms, proxy.ts: 10ms, render: 69ms)
- GET /api/auth/session 200 in 1598ms (compile: 1586ms, proxy.ts: 4ms, render: 8ms)
- GET /api/auth/session 200 in 44ms (compile: 36ms, proxy.ts: 3ms, render: 5ms)
+ POST /login 200 in 995ms (compile: 14ms, proxy.ts: 9ms, render: 973ms)
+ POST /api/visitor 200 in 1975ms (compile: 1875ms, proxy.ts: 70ms, render: 31ms)
+ GET /api/auth/session 200 in 2.3s (compile: 2.2s, proxy.ts: 21ms, render: 7ms)
+ GET /api/auth/session 200 in 51ms (compile: 45ms, proxy.ts: 3ms, render: 3ms)
 [31m[auth][error][0m CredentialsSignin: Two-factor code required. Read more at https://errors.authjs.dev#credentialssignin
     at Object.authorize (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:2108:50)
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
@@ -143,7 +143,7 @@ params: 1
     at async handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:447:24)
     at async requestHandlerImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:496:13)
     at async Server.requestListener (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/start-server.js:226:13)
- POST /login 200 in 33ms (compile: 3ms, proxy.ts: 14ms, render: 16ms)
+ POST /login 200 in 42ms (compile: 22ms, proxy.ts: 4ms, render: 16ms)
 [31m[auth][error][0m CredentialsSignin: Two-factor code rejected. Read more at https://errors.authjs.dev#credentialssignin
     at Object.authorize (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:2102:39)
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
@@ -173,7 +173,7 @@ params: 1
     at async handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:447:24)
     at async requestHandlerImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:496:13)
     at async Server.requestListener (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/start-server.js:226:13)
- POST /login 200 in 18ms (compile: 3ms, proxy.ts: 5ms, render: 11ms)
+ POST /login 200 in 16ms (compile: 3ms, proxy.ts: 4ms, render: 10ms)
 Failed to fetch System Keys from DB Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
 params: 1
     at async getSystemControlClient (app/lib/client.ts:72:22)
@@ -197,12 +197,12 @@ params: 1
     localAddress: undefined
   }
 }
- GET /login 200 in 105ms (compile: 2ms, proxy.ts: 3ms, render: 100ms)
- POST /api/visitor 200 in 13ms (compile: 3ms, proxy.ts: 4ms, render: 6ms)
- GET /api/auth/session 200 in 27ms (compile: 18ms, proxy.ts: 1866µs, render: 7ms)
- POST /login 200 in 39ms (compile: 10ms, proxy.ts: 8ms, render: 21ms)
- GET /api/auth/session 200 in 20ms (compile: 11ms, proxy.ts: 4ms, render: 5ms)
- POST /login 200 in 19ms (compile: 6ms, proxy.ts: 6ms, render: 7ms)
+ GET /login 200 in 85ms (compile: 3ms, proxy.ts: 3ms, render: 79ms)
+ POST /api/visitor 200 in 13ms (compile: 3ms, proxy.ts: 4ms, render: 7ms)
+ GET /api/auth/session 200 in 46ms (compile: 39ms, proxy.ts: 2ms, render: 5ms)
+ POST /login 200 in 52ms (compile: 7ms, proxy.ts: 12ms, render: 33ms)
+ GET /api/auth/session 200 in 43ms (compile: 32ms, proxy.ts: 5ms, render: 6ms)
+ POST /login 200 in 14ms (compile: 2ms, proxy.ts: 4ms, render: 8ms)
 Failed to fetch global settings: Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
 params: 1
     at async GlobalSettingsService.getGlobalSettings (app/services/control/global_settings.ts:48:24)
@@ -248,7 +248,7 @@ params: 1
     localAddress: undefined
   }
 }
- POST /login 200 in 419ms (compile: 3ms, proxy.ts: 3ms, render: 413ms)
+ POST /login 200 in 376ms (compile: 1770µs, proxy.ts: 2ms, render: 372ms)
 [31m[auth][error][0m CredentialsSignin: Two-factor code required. Read more at https://errors.authjs.dev#credentialssignin
     at Object.authorize (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:2108:50)
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
@@ -278,7 +278,7 @@ params: 1
     at async handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:447:24)
     at async requestHandlerImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:496:13)
     at async Server.requestListener (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/start-server.js:226:13)
- POST /login 200 in 18ms (compile: 3ms, proxy.ts: 5ms, render: 10ms)
+ POST /login 200 in 47ms (compile: 3ms, proxy.ts: 4ms, render: 40ms)
 Failed to fetch System Keys from DB Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
 params: 1
     at async getSystemControlClient (app/lib/client.ts:72:22)
@@ -302,34 +302,12 @@ params: 1
     localAddress: undefined
   }
 }
- GET /login 200 in 82ms (compile: 2ms, proxy.ts: 4ms, render: 75ms)
+ GET /login 200 in 108ms (compile: 3ms, proxy.ts: 3ms, render: 102ms)
  POST /api/visitor 200 in 13ms (compile: 2ms, proxy.ts: 3ms, render: 7ms)
- GET /api/auth/session 200 in 58ms (compile: 44ms, proxy.ts: 9ms, render: 5ms)
- POST /login 200 in 77ms (compile: 53ms, proxy.ts: 4ms, render: 20ms)
- GET /api/auth/session 200 in 24ms (compile: 11ms, proxy.ts: 7ms, render: 6ms)
- POST /login 200 in 21ms (compile: 3ms, proxy.ts: 7ms, render: 12ms)
-Failed to fetch global settings: Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
-params: 1
-    at async GlobalSettingsService.getGlobalSettings (app/services/control/global_settings.ts:48:24)
-    at async fetchBrandingData (app/actions/branding.ts:29:29)
-  46 |   static async getGlobalSettings(): Promise<GlobalSettingsRecord> {
-  47 |     try {
-> 48 |       const settings = await db.select().from(globalSettings).limit(1);
-     |                        ^
-  49 |       if (settings.length === 0) {
-  50 |         const newSettings = await db
-  51 |           .insert(globalSettings) {
-  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
-  params: [Array],
-  [cause]: Error: Client network socket disconnected before secure TLS connection was established
-      at ignore-listed frames {
-    code: 'ECONNRESET',
-    path: undefined,
-    host: undefined,
-    port: undefined,
-    localAddress: undefined
-  }
-}
+ GET /api/auth/session 200 in 53ms (compile: 48ms, proxy.ts: 2ms, render: 3ms)
+ GET /api/auth/session 200 in 19ms (compile: 11ms, proxy.ts: 5ms, render: 3ms)
+ POST /login 200 in 34ms (compile: 7ms, proxy.ts: 13ms, render: 14ms)
+ POST /login 200 in 15ms (compile: 4ms, proxy.ts: 6ms, render: 5ms)
 Failed to fetch global settings: Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
 params: 1
     at async GlobalSettingsService.getGlobalSettings (app/services/control/global_settings.ts:48:24)
@@ -353,7 +331,29 @@ params: 1
     localAddress: undefined
   }
 }
- POST /login 200 in 411ms (compile: 5ms, proxy.ts: 5ms, render: 400ms)
+Failed to fetch global settings: Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
+params: 1
+    at async GlobalSettingsService.getGlobalSettings (app/services/control/global_settings.ts:48:24)
+    at async fetchBrandingData (app/actions/branding.ts:29:29)
+  46 |   static async getGlobalSettings(): Promise<GlobalSettingsRecord> {
+  47 |     try {
+> 48 |       const settings = await db.select().from(globalSettings).limit(1);
+     |                        ^
+  49 |       if (settings.length === 0) {
+  50 |         const newSettings = await db
+  51 |           .insert(globalSettings) {
+  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
+  params: [Array],
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at ignore-listed frames {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: undefined,
+    port: undefined,
+    localAddress: undefined
+  }
+}
+ POST /login 200 in 390ms (compile: 1715µs, proxy.ts: 4ms, render: 385ms)
 [31m[auth][error][0m CredentialsSignin: Two-factor code required. Read more at https://errors.authjs.dev#credentialssignin
     at Object.authorize (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:2108:50)
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
@@ -383,7 +383,7 @@ params: 1
     at async handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:447:24)
     at async requestHandlerImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:496:13)
     at async Server.requestListener (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/start-server.js:226:13)
- POST /login 200 in 17ms (compile: 3ms, proxy.ts: 5ms, render: 10ms)
+ POST /login 200 in 17ms (compile: 3ms, proxy.ts: 5ms, render: 9ms)
 [31m[auth][error][0m CredentialsSignin: Two-factor code rejected. Read more at https://errors.authjs.dev#credentialssignin
     at Object.authorize (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:2102:39)
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
@@ -413,8 +413,8 @@ params: 1
     at async handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:447:24)
     at async requestHandlerImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:496:13)
     at async Server.requestListener (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/start-server.js:226:13)
- POST /login 200 in 16ms (compile: 2ms, proxy.ts: 4ms, render: 9ms)
-(node:3818) TimeoutNegativeWarning: -12331.088359110438 is a negative number.
+ POST /login 200 in 15ms (compile: 2ms, proxy.ts: 3ms, render: 10ms)
+(node:3841) TimeoutNegativeWarning: -13746.890396841081 is a negative number.
 Timeout duration was set to 1.
 (Use `node --trace-warnings ...` to show where the warning was created)
 Failed to fetch System Keys from DB Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
@@ -440,12 +440,12 @@ params: 1
     localAddress: undefined
   }
 }
- GET /login 200 in 107ms (compile: 2ms, proxy.ts: 4ms, render: 101ms)
- POST /api/visitor 200 in 13ms (compile: 2ms, proxy.ts: 4ms, render: 7ms)
- GET /api/auth/session 200 in 49ms (compile: 41ms, proxy.ts: 3ms, render: 4ms)
- GET /api/auth/session 200 in 45ms (compile: 36ms, proxy.ts: 5ms, render: 3ms)
- POST /login 200 in 71ms (compile: 31ms, proxy.ts: 23ms, render: 17ms)
- POST /login 200 in 12ms (compile: 1905µs, proxy.ts: 3ms, render: 7ms)
+ GET /login 200 in 177ms (compile: 2ms, proxy.ts: 3ms, render: 171ms)
+ POST /api/visitor 200 in 12ms (compile: 2ms, proxy.ts: 3ms, render: 7ms)
+ GET /api/auth/session 200 in 46ms (compile: 40ms, proxy.ts: 1916µs, render: 3ms)
+ GET /api/auth/session 200 in 19ms (compile: 11ms, proxy.ts: 5ms, render: 3ms)
+ POST /login 200 in 33ms (compile: 6ms, proxy.ts: 12ms, render: 16ms)
+ POST /login 200 in 12ms (compile: 2ms, proxy.ts: 3ms, render: 7ms)
 Failed to fetch global settings: Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
 params: 1
     at async GlobalSettingsService.getGlobalSettings (app/services/control/global_settings.ts:48:24)
@@ -491,7 +491,7 @@ params: 1
     localAddress: undefined
   }
 }
- POST /login 200 in 375ms (compile: 1868µs, proxy.ts: 2ms, render: 371ms)
+ POST /login 200 in 391ms (compile: 2ms, proxy.ts: 2ms, render: 387ms)
 [31m[auth][error][0m CredentialsSignin: Two-factor code required. Read more at https://errors.authjs.dev#credentialssignin
     at Object.authorize (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:2108:50)
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
@@ -521,4 +521,4 @@ params: 1
     at async handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:447:24)
     at async requestHandlerImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:496:13)
     at async Server.requestListener (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/start-server.js:226:13)
- POST /login 200 in 45ms (compile: 29ms, proxy.ts: 4ms, render: 11ms)
+ POST /login 200 in 16ms (compile: 3ms, proxy.ts: 3ms, render: 9ms)
