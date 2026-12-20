@@ -14,7 +14,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
 import {
@@ -24,11 +24,86 @@ import {
 
 import { authConfig } from "./auth.config";
 import { loadTenantLink, type TenantLinkRecord } from "./tenant-link";
+import {
+  LOGIN_CMD,
+  VERIFY_LOGIN_OTP_CMD,
+  readTwoFactorChallenge,
+  readTwoFactorFailure,
+  type TwoFactorChallenge,
+} from "./two-factor";
 
 /** Minimum gap between subscription re-checks for a pending session. */
 const SUBSCRIPTION_RETRY_MS = 60_000;
 /** The longest a session read waits on the subscription re-check. */
 const SUBSCRIPTION_CALL_TIMEOUT_MS = 5_000;
+// How often a signed-in session reads its business's SDK list again.
+const SDKS_REFRESH_MS = 10 * 60_000;
+
+/**
+ * The business's SDK list on the one site (Pulsar api.system.my_sdks): SDK
+ * names, "*" for every SDK, or undefined when the backend gives no answer
+ * (an older backend, a timeout). Never throws. session: null, because this
+ * also runs inside the session callback; the Authorization header is the
+ * credential.
+ */
+async function fetchSdks(
+  baseUrl: string,
+  authorization: string,
+): Promise<string[] | "*" | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const r = await Promise.race([
+      platformCall<any>("api.system.my_sdks", undefined, {
+        baseUrl,
+        session: null,
+        requireAuth: false,
+        headers: { Authorization: authorization },
+      }),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error("SDK list timed out")),
+          SUBSCRIPTION_CALL_TIMEOUT_MS,
+        );
+      }),
+    ]).finally(() => clearTimeout(timer));
+    const v = r?.sdks;
+    if (v === "*") return "*";
+    if (Array.isArray(v) && v.every((x: unknown) => typeof x === "string")) return v;
+  } catch (e) {
+    console.warn("Could not read the business's SDK list", e);
+  }
+  return undefined;
+}
+
+/**
+ * A right password whose sign-in needs a two-factor code (queue item 253,
+ * ./two-factor.ts). The login action catches it and shows the code step.
+ * `code` is the only part NextAuth ever puts in a URL, so the challenge and
+ * the set-up link ride on their own fields, which only the server action
+ * reads (server-side signIn rethrows this very error).
+ */
+export class TwoFactorRequired extends CredentialsSignin {
+  code = "two_factor_required";
+  readonly twoFactor: TwoFactorChallenge & { siteName: string | null };
+
+  constructor(challenge: TwoFactorChallenge, siteName: string | null) {
+    super("Two-factor code required");
+    this.twoFactor = { ...challenge, siteName };
+  }
+}
+
+/** A code that did not sign in: `retry` keeps the code step open. */
+export class TwoFactorCodeRejected extends CredentialsSignin {
+  code = "two_factor_rejected";
+  readonly retry: boolean;
+  readonly serverMessage: string;
+
+  constructor(retry: boolean, serverMessage: string) {
+    super("Two-factor code rejected");
+    this.retry = retry;
+    this.serverMessage = serverMessage;
+  }
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -36,6 +111,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Credentials({
       async authorize(credentials) {
         const { email, password } = credentials;
+        // The second step of a two-factor sign-in (./two-factor.ts): the
+        // challenge from the first step and the code typed. No password.
+        const twoFactorChallenge =
+          typeof credentials?.two_factor_challenge === "string"
+            ? credentials.two_factor_challenge.trim()
+            : "";
+        const twoFactorCode =
+          typeof credentials?.two_factor_code === "string"
+            ? credentials.two_factor_code.trim()
+            : "";
         try {
           // 1. Determine Base URL
           let baseUrl = process.env.ROKCT_BASE_URL;
@@ -107,10 +192,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             // reads; `throwOnError` so a failed call is told apart from a
             // rejected login the same way the raw fetch did (a non-2xx or a
             // connection failure both end in `return null`).
+            // A two-factor second step sends the challenge and the code to
+            // api.user.verify_login_otp instead; its reply is the same login
+            // reply once the code is right (core user_api_v16.py).
             try {
               responseData = await platformCall<any>(
-                "api.user.login",
-                { usr: email, pwd: password },
+                twoFactorChallenge ? VERIFY_LOGIN_OTP_CMD : LOGIN_CMD,
+                twoFactorChallenge
+                  ? { tmp_id: twoFactorChallenge, otp: twoFactorCode }
+                  : { usr: email, pwd: password },
                 {
                   baseUrl,
                   session: null,
@@ -159,6 +249,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             // already unwrapped Frappe's own `message` envelope). A rejected
             // login carries status_code 401/403 and no data.
             const result = responseData || {};
+            if (twoFactorChallenge) {
+              // A code that did not sign in: wrong (ask again), or the
+              // challenge is spent (sign in again), with the server's line.
+              const failure = readTwoFactorFailure(result);
+              if (failure) {
+                throw new TwoFactorCodeRejected(failure.retry, failure.message);
+              }
+            } else {
+              // A right password that needs a code: no token yet, so the
+              // login action shows the code step for this challenge.
+              const challenge = readTwoFactorChallenge(result);
+              if (challenge) throw new TwoFactorRequired(challenge, siteName);
+            }
             const code = Number(result.status_code ?? 200);
             if (code >= 400 || !result.data?.access_token) return null;
 
@@ -180,6 +283,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             name = responseData.full_name || (email as string).split("@")[0];
             if (responseData.home_page) homePage = responseData.home_page;
           }
+
+          // The account the site signed in. After a two-factor code that is
+          // the reply's own user, not the email the browser sent back with it.
+          const account =
+            (twoFactorChallenge &&
+              typeof authData.user?.email === "string" &&
+              authData.user.email) ||
+            (email as string);
 
           // 2.5 Fetch Subscription Plan
           let plan = "Free";
@@ -266,6 +377,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
           if (isPaaSLogin && !subscriptionFetched) subscriptionPending = true;
 
+          // 2.6 One site: the SDKs the business's plan lists (Pulsar
+          // api.system.my_sdks), so the menus leave out the rest (base_sdk
+          // 1.74.0 sdk-access.ts; Ray 2026-12-19: "you will also hide buttons
+          // in nextjs"). Unset when there is no answer: every link shows, and
+          // the server refuses off-plan calls anyway.
+          let sdks: string[] | "*" | undefined;
+          if (isPaaSLogin) {
+            sdks = await fetchSdks(baseUrl, `token ${apiKey}:${apiSecret}`);
+          }
+
           // Fallback / Admin Logic
           if (!subscriptionFetched) {
             if (
@@ -296,7 +417,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           // same reason the drizzle version was: a login never creates one.
           if (link) {
             try {
-              await tenantLink.rememberLogin(email as string, {
+              await tenantLink.rememberLogin(account, {
                 siteName: siteName || new URL(baseUrl).hostname,
               });
             } catch (rememberError) {
@@ -308,8 +429,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           // 5. Return User Details
           // Note: These fields are transient and not persisted to the DB
           return {
-            id: email as string,
-            email: email as string,
+            id: account,
+            email: account,
             name: name,
             apiKey: apiKey,
             apiSecret: apiSecret,
@@ -323,10 +444,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             is_free_plan: is_free_plan,
             is_ai: is_ai,
             modules: modules,
+            sdks: sdks,
             allowed_models: allowed_models,
             subscriptionPending: subscriptionPending,
           };
         } catch (e) {
+          // The two-factor answers are not failures: the login action reads them.
+          if (e instanceof TwoFactorRequired || e instanceof TwoFactorCodeRejected) {
+            throw e;
+          }
           console.error("Frappe Login Error:", e);
           return null;
         }
@@ -387,11 +513,31 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.modules = details.modules || [];
             token.subscriptionPending = false;
           }
+
         } catch (e) {
           console.warn("Subscription refresh failed; keeping Free until it succeeds", e);
         }
       }
+      // The business's SDK list again every few minutes, so a plan change
+      // reaches the menus without signing in again.
+      if (
+        !user &&
+        token.isPaaS &&
+        token.apiKey &&
+        token.apiSecret &&
+        token.siteName &&
+        Date.now() - Number(token.sdksCheckedAt ?? 0) >= SDKS_REFRESH_MS
+      ) {
+        token.sdksCheckedAt = Date.now();
+        const site = String(token.siteName);
+        const sdks = await fetchSdks(
+          site.startsWith("http") ? site : `https://${site}`,
+          `token ${token.apiKey}:${token.apiSecret}`,
+        );
+        if (sdks !== undefined) token.sdks = sdks;
+      }
       if (user) {
+        token.sdksCheckedAt = Date.now();
         token.subscriptionPending = (user as any).subscriptionPending ?? false;
         token.subscriptionCheckedAt = token.subscriptionPending ? Date.now() : 0;
         token.id = user.id;
@@ -407,6 +553,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.is_free_plan = (user as any).is_free_plan;
         token.is_ai = (user as any).is_ai;
         token.modules = (user as any).modules;
+        token.sdks = (user as any).sdks;
         token.allowed_models = (user as any).allowed_models;
       }
       return token;
@@ -426,6 +573,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         (session.user as any).is_free_plan = token.is_free_plan;
         (session.user as any).is_ai = token.is_ai;
         (session.user as any).modules = token.modules;
+        (session.user as any).sdks = token.sdks;
         (session.user as any).allowed_models = token.allowed_models;
       }
       return session;

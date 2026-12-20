@@ -43,10 +43,10 @@
       "git": "https://github.com/RokctAI/Users",
       "path": "../Users/auth/nextjs",
       "ref": "main",
-      "commit": "d7fe46976aa52bf36a7d64c5954d4f5e7f51b1c5",
-      "version": "1.18.0",
+      "commit": "claude/project-thread-b72x34 (render only)",
+      "version": "1.19.0",
       "install_py_sha256": "b9b0d4156a68d46f528be2b885eed17cc7dba21f6b4b48b2991ba2c3274ae21b",
-      "content_sha256": "112b5b639a29cdee4df66af6a75af59a501bf88271336816d829bab80aa9cf29"
+      "content_sha256": "566075f2fc7b9ecc7e381aa69087f26deb39fc54d6f353875e21b346138b4f12"
     },
     {
       "name": "corporate_sdk",

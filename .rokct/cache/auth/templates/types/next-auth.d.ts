@@ -43,6 +43,8 @@ declare module "next-auth" {
       is_free_plan?: number;
       is_ai?: number;
       modules?: string[];
+      /** The business's SDK list on the one site (Pulsar api.system.my_sdks); "*" for every SDK. */
+      sdks?: string[] | "*";
       allowed_models?: string[];
       location?: string | null;
       company?: CompanyContext;
@@ -61,6 +63,8 @@ declare module "next-auth" {
     is_free_plan?: number;
     is_ai?: number;
     modules?: string[];
+    /** The business's SDK list on the one site (Pulsar api.system.my_sdks); "*" for every SDK. */
+    sdks?: string[] | "*";
     allowed_models?: string[];
     /** Returned by authorize; read by the jwt callback and refreshTokens(). */
     refreshToken?: string | null;
@@ -85,11 +89,15 @@ declare module "next-auth/jwt" {
     is_free_plan?: number;
     is_ai?: number;
     modules?: string[];
+    /** The business's SDK list on the one site (Pulsar api.system.my_sdks); "*" for every SDK. */
+    sdks?: string[] | "*";
     allowed_models?: string[];
     /** True while the subscription is unconfirmed (see the jwt callback). */
     subscriptionPending?: boolean;
     /** Epoch ms of the last subscription re-check for a pending session. */
     subscriptionCheckedAt?: number;
+    /** Epoch ms of the last read of the business's SDK list. */
+    sdksCheckedAt?: number;
     location?: string | null;
     company?: CompanyContext;
   }

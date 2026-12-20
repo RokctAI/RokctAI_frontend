@@ -57,6 +57,7 @@ STAGED = {
     "brand-heading.ts": os.path.join(AUTH_GROUP, "login", "brand-heading.ts"),
     "return-to.ts": os.path.join(AUTH_GROUP, "return-to.ts"),
     "signup-source.ts": os.path.join(AUTH_GROUP, "signup-source.ts"),
+    "two-factor.ts": os.path.join(AUTH_GROUP, "two-factor.ts"),
 }
 NODE_SUITES = [
     "tenant-host.test.mts",
@@ -65,6 +66,7 @@ NODE_SUITES = [
     "login-heading.test.mts",
     "return-to.test.mts",
     "signup-source.test.mts",
+    "two-factor.test.mts",
 ]
 
 # Words no fixture, copy or comment of this SDK's new files may carry.
@@ -83,6 +85,8 @@ NEW_FILES = [
     os.path.join(TEMPLATES, "components", "custom", "auth", "header-auth-buttons.tsx"),
     os.path.join(TEMPLATES, "components", "custom", "auth-form.tsx"),
     os.path.join(TEMPLATES, "middleware.ts"),
+    os.path.join(AUTH_GROUP, "two-factor.ts"),
+    os.path.join(TEMPLATES, "components", "custom", "two-factor-step.tsx"),
     os.path.join(SDK_ROOT, "README.md"),
 ]
 
@@ -312,6 +316,18 @@ class TestTenantHostSwitch(unittest.TestCase):
         auth = read(os.path.join(AUTH_GROUP, "auth.ts"))
         self.assertIn("`https://${siteName}`", auth)
 
+    def test_the_session_carries_the_business_sdk_list(self):
+        """auth_sdk 1.19.0 (Ray, 2026-12-19: "So in one site you will also hide
+        buttons in nextjs?"): a tenant sign-in reads Pulsar api.system.my_sdks
+        and keeps it on the session for base_sdk's menus; no answer leaves it
+        unset."""
+        auth = read(os.path.join(AUTH_GROUP, "auth.ts"))
+        self.assertIn('platformCall<any>("api.system.my_sdks", undefined, {', auth)
+        self.assertIn("sdks = await fetchSdks(baseUrl, `token ${apiKey}:${apiSecret}`);", auth)
+        self.assertIn("token.sdks = (user as any).sdks;", auth)
+        self.assertIn("(session.user as any).sdks = token.sdks;", auth)
+        self.assertIn("if (sdks !== undefined) token.sdks = sdks;", auth)
+
     def test_portal_login_footer_is_the_site_credit(self):
         """auth_sdk 1.10.2 (Ray, 2026-10-31: "all site will be copyright
         sitename then built with love (as heart) by ROKCT"): the portal
@@ -423,6 +439,64 @@ class TestTenantHostSwitch(unittest.TestCase):
         passed = re.search(r"^# pass (\d+)$", run.stdout, re.M)
         self.assertIsNotNone(passed, run.stdout)
         self.assertGreaterEqual(int(passed.group(1)), 20)
+
+
+class TestTwoFactorSignIn(unittest.TestCase):
+    """Queue item 253: the web sign-in answers the platform's two-factor code
+    (core pulsar/two_factor_login.py), as auth_sdk's Dart sheet does (Users
+    #200), so the hub's web panel can sign in at the platform address."""
+
+    def test_the_code_step_is_installed_and_used_by_both_sign_ins(self):
+        by_from = {e["from"]: e["to"] for e in load_manifest()["installs"]}
+        self.assertEqual(by_from.get("templates/components/custom/two-factor-step.tsx"),
+                         "components/custom/two-factor-step.tsx")
+        for view in (os.path.join(AUTH_GROUP, "login", "login-view.tsx"),
+                     os.path.join(TEMPLATES, "components", "custom", "paas-login.tsx")):
+            with self.subTest(view=os.path.basename(view)):
+                src = read(view)
+                self.assertIn('from "@/components/custom/two-factor-step"', src)
+                self.assertRegex(src, r'state\??\.status === "two_factor"')
+                self.assertIn("<TwoFactorStep", src)
+
+    def test_the_step_reuses_the_platform_two_factor(self):
+        helper = read(os.path.join(AUTH_GROUP, "two-factor.ts"))
+        self.assertIn('"api.user.verify_login_otp"', helper)
+        self.assertNotIn("\nimport ", helper)  # staged flat by the node suite
+        step = read(os.path.join(TEMPLATES, "components", "custom", "two-factor-step.tsx"))
+        self.assertIn('autoComplete="one-time-code"', step)
+        self.assertIn("verifyTwoFactorCode", step)
+
+    def test_every_word_of_the_step_is_in_both_languages(self):
+        step = read(os.path.join(TEMPLATES, "components", "custom", "two-factor-step.tsx"))
+        keys = set(re.findall(r't\("auth\.(two_factor_[a-z_]+)"\)', step))
+        self.assertGreaterEqual(len(keys), 10)
+        words = json.loads(read(os.path.join(TEMPLATES, "app", "lib", "i18n", "sdk", "auth.json")))
+        for lang in ("en", "af"):
+            with self.subTest(lang=lang):
+                self.assertEqual(keys - set(words[lang]["auth"]), set())
+
+    def test_the_sign_in_with_a_code_under_node(self):
+        """auth.ts and actions.ts themselves, with their packages stubbed
+        (tests/two-factor-stubs/): today's sign-in unchanged, the challenge,
+        a right, a wrong and a spent code, and the same site for the code."""
+        node = shutil.which("node")
+        self.assertIsNotNone(node, "node (22.6+) is needed to run the sign-in")
+        suite = "two-factor-sign-in.test.mts"
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("auth.ts", "actions.ts", "two-factor.ts"):
+                shutil.copy(os.path.join(AUTH_GROUP, name), os.path.join(tmp, name))
+            shutil.copy(os.path.join(HERE, suite), os.path.join(tmp, suite))
+            shutil.copytree(os.path.join(HERE, "two-factor-stubs"), os.path.join(tmp, "two-factor-stubs"))
+            run = subprocess.run(
+                [node, "--experimental-strip-types", "--no-warnings",
+                 "--import", "./two-factor-stubs/register.mjs", "--test", suite],
+                capture_output=True, text=True, timeout=120, cwd=tmp,
+            )
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertRegex(run.stdout, re.compile(r"^# fail 0$", re.M), run.stdout)
+        passed = re.search(r"^# pass (\d+)$", run.stdout, re.M)
+        self.assertIsNotNone(passed, run.stdout)
+        self.assertGreaterEqual(int(passed.group(1)), 10)
 
 
 class TestGatewayBypassesAreMarked(unittest.TestCase):

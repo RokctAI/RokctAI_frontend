@@ -1,0 +1,71 @@
+# Throwaway render job (queue item 253, this branch only, never merged):
+# builds the panel with auth_sdk's two-factor sign-in from the committed
+# cache, runs it against a stand-in platform, and photographs the code step.
+name: Render item 253
+
+on:
+  push:
+    branches: [ claude/project-thread-b72x34 ]
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rokctai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/rokctai
+      ROKCT_BASE_URL: http://127.0.0.1:8100
+      NEXT_PUBLIC_FRAPPE_URL: http://127.0.0.1:8100
+      ROKCT_TENANT_LINK: single-tenant
+      AUTH_TRUST_HOST: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: bash scripts/compose.sh
+      - name: Camera
+        run: |
+          mkdir -p "$RUNNER_TEMP/shot-tools" && cd "$RUNNER_TEMP/shot-tools"
+          echo '{"name":"shot-tools","private":true}' > package.json
+          npm install --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Run the panel and photograph the code step
+        run: |
+          export AUTH_SECRET="$(openssl rand -hex 32)"
+          node .rokct/render-253/mock-platform.mjs > mock.log 2>&1 &
+          pnpm dev > dev.log 2>&1 &
+          for i in $(seq 1 90); do curl -s -o /dev/null http://127.0.0.1:3000/login && break; sleep 2; done
+          SHOTS_TOOLS="$RUNNER_TEMP/shot-tools" SHOTS_OUT=shots node .rokct/render-253/shoot.mjs || (tail -80 dev.log; cat mock.log; exit 1)
+          tail -30 dev.log; cat mock.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-253
+          path: |
+            shots/
+            dev.log
+            mock.log
+          retention-days: 7

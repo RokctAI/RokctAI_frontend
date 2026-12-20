@@ -30,6 +30,7 @@ import { SiteCredit } from "@/components/custom/site-credit";
 // Added at seed time: the source file referenced PLATFORM_NAME without
 // importing it (masked upstream by `typescript.ignoreBuildErrors`).
 import { PLATFORM_NAME } from "@/app/config/platform";
+import { TwoFactorStep, type TwoFactorPending } from "@/components/custom/two-factor-step";
 import React from "react";
 
 import t from "@/app/lib/i18n";
@@ -54,6 +55,8 @@ export function PaaSLogin({ tenantSite = null }: { tenantSite?: string | null })
   const [state, formAction] = useActionState<ActionState, FormData>(login, {
     status: "idle",
   });
+  // Set while the site waits for the two-factor code (queue item 253).
+  const [twoFactor, setTwoFactor] = useState<TwoFactorPending | null>(null);
 
   useEffect(() => {
     if (!siteName) {
@@ -65,6 +68,8 @@ export function PaaSLogin({ tenantSite = null }: { tenantSite?: string | null })
     if (state?.status === "success") {
       setIsSuccessful(true);
       router.refresh();
+    } else if (state?.status === "two_factor" && state.twoFactor) {
+      setTwoFactor(state.twoFactor);
     } else if (state?.status === "failed") {
       toast.error("Login Failed", {
         description: state.error,
@@ -99,6 +104,24 @@ export function PaaSLogin({ tenantSite = null }: { tenantSite?: string | null })
             </p>
           </div>
 
+          {twoFactor ? (
+            <TwoFactorStep
+              email={email}
+              pending={twoFactor}
+              onSignedIn={() => {
+                setIsSuccessful(true);
+                router.refresh();
+              }}
+              onBack={(error) => {
+                setTwoFactor(null);
+                if (error) toast.error("Login Failed", { description: error });
+              }}
+              inputClassName="bg-gray-800 border-gray-700 text-white text-center text-lg tracking-[0.5em] font-mono"
+              buttonClassName="w-full rounded-md bg-white text-black hover:bg-gray-200 py-2 font-medium disabled:opacity-60"
+              mutedClassName="text-gray-400"
+              titleClassName="text-white"
+            />
+          ) : (
           <form action={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">{t("auth.email")}</Label>
@@ -129,6 +152,7 @@ export function PaaSLogin({ tenantSite = null }: { tenantSite?: string | null })
               {t("auth.sign_in")}
             </Button>
           </form>
+          )}
 
           <div className="text-center text-sm text-gray-500">
             Logging in to tenant:{" "}

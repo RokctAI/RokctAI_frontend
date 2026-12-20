@@ -1,3 +1,11 @@
+## Unreleased
+
+* feat(login): the two-factor code at sign-in (queue item 253). A right password whose sign-in needs a code from an authenticator app (core pulsar/two_factor_login.py; always at the platform address) now opens a code step in the sign-in card instead of failing, and the code finishes the sign-in through api.user.verify_login_otp at the same site. Both sign-in pages use it (components/custom/two-factor-step.tsx, new install). Wrong code asks again; an expired challenge or too many wrong codes go back to the password. First sign-in offers the set-up link and key. New words auth.two_factor_* (English, Afrikaans). A sign-in with no code is unchanged. Version left for the coordinator to set. Built by Claude Duet (why: the hub's web panel signs in at the platform address after the switch to one site).
+
+## 1.19.0
+
+* feat(session): a tenant sign-in reads the business's SDK list from Pulsar (api.system.my_sdks) and keeps it as `session.user.sdks`, read again every 10 minutes, so base_sdk 1.74.0 menus leave out the links of SDKs its plan does not list (Ray 2026-12-19: "So in one site you will also hide buttons in nextjs?"). No answer leaves it unset and every link shows. Built by Claude Duet.
+
 ## 1.18.0
 
 * feat(register): a `cards` field type (big choice cards, one picked) and
