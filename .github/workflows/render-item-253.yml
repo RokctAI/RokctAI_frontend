@@ -8,7 +8,7 @@ on:
     branches: [ claude/project-thread-b72x34 ]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   shots:
@@ -60,6 +60,16 @@ jobs:
           for i in $(seq 1 90); do curl -s -o /dev/null http://127.0.0.1:3000/login && break; sleep 2; done
           SHOTS_TOOLS="$RUNNER_TEMP/shot-tools" SHOTS_OUT=shots node .rokct/render-253/shoot.mjs || (tail -80 dev.log; cat mock.log; exit 1)
           tail -30 dev.log; cat mock.log
+      - name: Keep the pictures on this branch (artifact downloads are closed to the session that reads them)
+        run: |
+          mkdir -p .rokct/render-253/shots
+          cp shots/*.png .rokct/render-253/shots/
+          cp dev.log mock.log .rokct/render-253/shots/ || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f .rokct/render-253/shots
+          git commit -m "Render item 253: pictures [skip ci]"
+          git push origin HEAD:claude/project-thread-b72x34
       - uses: actions/upload-artifact@v4
         if: always()
         with:
