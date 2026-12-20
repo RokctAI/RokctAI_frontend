@@ -1,0 +1,524 @@
+
+> gemini-chatbot@0.1.0 dev /home/runner/work/RokctAI_frontend/RokctAI_frontend
+> next dev --turbo
+
+▲ Next.js 16.1.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://10.0.128.166:3000
+
+✓ Starting...
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+✓ Ready in 957ms
+○ Compiling /login ...
+
+[1m[33mwarn[39m[22m - The class `ease-[cubic-bezier(0.23,1,0.32,1)]` is ambiguous and matches multiple utilities.
+[1m[33mwarn[39m[22m - If this is content and not a class, replace it with `ease-&lsqb;cubic-bezier(0.23,1,0.32,1)&rsqb;` to silence this warning.
+Failed to fetch System Keys from DB Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
+params: 1
+    at async getSystemControlClient (app/lib/client.ts:72:22)
+    at async JobsService.getOpenings (app/services/control/jobs.ts:21:20)
+    at async Footer (components/custom/footer.tsx:91:18)
+  70 |
+  71 |   try {
+> 72 |     const settings = await db.select().from(globalSettings).limit(1);
+     |                      ^
+  73 |     if (settings.length > 0) {
+  74 |       apiKey = settings[0].adminApiKey || undefined;
+  75 |       apiSecret = settings[0].adminApiSecret || undefined; {
+  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
+  params: [Array],
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at ignore-listed frames {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: undefined,
+    port: undefined,
+    localAddress: undefined
+  }
+}
+ GET /login 200 in 7.9s (compile: 7.1s, proxy.ts: 56ms, render: 719ms)
+Failed to fetch System Keys from DB Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
+params: 1
+    at async getSystemControlClient (app/lib/client.ts:72:22)
+    at async JobsService.getOpenings (app/services/control/jobs.ts:21:20)
+    at async Footer (components/custom/footer.tsx:91:18)
+  70 |
+  71 |   try {
+> 72 |     const settings = await db.select().from(globalSettings).limit(1);
+     |                      ^
+  73 |     if (settings.length > 0) {
+  74 |       apiKey = settings[0].adminApiKey || undefined;
+  75 |       apiSecret = settings[0].adminApiSecret || undefined; {
+  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
+  params: [Array],
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at ignore-listed frames {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: undefined,
+    port: undefined,
+    localAddress: undefined
+  }
+}
+ GET /login 200 in 161ms (compile: 5ms, proxy.ts: 8ms, render: 147ms)
+⚠ Cross origin request detected from 127.0.0.1 to /_next/* resource. In a future major version of Next.js, you will need to explicitly configure "allowedDevOrigins" in next.config to allow this.
+Read more: https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins
+ POST /login 200 in 92ms (compile: 5ms, proxy.ts: 10ms, render: 76ms)
+ POST /login 200 in 76ms (compile: 6ms, proxy.ts: 10ms, render: 60ms)
+Failed to fetch global settings: Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
+params: 1
+    at async GlobalSettingsService.getGlobalSettings (app/services/control/global_settings.ts:48:24)
+    at async fetchBrandingData (app/actions/branding.ts:29:29)
+  46 |   static async getGlobalSettings(): Promise<GlobalSettingsRecord> {
+  47 |     try {
+> 48 |       const settings = await db.select().from(globalSettings).limit(1);
+     |                        ^
+  49 |       if (settings.length === 0) {
+  50 |         const newSettings = await db
+  51 |           .insert(globalSettings) {
+  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
+  params: [Array],
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at ignore-listed frames {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: undefined,
+    port: undefined,
+    localAddress: undefined
+  }
+}
+Failed to fetch global settings: Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
+params: 1
+    at async GlobalSettingsService.getGlobalSettings (app/services/control/global_settings.ts:48:24)
+    at async getGuestCountryCode (app/services/common/geoip.ts:60:20)
+    at async fetchBrandingData (app/actions/branding.ts:29:29)
+  46 |   static async getGlobalSettings(): Promise<GlobalSettingsRecord> {
+  47 |     try {
+> 48 |       const settings = await db.select().from(globalSettings).limit(1);
+     |                        ^
+  49 |       if (settings.length === 0) {
+  50 |         const newSettings = await db
+  51 |           .insert(globalSettings) {
+  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
+  params: [Array],
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at ignore-listed frames {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: undefined,
+    port: undefined,
+    localAddress: undefined
+  }
+}
+ POST /login 200 in 761ms (compile: 10ms, proxy.ts: 24ms, render: 727ms)
+ POST /api/visitor 200 in 1222ms (compile: 1143ms, proxy.ts: 10ms, render: 69ms)
+ GET /api/auth/session 200 in 1598ms (compile: 1586ms, proxy.ts: 4ms, render: 8ms)
+ GET /api/auth/session 200 in 44ms (compile: 36ms, proxy.ts: 3ms, render: 5ms)
+[31m[auth][error][0m CredentialsSignin: Two-factor code required. Read more at https://errors.authjs.dev#credentialssignin
+    at Object.authorize (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:2108:50)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Module.callback (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:4307:39)
+    at async AuthInternal (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:5148:24)
+    at async Auth (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:5370:34)
+    at async signIn (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/node_modules__pnpm_c96d0435._.js:4219:17)
+    at async login (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:3278:9)
+    at async executeActionAndPrepareForRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:36:3803)
+    at async /home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:36:1109
+    at async handleAction (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:34:23616)
+    at async renderToHTMLOrFlightImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:41:42130)
+    at async doRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3003:28)
+    at async AppPageRouteModule.handleResponse (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:43:64241)
+    at async handleResponse (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3209:32)
+    at async Module.handler (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3580:20)
+    at async DevServer.renderToResponseWithComponentsImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1442:9)
+    at async DevServer.renderPageComponent (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1494:24)
+    at async DevServer.renderToResponseImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1544:32)
+    at async DevServer.pipeImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1038:25)
+    at async NextNodeServer.handleCatchallRenderRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/next-server.js:395:17)
+    at async DevServer.handleRequestImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:929:17)
+    at async /home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/dev/next-dev-server.js:387:20
+    at async Span.traceAsyncFn (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/trace/trace.js:157:20)
+    at async DevServer.handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/dev/next-dev-server.js:383:24)
+    at async invokeRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:248:21)
+    at async handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:447:24)
+    at async requestHandlerImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:496:13)
+    at async Server.requestListener (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/start-server.js:226:13)
+ POST /login 200 in 33ms (compile: 3ms, proxy.ts: 14ms, render: 16ms)
+[31m[auth][error][0m CredentialsSignin: Two-factor code rejected. Read more at https://errors.authjs.dev#credentialssignin
+    at Object.authorize (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:2102:39)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Module.callback (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:4307:39)
+    at async AuthInternal (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:5148:24)
+    at async Auth (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:5370:34)
+    at async signIn (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/node_modules__pnpm_c96d0435._.js:4219:17)
+    at async verifyTwoFactorCode (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:3334:9)
+    at async executeActionAndPrepareForRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:36:3803)
+    at async /home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:36:1109
+    at async handleAction (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:34:23616)
+    at async renderToHTMLOrFlightImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:41:42130)
+    at async doRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3003:28)
+    at async AppPageRouteModule.handleResponse (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:43:64241)
+    at async handleResponse (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3209:32)
+    at async Module.handler (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3580:20)
+    at async DevServer.renderToResponseWithComponentsImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1442:9)
+    at async DevServer.renderPageComponent (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1494:24)
+    at async DevServer.renderToResponseImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1544:32)
+    at async DevServer.pipeImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1038:25)
+    at async NextNodeServer.handleCatchallRenderRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/next-server.js:395:17)
+    at async DevServer.handleRequestImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:929:17)
+    at async /home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/dev/next-dev-server.js:387:20
+    at async Span.traceAsyncFn (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/trace/trace.js:157:20)
+    at async DevServer.handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/dev/next-dev-server.js:383:24)
+    at async invokeRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:248:21)
+    at async handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:447:24)
+    at async requestHandlerImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:496:13)
+    at async Server.requestListener (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/start-server.js:226:13)
+ POST /login 200 in 18ms (compile: 3ms, proxy.ts: 5ms, render: 11ms)
+Failed to fetch System Keys from DB Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
+params: 1
+    at async getSystemControlClient (app/lib/client.ts:72:22)
+    at async JobsService.getOpenings (app/services/control/jobs.ts:21:20)
+    at async Footer (components/custom/footer.tsx:91:18)
+  70 |
+  71 |   try {
+> 72 |     const settings = await db.select().from(globalSettings).limit(1);
+     |                      ^
+  73 |     if (settings.length > 0) {
+  74 |       apiKey = settings[0].adminApiKey || undefined;
+  75 |       apiSecret = settings[0].adminApiSecret || undefined; {
+  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
+  params: [Array],
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at ignore-listed frames {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: undefined,
+    port: undefined,
+    localAddress: undefined
+  }
+}
+ GET /login 200 in 105ms (compile: 2ms, proxy.ts: 3ms, render: 100ms)
+ POST /api/visitor 200 in 13ms (compile: 3ms, proxy.ts: 4ms, render: 6ms)
+ GET /api/auth/session 200 in 27ms (compile: 18ms, proxy.ts: 1866µs, render: 7ms)
+ POST /login 200 in 39ms (compile: 10ms, proxy.ts: 8ms, render: 21ms)
+ GET /api/auth/session 200 in 20ms (compile: 11ms, proxy.ts: 4ms, render: 5ms)
+ POST /login 200 in 19ms (compile: 6ms, proxy.ts: 6ms, render: 7ms)
+Failed to fetch global settings: Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
+params: 1
+    at async GlobalSettingsService.getGlobalSettings (app/services/control/global_settings.ts:48:24)
+    at async fetchBrandingData (app/actions/branding.ts:29:29)
+  46 |   static async getGlobalSettings(): Promise<GlobalSettingsRecord> {
+  47 |     try {
+> 48 |       const settings = await db.select().from(globalSettings).limit(1);
+     |                        ^
+  49 |       if (settings.length === 0) {
+  50 |         const newSettings = await db
+  51 |           .insert(globalSettings) {
+  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
+  params: [Array],
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at ignore-listed frames {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: undefined,
+    port: undefined,
+    localAddress: undefined
+  }
+}
+Failed to fetch global settings: Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
+params: 1
+    at async GlobalSettingsService.getGlobalSettings (app/services/control/global_settings.ts:48:24)
+    at async getGuestCountryCode (app/services/common/geoip.ts:60:20)
+    at async fetchBrandingData (app/actions/branding.ts:29:29)
+  46 |   static async getGlobalSettings(): Promise<GlobalSettingsRecord> {
+  47 |     try {
+> 48 |       const settings = await db.select().from(globalSettings).limit(1);
+     |                        ^
+  49 |       if (settings.length === 0) {
+  50 |         const newSettings = await db
+  51 |           .insert(globalSettings) {
+  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
+  params: [Array],
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at ignore-listed frames {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: undefined,
+    port: undefined,
+    localAddress: undefined
+  }
+}
+ POST /login 200 in 419ms (compile: 3ms, proxy.ts: 3ms, render: 413ms)
+[31m[auth][error][0m CredentialsSignin: Two-factor code required. Read more at https://errors.authjs.dev#credentialssignin
+    at Object.authorize (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:2108:50)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Module.callback (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:4307:39)
+    at async AuthInternal (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:5148:24)
+    at async Auth (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:5370:34)
+    at async signIn (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/node_modules__pnpm_c96d0435._.js:4219:17)
+    at async login (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:3278:9)
+    at async executeActionAndPrepareForRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:36:3803)
+    at async /home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:36:1109
+    at async handleAction (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:34:23616)
+    at async renderToHTMLOrFlightImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:41:42130)
+    at async doRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3003:28)
+    at async AppPageRouteModule.handleResponse (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:43:64241)
+    at async handleResponse (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3209:32)
+    at async Module.handler (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3580:20)
+    at async DevServer.renderToResponseWithComponentsImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1442:9)
+    at async DevServer.renderPageComponent (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1494:24)
+    at async DevServer.renderToResponseImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1544:32)
+    at async DevServer.pipeImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1038:25)
+    at async NextNodeServer.handleCatchallRenderRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/next-server.js:395:17)
+    at async DevServer.handleRequestImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:929:17)
+    at async /home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/dev/next-dev-server.js:387:20
+    at async Span.traceAsyncFn (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/trace/trace.js:157:20)
+    at async DevServer.handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/dev/next-dev-server.js:383:24)
+    at async invokeRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:248:21)
+    at async handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:447:24)
+    at async requestHandlerImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:496:13)
+    at async Server.requestListener (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/start-server.js:226:13)
+ POST /login 200 in 18ms (compile: 3ms, proxy.ts: 5ms, render: 10ms)
+Failed to fetch System Keys from DB Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
+params: 1
+    at async getSystemControlClient (app/lib/client.ts:72:22)
+    at async JobsService.getOpenings (app/services/control/jobs.ts:21:20)
+    at async Footer (components/custom/footer.tsx:91:18)
+  70 |
+  71 |   try {
+> 72 |     const settings = await db.select().from(globalSettings).limit(1);
+     |                      ^
+  73 |     if (settings.length > 0) {
+  74 |       apiKey = settings[0].adminApiKey || undefined;
+  75 |       apiSecret = settings[0].adminApiSecret || undefined; {
+  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
+  params: [Array],
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at ignore-listed frames {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: undefined,
+    port: undefined,
+    localAddress: undefined
+  }
+}
+ GET /login 200 in 82ms (compile: 2ms, proxy.ts: 4ms, render: 75ms)
+ POST /api/visitor 200 in 13ms (compile: 2ms, proxy.ts: 3ms, render: 7ms)
+ GET /api/auth/session 200 in 58ms (compile: 44ms, proxy.ts: 9ms, render: 5ms)
+ POST /login 200 in 77ms (compile: 53ms, proxy.ts: 4ms, render: 20ms)
+ GET /api/auth/session 200 in 24ms (compile: 11ms, proxy.ts: 7ms, render: 6ms)
+ POST /login 200 in 21ms (compile: 3ms, proxy.ts: 7ms, render: 12ms)
+Failed to fetch global settings: Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
+params: 1
+    at async GlobalSettingsService.getGlobalSettings (app/services/control/global_settings.ts:48:24)
+    at async fetchBrandingData (app/actions/branding.ts:29:29)
+  46 |   static async getGlobalSettings(): Promise<GlobalSettingsRecord> {
+  47 |     try {
+> 48 |       const settings = await db.select().from(globalSettings).limit(1);
+     |                        ^
+  49 |       if (settings.length === 0) {
+  50 |         const newSettings = await db
+  51 |           .insert(globalSettings) {
+  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
+  params: [Array],
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at ignore-listed frames {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: undefined,
+    port: undefined,
+    localAddress: undefined
+  }
+}
+Failed to fetch global settings: Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
+params: 1
+    at async GlobalSettingsService.getGlobalSettings (app/services/control/global_settings.ts:48:24)
+    at async getGuestCountryCode (app/services/common/geoip.ts:60:20)
+    at async fetchBrandingData (app/actions/branding.ts:29:29)
+  46 |   static async getGlobalSettings(): Promise<GlobalSettingsRecord> {
+  47 |     try {
+> 48 |       const settings = await db.select().from(globalSettings).limit(1);
+     |                        ^
+  49 |       if (settings.length === 0) {
+  50 |         const newSettings = await db
+  51 |           .insert(globalSettings) {
+  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
+  params: [Array],
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at ignore-listed frames {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: undefined,
+    port: undefined,
+    localAddress: undefined
+  }
+}
+ POST /login 200 in 411ms (compile: 5ms, proxy.ts: 5ms, render: 400ms)
+[31m[auth][error][0m CredentialsSignin: Two-factor code required. Read more at https://errors.authjs.dev#credentialssignin
+    at Object.authorize (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:2108:50)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Module.callback (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:4307:39)
+    at async AuthInternal (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:5148:24)
+    at async Auth (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:5370:34)
+    at async signIn (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/node_modules__pnpm_c96d0435._.js:4219:17)
+    at async login (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:3278:9)
+    at async executeActionAndPrepareForRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:36:3803)
+    at async /home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:36:1109
+    at async handleAction (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:34:23616)
+    at async renderToHTMLOrFlightImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:41:42130)
+    at async doRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3003:28)
+    at async AppPageRouteModule.handleResponse (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:43:64241)
+    at async handleResponse (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3209:32)
+    at async Module.handler (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3580:20)
+    at async DevServer.renderToResponseWithComponentsImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1442:9)
+    at async DevServer.renderPageComponent (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1494:24)
+    at async DevServer.renderToResponseImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1544:32)
+    at async DevServer.pipeImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1038:25)
+    at async NextNodeServer.handleCatchallRenderRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/next-server.js:395:17)
+    at async DevServer.handleRequestImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:929:17)
+    at async /home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/dev/next-dev-server.js:387:20
+    at async Span.traceAsyncFn (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/trace/trace.js:157:20)
+    at async DevServer.handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/dev/next-dev-server.js:383:24)
+    at async invokeRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:248:21)
+    at async handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:447:24)
+    at async requestHandlerImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:496:13)
+    at async Server.requestListener (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/start-server.js:226:13)
+ POST /login 200 in 17ms (compile: 3ms, proxy.ts: 5ms, render: 10ms)
+[31m[auth][error][0m CredentialsSignin: Two-factor code rejected. Read more at https://errors.authjs.dev#credentialssignin
+    at Object.authorize (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:2102:39)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Module.callback (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:4307:39)
+    at async AuthInternal (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:5148:24)
+    at async Auth (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:5370:34)
+    at async signIn (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/node_modules__pnpm_c96d0435._.js:4219:17)
+    at async verifyTwoFactorCode (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:3334:9)
+    at async executeActionAndPrepareForRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:36:3803)
+    at async /home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:36:1109
+    at async handleAction (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:34:23616)
+    at async renderToHTMLOrFlightImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:41:42130)
+    at async doRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3003:28)
+    at async AppPageRouteModule.handleResponse (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:43:64241)
+    at async handleResponse (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3209:32)
+    at async Module.handler (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3580:20)
+    at async DevServer.renderToResponseWithComponentsImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1442:9)
+    at async DevServer.renderPageComponent (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1494:24)
+    at async DevServer.renderToResponseImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1544:32)
+    at async DevServer.pipeImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1038:25)
+    at async NextNodeServer.handleCatchallRenderRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/next-server.js:395:17)
+    at async DevServer.handleRequestImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:929:17)
+    at async /home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/dev/next-dev-server.js:387:20
+    at async Span.traceAsyncFn (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/trace/trace.js:157:20)
+    at async DevServer.handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/dev/next-dev-server.js:383:24)
+    at async invokeRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:248:21)
+    at async handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:447:24)
+    at async requestHandlerImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:496:13)
+    at async Server.requestListener (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/start-server.js:226:13)
+ POST /login 200 in 16ms (compile: 2ms, proxy.ts: 4ms, render: 9ms)
+(node:3818) TimeoutNegativeWarning: -12331.088359110438 is a negative number.
+Timeout duration was set to 1.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Failed to fetch System Keys from DB Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
+params: 1
+    at async getSystemControlClient (app/lib/client.ts:72:22)
+    at async JobsService.getOpenings (app/services/control/jobs.ts:21:20)
+    at async Footer (components/custom/footer.tsx:91:18)
+  70 |
+  71 |   try {
+> 72 |     const settings = await db.select().from(globalSettings).limit(1);
+     |                      ^
+  73 |     if (settings.length > 0) {
+  74 |       apiKey = settings[0].adminApiKey || undefined;
+  75 |       apiSecret = settings[0].adminApiSecret || undefined; {
+  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
+  params: [Array],
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at ignore-listed frames {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: undefined,
+    port: undefined,
+    localAddress: undefined
+  }
+}
+ GET /login 200 in 107ms (compile: 2ms, proxy.ts: 4ms, render: 101ms)
+ POST /api/visitor 200 in 13ms (compile: 2ms, proxy.ts: 4ms, render: 7ms)
+ GET /api/auth/session 200 in 49ms (compile: 41ms, proxy.ts: 3ms, render: 4ms)
+ GET /api/auth/session 200 in 45ms (compile: 36ms, proxy.ts: 5ms, render: 3ms)
+ POST /login 200 in 71ms (compile: 31ms, proxy.ts: 23ms, render: 17ms)
+ POST /login 200 in 12ms (compile: 1905µs, proxy.ts: 3ms, render: 7ms)
+Failed to fetch global settings: Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
+params: 1
+    at async GlobalSettingsService.getGlobalSettings (app/services/control/global_settings.ts:48:24)
+    at async getGuestCountryCode (app/services/common/geoip.ts:60:20)
+    at async fetchBrandingData (app/actions/branding.ts:29:29)
+  46 |   static async getGlobalSettings(): Promise<GlobalSettingsRecord> {
+  47 |     try {
+> 48 |       const settings = await db.select().from(globalSettings).limit(1);
+     |                        ^
+  49 |       if (settings.length === 0) {
+  50 |         const newSettings = await db
+  51 |           .insert(globalSettings) {
+  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
+  params: [Array],
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at ignore-listed frames {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: undefined,
+    port: undefined,
+    localAddress: undefined
+  }
+}
+Failed to fetch global settings: Error: Failed query: select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1
+params: 1
+    at async GlobalSettingsService.getGlobalSettings (app/services/control/global_settings.ts:48:24)
+    at async fetchBrandingData (app/actions/branding.ts:29:29)
+  46 |   static async getGlobalSettings(): Promise<GlobalSettingsRecord> {
+  47 |     try {
+> 48 |       const settings = await db.select().from(globalSettings).limit(1);
+     |                        ^
+  49 |       if (settings.length === 0) {
+  50 |         const newSettings = await db
+  51 |           .insert(globalSettings) {
+  query: 'select "id", "isBetaMode", "isDebugMode", "admin_api_key", "admin_api_secret", "platform_sync_secret" from "GlobalSettings" limit $1',
+  params: [Array],
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at ignore-listed frames {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: undefined,
+    port: undefined,
+    localAddress: undefined
+  }
+}
+ POST /login 200 in 375ms (compile: 1868µs, proxy.ts: 2ms, render: 371ms)
+[31m[auth][error][0m CredentialsSignin: Two-factor code required. Read more at https://errors.authjs.dev#credentialssignin
+    at Object.authorize (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:2108:50)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Module.callback (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:4307:39)
+    at async AuthInternal (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:5148:24)
+    at async Auth (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/691c0_@auth_core_a55a78f9._.js:5370:34)
+    at async signIn (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/node_modules__pnpm_c96d0435._.js:4219:17)
+    at async login (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/[root-of-the-server]__4c8ae812._.js:3278:9)
+    at async executeActionAndPrepareForRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:36:3803)
+    at async /home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:36:1109
+    at async handleAction (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:34:23616)
+    at async renderToHTMLOrFlightImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:41:42130)
+    at async doRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3003:28)
+    at async AppPageRouteModule.handleResponse (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js:43:64241)
+    at async handleResponse (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3209:32)
+    at async Module.handler (/home/runner/work/RokctAI_frontend/RokctAI_frontend/.next/dev/server/chunks/ssr/3a6c9_next_dist_69b6d9a3._.js:3580:20)
+    at async DevServer.renderToResponseWithComponentsImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1442:9)
+    at async DevServer.renderPageComponent (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1494:24)
+    at async DevServer.renderToResponseImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1544:32)
+    at async DevServer.pipeImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:1038:25)
+    at async NextNodeServer.handleCatchallRenderRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/next-server.js:395:17)
+    at async DevServer.handleRequestImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/base-server.js:929:17)
+    at async /home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/dev/next-dev-server.js:387:20
+    at async Span.traceAsyncFn (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/trace/trace.js:157:20)
+    at async DevServer.handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/dev/next-dev-server.js:383:24)
+    at async invokeRender (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:248:21)
+    at async handleRequest (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:447:24)
+    at async requestHandlerImpl (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/router-server.js:496:13)
+    at async Server.requestListener (/home/runner/work/RokctAI_frontend/RokctAI_frontend/node_modules/.pnpm/next@16.1.6_@babel+core@7.28.6_supports-color@7.2.0__@opentelemetry+api@1.9.0_@playwright+tes_4iebkm4k2tto5vx7fstcyutd3m/node_modules/next/dist/server/lib/start-server.js:226:13)
+ POST /login 200 in 45ms (compile: 29ms, proxy.ts: 4ms, render: 11ms)
