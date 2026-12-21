@@ -29,6 +29,44 @@ import { loadTenantLink, type TenantLinkRecord } from "./tenant-link";
 const SUBSCRIPTION_RETRY_MS = 60_000;
 /** The longest a session read waits on the subscription re-check. */
 const SUBSCRIPTION_CALL_TIMEOUT_MS = 5_000;
+// How often a signed-in session reads its business's SDK list again.
+const SDKS_REFRESH_MS = 10 * 60_000;
+
+/**
+ * The business's SDK list on the one site (Pulsar api.system.my_sdks): SDK
+ * names, "*" for every SDK, or undefined when the backend gives no answer
+ * (an older backend, a timeout). Never throws. session: null, because this
+ * also runs inside the session callback; the Authorization header is the
+ * credential.
+ */
+async function fetchSdks(
+  baseUrl: string,
+  authorization: string,
+): Promise<string[] | "*" | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const r = await Promise.race([
+      platformCall<any>("api.system.my_sdks", undefined, {
+        baseUrl,
+        session: null,
+        requireAuth: false,
+        headers: { Authorization: authorization },
+      }),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error("SDK list timed out")),
+          SUBSCRIPTION_CALL_TIMEOUT_MS,
+        );
+      }),
+    ]).finally(() => clearTimeout(timer));
+    const v = r?.sdks;
+    if (v === "*") return "*";
+    if (Array.isArray(v) && v.every((x: unknown) => typeof x === "string")) return v;
+  } catch (e) {
+    console.warn("Could not read the business's SDK list", e);
+  }
+  return undefined;
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -266,6 +304,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
           if (isPaaSLogin && !subscriptionFetched) subscriptionPending = true;
 
+          // 2.6 One site: the SDKs the business's plan lists (Pulsar
+          // api.system.my_sdks), so the menus leave out the rest (base_sdk
+          // 1.74.0 sdk-access.ts; Ray 2026-12-19: "you will also hide buttons
+          // in nextjs"). Unset when there is no answer: every link shows, and
+          // the server refuses off-plan calls anyway.
+          let sdks: string[] | "*" | undefined;
+          if (isPaaSLogin) {
+            sdks = await fetchSdks(baseUrl, `token ${apiKey}:${apiSecret}`);
+          }
+
           // Fallback / Admin Logic
           if (!subscriptionFetched) {
             if (
@@ -323,6 +371,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             is_free_plan: is_free_plan,
             is_ai: is_ai,
             modules: modules,
+            sdks: sdks,
             allowed_models: allowed_models,
             subscriptionPending: subscriptionPending,
           };
@@ -387,11 +436,31 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.modules = details.modules || [];
             token.subscriptionPending = false;
           }
+
         } catch (e) {
           console.warn("Subscription refresh failed; keeping Free until it succeeds", e);
         }
       }
+      // The business's SDK list again every few minutes, so a plan change
+      // reaches the menus without signing in again.
+      if (
+        !user &&
+        token.isPaaS &&
+        token.apiKey &&
+        token.apiSecret &&
+        token.siteName &&
+        Date.now() - Number(token.sdksCheckedAt ?? 0) >= SDKS_REFRESH_MS
+      ) {
+        token.sdksCheckedAt = Date.now();
+        const site = String(token.siteName);
+        const sdks = await fetchSdks(
+          site.startsWith("http") ? site : `https://${site}`,
+          `token ${token.apiKey}:${token.apiSecret}`,
+        );
+        if (sdks !== undefined) token.sdks = sdks;
+      }
       if (user) {
+        token.sdksCheckedAt = Date.now();
         token.subscriptionPending = (user as any).subscriptionPending ?? false;
         token.subscriptionCheckedAt = token.subscriptionPending ? Date.now() : 0;
         token.id = user.id;
@@ -407,6 +476,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.is_free_plan = (user as any).is_free_plan;
         token.is_ai = (user as any).is_ai;
         token.modules = (user as any).modules;
+        token.sdks = (user as any).sdks;
         token.allowed_models = (user as any).allowed_models;
       }
       return token;
@@ -426,6 +496,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         (session.user as any).is_free_plan = token.is_free_plan;
         (session.user as any).is_ai = token.is_ai;
         (session.user as any).modules = token.modules;
+        (session.user as any).sdks = token.sdks;
         (session.user as any).allowed_models = token.allowed_models;
       }
       return session;

@@ -56,7 +56,9 @@ import {
 } from "@remixicon/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import t from "@/app/lib/i18n";
+import { visibleNav } from "@/components/custom/nav/sdk-access";
 
 import {
   Collapsible,
@@ -339,12 +341,15 @@ const menuItems = [
 
 export function AdminNav() {
   const pathname = usePathname();
+  const { data: session } = useSession();
+  // One site: the links of SDKs the business's plan leaves out are not drawn (sdk-access.ts).
+  const items = visibleNav(menuItems, (session?.user as any)?.sdks);
 
   return (
     <SidebarGroup>
       <SidebarGroupLabel>{t("nav.admin.panel_label")}</SidebarGroupLabel>
       <SidebarMenu>
-        {menuItems.map((item) =>
+        {items.map((item) =>
           item.items ? (
             <Collapsible
               key={item.title}

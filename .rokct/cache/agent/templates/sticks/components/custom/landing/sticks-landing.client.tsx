@@ -587,7 +587,7 @@ function shuffled(n: number): number[] {
   return order;
 }
 
-export function SticksEndCard({ children }: { children: ReactNode }) {
+export function SticksEndCard({ children }: { children?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"wait" | "play" | "done">("wait");
   const all = STICKS_END.stickers.length + 1;

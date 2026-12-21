@@ -3975,6 +3975,43 @@ class TestFlipCard(unittest.TestCase):
         self.assertNotIn("--sc-", code, "no shell's tokens in base")
 
 
+class TestSdkAccess(unittest.TestCase):
+    """1.74.0: on the one Pulsar site the menus leave out the links of SDKs the business's plan does not list
+    (Ray, 2026-12-19: "So in one site you will also hide buttons in nextjs?")."""
+
+    RULES = os.path.join(SDK_ROOT, "templates", "components", "custom", "nav", "sdk-access.ts")
+    TESTS = os.path.join(HERE, "sdk-access.test.mts")
+
+    def test_installed_and_used_by_the_menus(self):
+        with open(os.path.join(SDK_ROOT, "manifest.json"), encoding="utf-8") as f:
+            installs = {i["from"]: i["to"] for i in json.load(f)["installs"]}
+        self.assertEqual(installs.get("templates/components/custom/nav/sdk-access.ts"),
+                         "components/custom/nav/sdk-access.ts")
+        nav = os.path.join(SDK_ROOT, "templates", "components", "custom", "nav")
+        for name in ("admin-nav.tsx", "client-nav.tsx"):
+            self.assertIn("visibleNav(", read(os.path.join(nav, name)), name)
+        sidebar = read(os.path.join(SDK_ROOT, "templates", "components", "custom", "app-sidebar.tsx"))
+        self.assertIn('sdkAllowed(sdks, "merchants") && <MerchantNav />', sidebar)
+        self.assertIn('sdkAllowed(sdks, "delivery") && <DeliveryNav />', sidebar)
+
+    def test_rules_under_node(self):
+        node = shutil.which("node")
+        self.assertIsNotNone(node, "node (22.6+) is needed to execute sdk-access.ts")
+        with tempfile.TemporaryDirectory() as tmp:
+            staged = read(self.RULES)
+            self.assertNotIn('from "@/', staged, "sdk-access.ts imports nothing")
+            with open(os.path.join(tmp, "sdk-access.ts"), "w", encoding="utf-8") as f:
+                f.write(staged)
+            shutil.copy(self.TESTS, os.path.join(tmp, "sdk-access.test.mts"))
+            run = subprocess.run(
+                [node, "--experimental-strip-types", "--no-warnings", "--test",
+                 os.path.join(tmp, "sdk-access.test.mts")],
+                capture_output=True, text=True, timeout=120, cwd=tmp,
+            )
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertRegex(run.stdout, re.compile(r"^# fail 0$", re.M), run.stdout)
+
+
 class TestSiteCredit(unittest.TestCase):
     """1.54.0: every site's footer reads `© <year> <site name> · Built with
     ♥ by ROKCT` (Ray, 2026-10-31), the site's own name - never the legal
@@ -4133,3 +4170,51 @@ class TestSiteShots(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLandingRedirect(unittest.TestCase):
+    """1.75.0: a home SDK may send /landing to its own page (Ray, 2026-12-19, on cortexagency.co/landing: "you can
+    remove it")."""
+
+    FILE = os.path.join(SDK_ROOT, "templates", "components", "custom", "landing", "landing-redirect.ts")
+
+    def test_installed_with_its_marker(self):
+        with open(MANIFEST, encoding="utf-8") as f:
+            installs = {i["from"]: i["to"] for i in json.load(f)["installs"]}
+        self.assertEqual(installs.get("templates/components/custom/landing/landing-redirect.ts"),
+                         "components/custom/landing/landing-redirect.ts")
+        src = read(self.FILE)
+        self.assertIn("// @rokct-sdk-landing-redirect-start", src)
+        self.assertIn("// @rokct-sdk-landing-redirect-end", src)
+        self.assertNotIn('from "@/', src, "the registry imports nothing")
+
+    def test_the_page_redirects_before_reading_anything(self):
+        page = read(os.path.join(SDK_ROOT, "templates", "app", "landing", "page.tsx"))
+        body = page.split("export default async function LandingPage()", 1)[1]
+        self.assertLess(body.index("landingRedirect()"), body.index("getPlatformSession()"))
+        self.assertIn("if (away) redirect(away);", body)
+
+    def test_rule_under_node(self):
+        node = shutil.which("node")
+        self.assertIsNotNone(node, "node (22.6+) is needed to execute landing-redirect.ts")
+        test = (
+            'import { test } from "node:test";\n'
+            'import assert from "node:assert/strict";\n'
+            'import { landingRedirect, LANDING_REDIRECTS } from "./landing-redirect.ts";\n'
+            'test("nothing registered renders the landing", () => {\n'
+            '  assert.deepEqual(LANDING_REDIRECTS, []);\n'
+            '  assert.equal(landingRedirect(), null);\n'
+            '});\n'
+            'test("the first entry wins, and only a path on this site", () => {\n'
+            '  assert.equal(landingRedirect([{ id: "a", to: "/" }, { id: "b", to: "/x" }]), "/");\n'
+            '  assert.equal(landingRedirect([{ id: "a", to: "https://elsewhere.example" }]), null);\n'
+            '  assert.equal(landingRedirect([{ id: "a", to: "//elsewhere.example" }]), null);\n'
+            '});\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copy(self.FILE, os.path.join(tmp, "landing-redirect.ts"))
+            with open(os.path.join(tmp, "t.test.mts"), "w", encoding="utf-8") as f:
+                f.write(test)
+            run = subprocess.run([node, "--experimental-strip-types", "--no-warnings", "--test",
+                                  os.path.join(tmp, "t.test.mts")], capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)

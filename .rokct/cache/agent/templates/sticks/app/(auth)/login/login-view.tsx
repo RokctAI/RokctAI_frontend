@@ -46,8 +46,11 @@ export function LoginView({ next = null }: { next?: string | null } = {}) {
 
   return (
     <SiteShell>
-      <h1 className="sx-auth-h">{tx("Sign in")}</h1>
-      <p className="sx-auth-sub">{tx("Your Sticks are waiting.")}</p>
+      <div className="sx-split">
+      <div className="sx-split-copy">
+        <p className="sx-auth-kicker">{tx("Sign in")}</p>
+        <h1 className="sx-auth-h">{tx("Your Sticks are waiting for you.")}</h1>
+      </div>
       <form
         className="sx-auth-form"
         action={(fd) => {
@@ -74,6 +77,7 @@ export function LoginView({ next = null }: { next?: string | null } = {}) {
           </span>
         </div>
       </form>
+      </div>
     </SiteShell>
   );
 }

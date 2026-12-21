@@ -1,6 +1,8 @@
 {
   "name": "base_sdk",
-  "version": "1.73.1",
+  "version": "1.75.0",
+  "_comment_version_1_75_0": "1.74.0 -> 1.75.0 (built by Claude Duet, 2026-12-19; Ray: \"you can remove it\", on cortexagency.co/landing once the hosting plans were dropped): a ninth landing registry, components/custom/landing/landing-redirect.ts (// @rokct-sdk-landing-redirect-start, one line `{ id: \"<sdk>-landing-redirect\", to: \"/\" }`). app/landing/page.tsx sends /landing to the first entry's path; with nothing registered /landing renders as before.",
+  "_comment_version_1_74_0": "1.73.1 -> 1.74.0 (built by Claude Duet, 2026-12-19, Ray: \"So in one site you will also hide buttons in nextjs?\"): on the one Pulsar site the admin and client menus leave out the links of SDKs the business's plan does not list, and the sidebar leaves out the merchant and delivery menus when merchants or delivery is off. New components/custom/nav/sdk-access.ts (SDK_ROUTES from every SDK's nextjs manifest, core scripts/gen_sdk_routes.py; sdkAllowed, sdkOfRoute, routeAllowed, visibleNav). The list is session.user.sdks (auth_sdk, from Pulsar api.system.my_sdks); with no list or \"*\" every link shows. The server refuses those calls anyway (core standard 3).",
   "_comment_version_1_73_1": "1.73.0 -> 1.73.1: the auth: false rule moves into HeaderAuthSlot's loader (with the registered menu), so the server HTML of a shell that turns the pair off never carries Log in / Sign up; 1.73.0 hid it only after mount.",
   "_comment_version_1_73_0": "1.72.0 -> 1.73.0: HeaderMenu gains optional `auth` (Ray, 2026-12-08: rokct.ai is a corporate site and loses login and signup). header.tsx reads the registered menu once and, when it says auth: false, draws no Log in / Sign up pair on the bar or in the burger panel, whichever SDK registered it. Absent or true draws the pair as before, so every other shell is unchanged.",
   "_comment_version_1_70_0": "1.69.0 -> 1.70.0: the Cortex Media credit link defaults to https://cortexagency.co (Ray, 2026-11-21). NEXT_PUBLIC_CORTEX_MEDIA_URL still overrides it. Nothing to install.",
@@ -255,6 +257,10 @@
       "to": "components/custom/landing/plans-query.ts"
     },
     {
+      "from": "templates/components/custom/landing/landing-redirect.ts",
+      "to": "components/custom/landing/landing-redirect.ts"
+    },
+    {
       "from": "templates/components/custom/landing/site-metadata.ts",
       "to": "components/custom/landing/site-metadata.ts"
     },
@@ -442,6 +448,10 @@
     {
       "from": "templates/components/custom/nav/client-nav.tsx",
       "to": "components/custom/nav/client-nav.tsx"
+    },
+    {
+      "from": "templates/components/custom/nav/sdk-access.ts",
+      "to": "components/custom/nav/sdk-access.ts"
     },
     {
       "from": "templates/app/manager/layout.tsx",

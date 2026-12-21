@@ -763,6 +763,8 @@ CONTROL_CMDS_OF_OTHER_MODULES = {
     "control:get_subscription_plans": "control/hooks.py override_whitelisted_methods (allow_guest)",
     "control:onboarding_state": "control onboarding/pulsar cmds_ported.py (guest)",
     "control:payfast_signup_status": "control fleet/pulsar cmds_ported.py (guest)",
+    "control:coupon_card_page": "control fleet/pulsar cmds_ported.py (guest, lib/coupon_card.py)",
+    "control:coupon_card_checkout": "control fleet/pulsar cmds_ported.py (guest, lib/coupon_card.py)",
     "control:onboarding_verify_pin": "control onboarding/pulsar cmds_ported.py (guest, control#272)",
     "control:onboarding_resend_pin": "control onboarding/pulsar cmds_ported.py (guest, control#272)",
 }

@@ -236,6 +236,30 @@ class TestSticksDesignRules(unittest.TestCase):
         self.assertIn("raw.githubusercontent.com/${STICKS_APP_REPO}/main/${STICKS_TOUR_DIR}", landing("sticks-sources.ts"))
 
 
+class TestSticksSignUpRows(unittest.TestCase):
+    """Queue 80 (Ray 2026-12-15): typing in Company name must not shrink it."""
+
+    def css(self):
+        return read(os.path.join(STICKS, "components", "custom", "sticks-auth.css"))
+
+    def view(self):
+        return read(os.path.join(STICKS, "app", "(auth)", "register", "register-view.tsx"))
+
+    def test_the_right_hand_box_being_typed_in_gets_the_wide_share(self):
+        css = self.css()
+        self.assertIn(".stx .sx-row:has(> .sx-field:last-child:focus-within){grid-template-columns:2fr 3fr}", css)
+        # The old rule named Email alone, so Company (also a row's right-hand box) got 2fr.
+        self.assertNotIn('input[name="email"]:focus', css)
+
+    def test_a_row_with_one_box_spans_the_row(self):
+        self.assertIn(".stx .sx-row > .sx-field:only-child{grid-column:1 / -1}", self.css())
+
+    def test_plan_drops_its_price_on_business_only(self):
+        view = self.view()
+        self.assertIn("if (!withPrice) return p.name;", view)
+        self.assertIn("planLabel(p, rates, code, kind !== \"business\")", view)
+
+
 class TestSticksUnderNode(unittest.TestCase):
     STAGED = ("sticks-sources.ts", "sticks-landing-config.ts")
 

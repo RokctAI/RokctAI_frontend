@@ -19,11 +19,16 @@
 // "plans should not show like that in signup. should be like dropdown",
 // "plan had price in dropdown"): the Sticks header, a "Sign up" title and
 // "Pick a plan, make an account. You can change plan later.", then the
-// Business | Personal pill (Business selected), Plan as one dropdown with
-// each plan's price ("Pro · $20 a month", preselected from ?plan=),
+// Business | Personal pill (Business selected), Plan as one dropdown
+// (preselected from ?plan=) with each plan's price ("Pro · $20 a month") on
+// Personal and the plan's name only on Business, where Company name shares
+// its row (queue 80),
 // Company name (Business only; Ray 2026-12-15: Personal says nothing more),
 // Name, Email, Password, a full-width "Create account" pill
-// and "Have an account? Sign in". Installed by the Sticks block over
+// and "Have an account? Sign in". Under Password, "Have a coupon?" opens a
+// Coupon code box (Ray 2026-12-19: coupons from the hub's super admin give
+// free access to chosen plans); a ?coupon= link opens it already filled.
+// Installed by the Sticks block over
 // auth_sdk's register view; auth_sdk's page and register action stay, and
 // the config's post-account steps (the hub's email code) run after it.
 
@@ -46,8 +51,13 @@ import { tx } from "@/app/lib/i18n/phrases";
 import { useVisitorCountry } from "@/components/custom/landing/sticks-landing.client";
 import type { PriceRates } from "@/components/custom/landing/sticks-sources";
 
-/** The price as the landing's PlanPrice shows it: a USD plan in the visitor's currency, whole units. */
-export function planLabel(p: SticksPlanChoice, rates: PriceRates, code: string): string {
+/**
+ * The price as the landing's PlanPrice shows it: a USD plan in the visitor's currency, whole units.
+ * withPrice false (Business sign-up, where Plan shares its row with Company name; Ray 2026-12-15,
+ * queue 80): the plan's name only, so the row has room for the company.
+ */
+export function planLabel(p: SticksPlanChoice, rates: PriceRates, code: string, withPrice = true): string {
+  if (!withPrice) return p.name;
   if (!(p.cost > 0)) return p.name.toLowerCase() === "free" ? p.name : `${p.name} · ${tx("Free")}`;
   const local = p.currency === "USD" ? rates[code] : undefined;
   const amount = local ? Math.round(p.cost * local.fromUsd) : p.cost;
@@ -84,9 +94,12 @@ export function RegisterView({ copy, prefilled, plans: initialPlans = [], rates 
   const [plans, setPlans] = useState<SticksPlanChoice[]>(initialPlans);
   const [plan, setPlan] = useState(() => {
     const asked = prefilled.plan ?? "";
-    return asked && initialPlans.some((c) => c.name === asked) ? asked : (initialPlans[0]?.name ?? asked);
+    if (asked && initialPlans.some((c) => c.name === asked)) return asked;
+    return initialPlans.find((c) => c.name === "Pro")?.name ?? (initialPlans[0]?.name ?? asked);
   });
   const [email, setEmail] = useState("");
+  const [coupon, setCoupon] = useState(() => (prefilled.voucher_code ?? "").toUpperCase());
+  const [couponOpen, setCouponOpen] = useState(() => Boolean(prefilled.voucher_code));
   const [Step, setStep] = useState<ComponentType<RegisterStepProps> | null>(null);
   const [state, formAction, pending] = useActionState<ActionState, FormData>(register, { status: "idle" });
 
@@ -141,8 +154,11 @@ export function RegisterView({ copy, prefilled, plans: initialPlans = [], rates 
 
   return (
     <SiteShell>
-      <h1 className="sx-auth-h">{tx("Sign up")}</h1>
-      <p className="sx-auth-sub">{tx("Pick a plan, make an account. You can change plan later.")}</p>
+      <div className="sx-split">
+      <div className="sx-split-copy">
+        <p className="sx-auth-kicker">{tx("Sign up")}</p>
+        <h1 className="sx-auth-h">{tx("Your Sticks start here.")}</h1>
+      </div>
       <form
         className="sx-auth-form"
         action={(fd) => {
@@ -169,35 +185,57 @@ export function RegisterView({ copy, prefilled, plans: initialPlans = [], rates 
             </button>
           ))}
         </div>
-        <label className="sx-field">
-          <span>{tx("Plan")}</span>
-          <select name="plan" required value={plan} onChange={(e) => setPlan(e.target.value)}>
-            {plans.length === 0 && <option value={plan}>{plan || tx("Loading plans…")}</option>}
-            {plans.map((p) => (
-              <option key={p.name} value={p.name}>
-                {planLabel(p, rates, code)}
-              </option>
-            ))}
-          </select>
-        </label>
-        {kind === "business" && (
+        <div className="sx-row">
           <label className="sx-field">
-            <span>{tx("Company name")}</span>
-            <input name="company_name" autoComplete="organization" required />
+            <span>{tx("Plan")}</span>
+            <select name="plan" required value={plan} onChange={(e) => setPlan(e.target.value)}>
+              {plans.length === 0 && <option value={plan}>{plan || tx("Loading plans…")}</option>}
+              {plans.map((p) => (
+                <option key={p.name} value={p.name}>
+                  {planLabel(p, rates, code, kind !== "business")}
+                </option>
+              ))}
+            </select>
           </label>
-        )}
-        <label className="sx-field">
-          <span>{tx("Name")}</span>
-          <input name="full_name" autoComplete="name" required />
-        </label>
-        <label className="sx-field">
-          <span>{tx("Email")}</span>
-          <input name="email" type="email" autoComplete="email" required />
-        </label>
+          {kind === "business" && (
+            <label className="sx-field">
+              <span>{tx("Company name")}</span>
+              <input name="company_name" autoComplete="organization" required />
+            </label>
+          )}
+        </div>
+        <div className="sx-row">
+          <label className="sx-field">
+            <span>{tx("Name")}</span>
+            <input name="full_name" autoComplete="name" required />
+          </label>
+          <label className="sx-field">
+            <span>{tx("Email")}</span>
+            <input name="email" type="email" autoComplete="email" required />
+          </label>
+        </div>
         <label className="sx-field">
           <span>{tx("Password")}</span>
           <input name="password" type="password" autoComplete="new-password" required minLength={8} />
         </label>
+        {couponOpen ? (
+          <label className="sx-field">
+            <span>{tx("Coupon code")}</span>
+            <input
+              name="voucher_code"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              placeholder={tx("Your coupon")}
+              value={coupon}
+              onChange={(e) => setCoupon(e.target.value.toUpperCase())}
+            />
+          </label>
+        ) : (
+          <button type="button" className="sx-coupon-open" onClick={() => setCouponOpen(true)}>
+            {tx("Have a coupon?")}
+          </button>
+        )}
         <button className="sx-submit" type="submit" disabled={pending}>
           {tx("Create account")}
         </button>
@@ -209,6 +247,7 @@ export function RegisterView({ copy, prefilled, plans: initialPlans = [], rates 
           {tx(copy.signInPrompt)} <a href={withReturnPath("/login", next)}>{tx(copy.signInLabel)}</a>
         </p>
       </form>
+      </div>
     </SiteShell>
   );
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.75.0
+
+* A home SDK can send /landing to its own page: new registry components/custom/landing/landing-redirect.ts (one line at `// @rokct-sdk-landing-redirect-start`, `{ id, to: "/" }`). With nothing registered /landing renders as before. First user: the CORTEX studio, whose /landing sold the hosting plans Ray dropped (Ray 2026-12-19: "you can remove it"). Built by Claude Duet.
+
+## 1.74.0
+
+* On the one Pulsar site, the admin and client menus leave out the links of SDKs the business's plan does not list, and the sidebar leaves out the merchant and delivery menus when that SDK is off (Ray 2026-12-19: "So in one site you will also hide buttons in nextjs?"). New components/custom/nav/sdk-access.ts holds which SDK owns each page (from every SDK's nextjs manifest, core scripts/gen_sdk_routes.py). The list comes from session.user.sdks (auth_sdk, Pulsar api.system.my_sdks); with no list, or "*", every link shows, and the server refuses off-plan calls anyway. Built by Claude Duet.
+
 ## 1.73.1
 
 * `auth: false` is decided in the header auth slot's loader, so the pair is not in the server HTML either (1.73.0 hid it after mount, and rokct.ai's first paint still had Log in).

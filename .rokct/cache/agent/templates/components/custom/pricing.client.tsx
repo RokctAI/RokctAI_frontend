@@ -353,7 +353,7 @@ export function Pricing({
 
                   <Link
                     href={LANDING_CONFIG.planSignupUrl(plan.plan_name)}
-                    className={`block w-full text-center px-4 py-3 rounded-md font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none ${
+                    className={`block w-full text-center break-words px-4 py-3 rounded-md font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none ${
                       isFree
                         ? "bg-primary/10 hover:bg-primary/20 text-primary"
                         : "text-primary-foreground bg-primary hover:bg-primary/90"
