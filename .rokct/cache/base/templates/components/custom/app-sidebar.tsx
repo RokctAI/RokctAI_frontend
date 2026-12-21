@@ -31,11 +31,14 @@ import { DeliveryNav } from "@/components/custom/nav/delivery-nav";
 import { NavUser } from "@/components/custom/nav/nav-user";
 import { TeamSwitcher } from "@/components/custom/nav/team-switcher";
 import { ClientNav } from "@/components/custom/nav/client-nav";
+import { sdkAllowed } from "@/components/custom/nav/sdk-access";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { data: session } = useSession();
   const roles = (session?.user as any)?.roles || [];
   const modules = (session?.user as any)?.modules || [];
+  // One site: a whole menu of an SDK the business's plan leaves out is not drawn (sdk-access.ts).
+  const sdks = (session?.user as any)?.sdks;
 
   // Helper to check for client roles
   // We also treat users with 'Hosting' or 'Telephony' modules as clients
@@ -59,14 +62,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           ["seller", "manager", "admin", "Seller", "System Manager"].includes(
             r,
           ),
-        ) && <MerchantNav />}
+        ) &&
+          sdkAllowed(sdks, "merchants") && <MerchantNav />}
 
         {roles.some((r: string) =>
           ["deliveryman", "Delivery Man"].includes(r),
         ) &&
-          !roles.some((r: string) => ["seller", "Seller"].includes(r)) && (
-            <DeliveryNav />
-          )}
+          !roles.some((r: string) => ["seller", "Seller"].includes(r)) &&
+          sdkAllowed(sdks, "delivery") && <DeliveryNav />}
 
         {roles.includes("Administrator") &&
           !roles.includes("System Manager") &&

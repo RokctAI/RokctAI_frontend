@@ -814,6 +814,7 @@ migrate_working_dir/
 /components/custom/landing/install-offer.ts
 /components/custom/landing/landing-config.ts
 /components/custom/landing/landing-page.ts
+/components/custom/landing/landing-redirect.ts
 /components/custom/landing/legal-links.ts
 /components/custom/landing/network-sites.ts
 /components/custom/landing/network-strip.ts
@@ -847,6 +848,7 @@ migrate_working_dir/
 /components/custom/nav/client-nav.tsx
 /components/custom/nav/merchant-nav.tsx
 /components/custom/nav/nav-user.tsx
+/components/custom/nav/sdk-access.ts
 /components/custom/nav/team-switcher.tsx
 /components/custom/network-strip.tsx
 /components/custom/overview.tsx

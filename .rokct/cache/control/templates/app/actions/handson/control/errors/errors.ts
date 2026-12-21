@@ -36,7 +36,7 @@ export async function getErrorBoard(): Promise<{ data: ErrorBoard; error?: strin
   try {
     return { data: await ErrorBoardService.board() };
   } catch (e) {
-    console.error("control:error_board failed", e);
+    console.error("error board failed", e);
     return { data: EMPTY, error: "Could not load the errors." };
   }
 }
@@ -47,7 +47,7 @@ export async function markErrorSeen(fingerprint: string) {
     await ErrorBoardService.markSeen(fingerprint);
     return { success: true };
   } catch (e) {
-    console.error("control:error_mark_seen failed", e);
+    console.error("error mark seen failed", e);
     return { success: false, error: "Could not mark it seen." };
   }
 }

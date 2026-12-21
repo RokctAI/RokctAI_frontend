@@ -25,7 +25,9 @@ import {
 } from "@remixicon/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import t from "@/app/lib/i18n";
+import { visibleNav } from "@/components/custom/nav/sdk-access";
 
 import {
   SidebarGroup,
@@ -77,10 +79,14 @@ export function ClientNav({
   // 1. User has 'Telephony' module
   // const showTelephony = modules.includes("Telephony");
 
-  const filteredItems = clientMenuItems.filter((item) => {
-    if (item.title === t("nav.client.rpanel") && !showRpanel) return false;
-    return true;
-  });
+  const { data: session } = useSession();
+  const filteredItems = visibleNav(
+    clientMenuItems.filter((item) => {
+      if (item.title === t("nav.client.rpanel") && !showRpanel) return false;
+      return true;
+    }),
+    (session?.user as any)?.sdks,
+  );
 
   return (
     <SidebarGroup>

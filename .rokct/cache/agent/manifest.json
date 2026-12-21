@@ -1,6 +1,16 @@
 {
   "name": "agent_sdk",
-  "version": "1.45.3",
+  "version": "1.50.1",
+  "_comment_version_1_50_1": "1.50.0 -> 1.50.1 (Ray 2026-12-19: \"Chief of staff can hire but it hire an HR stick that then hire sticks as being told. Also a stick is like human with all labour rights except it can't go on holiday or call in for sick leave\"): the What's underneath team card says the chief of staff takes on an HR Stick and HR hires the rest as told, and that a Stick is employed like a person; the last card is Never on leave (no leave, never calls in sick). English and Afrikaans. No install or floor change.",
+  "_comment_version_1_50_0": "1.49.0 -> 1.50.0 (built by Claude Duet, 2026-12-19; Ray: \"/landing seem to be old\", \"even usesticks.com has old landing\"): usesticks.com/landing still drew base_sdk's old generic landing (the STICKS wordmark, \"Everything is a chat away\" and a Chrome Web Store link) while the real Sticks home is at /. The sticks block now registers one line in base_sdk 1.75.0's landing-redirect registry, { id: \"sticks-landing-redirect\", to: \"/\" }, so /landing sends visitors to the Sticks home. Needs base_sdk >= 1.75.0 (components/custom/landing/landing-redirect.ts is now in the block's requires). The top level (rokct.ai) is untouched.",
+  "_comment_version_1_49_0": "1.48.0 -> 1.49.0 (Ray 2026-12-19: \"We need to show what we have underneath that makes them not want to leave\"): the Sticks landing gets a What's underneath frame (green, after the apps, before How it works): six cards on what a Stick works inside, each checked in the code (the business's own books, a team with its own logins and a hiring line, the owner's approval limits, South African role rules, the eTenders Submit lock, each Stick's own computer and morning brief). Copy in sticks-landing-config.ts STICKS_UNDER, Afrikaans in app/lib/i18n/sdk/sticks.json. No install or floor change.",
+  "_comment_version_1_48_0": "1.47.0 -> 1.48.0 (Ray's standing rule 2026-12-19, fix gaps without being asked): usesticks.com/card?t=TOKEN, where a coupon owner who saved no card adds one. It shows the plan, its price and the first charge day, and Save my card sends them to PayFast's own checkout (R0 now, billing the day after the free time) through the hub guest cmds control:coupon_card_page / coupon_card_checkout (control fleet lib/coupon_card.py, which also emails the link 3 days before the end and on the last day). /card/done is PayFast's return page. New install: templates/sticks/app/card -> app/card.",
+  "_comment_version_1_47_0": "1.46.1 -> 1.47.0 (Ray 2026-12-19: sign-up coupons from the hub): usesticks.com sign-up gets an optional Coupon code. Under Password a quiet \"Have a coupon?\" opens the box; a usesticks.com/register?coupon=CODE link opens it already filled. The code goes to the hub as voucher_code, which checks it (Free Access coupons: control/fleet lib/coupons.py). No install or floor change.",
+  "_comment_version_1_46_1": "1.46.0 -> 1.46.1 (queue 80, Ray 2026-12-15: the Company field shrinks as he types): on desktop sign-up the box being typed in gets the wider share of its row, whichever side it is on (before, only Email was named for the right-hand share, so Company name shrank). Plan shows the plan name only on Business, where it shares its row with Company name, and with its price on Personal, where it now spans the row. No install or floor change.",
+  "_comment_version_1_46_0": "1.45.8 -> 1.46.0 (queue: /funding split, low priority, Ray 2026-12-15): usesticks.com /funding's default view is cached by Next. The lists move from app/funding/page.tsx to components/custom/landing/funding-list.tsx (FundingList). app/funding/page.tsx reads no address and is force-static with an hour's revalidate; app/funding/filtered/page.tsx reads the params. The host rewrites /funding there when the address has a list param or rk-lang is not en (sticks-web next.config.mjs), so links, filters and Show more keep the /funding address and look the same. Compose this version only together with that rewrite: without it the filters on /funding show the default lists.",
+  "_comment_version_1_45_6": "1.45.5 -> 1.45.6 (2026-12-15: first homepage hit after a deploy was still slow): the Sticks block installs instrumentation.ts, which warms the plans and price-rates cache at server start.",
+  "_comment_version_1_45_5": "1.45.4 -> 1.45.5 (Ray 2026-12-15: the site was slow; homepage 6-12 s): sticks-sources.server.ts keeps the hub's Sticks plans and price rates in a per-process stale-while-revalidate cache (an hour fresh, then served at once while one background refresh runs). platformCall is a POST, so Next's fetch cache never held them and every view of / and /register waited on a dozen hub calls. An empty hub answer is not kept.",
+  "_comment_version_1_45_4": "1.45.3 -> 1.45.4 (Ray 2026-12-15: \"big text like hero on left and form on right\", render site-register-split-desktop.png approved \"Yes\"): from 900px /register is two columns, the hero-size Sign up and its line on the left (sticky), the form on the right; phone stays stacked.",
   "_comment_version_1_45_3": "1.45.2 -> 1.45.3 (Ray 2026-12-15: a usesticks.com sign-up must get a Sticks tenant, never a Supacharge one): app/(auth)/sticks-register-provision.ts refuses a plan that is not one of the Sticks plans (loadSticksPlans, the hub's Sticks category the dropdown lists) before the hub is called, so a hand-edited form cannot provision another product's plan. No install or floor change.",
   "_comment_version_1_45_2": "1.45.1 -> 1.45.2 (Ray 2026-12-15: \"price is not in the currency we see in home\"): the /register plan dropdown prices each plan as the landing's PlanPrice does: a USD plan in the visitor's currency through the same rates (loadPriceRates, read by register/page.tsx) and country (edge code, else time zone), whole units, en-ZA format.",
   "_comment_version_1_45_1": "1.45.0 -> 1.45.1 (Ray 2026-12-15: the plan dropdown \"showed as loading\"): the Sticks block installs its own app/(auth)/register/page.tsx over auth_sdk's, which reads the Sticks plans with prices on the server (sticksPlanChoices, the landing pricing's hub call) and hands them to the view, so the dropdown is filled in the first HTML; the browser asks again only if the server got none.",
@@ -592,6 +602,10 @@
           "to": "components/custom/landing/sticks-sources.server.ts"
         },
         {
+          "from": "templates/sticks/instrumentation.ts",
+          "to": "instrumentation.ts"
+        },
+        {
           "from": "templates/sticks/components/custom/landing/sticks-art.tsx",
           "to": "components/custom/landing/sticks-art.tsx"
         },
@@ -620,6 +634,10 @@
           "to": "app/funding"
         },
         {
+          "from": "templates/sticks/app/card",
+          "to": "app/card"
+        },
+        {
           "from": "templates/sticks/app/blog",
           "to": "app/blog"
         },
@@ -638,6 +656,10 @@
         {
           "from": "templates/sticks/components/custom/landing/funding.tsx",
           "to": "components/custom/landing/funding.tsx"
+        },
+        {
+          "from": "templates/sticks/components/custom/landing/funding-list.tsx",
+          "to": "components/custom/landing/funding-list.tsx"
         },
         {
           "from": "templates/sticks/components/custom/landing/funding.css",
@@ -761,6 +783,11 @@
           "target": "app/(auth)/register-provision.ts",
           "placeholder": "// @rokct-sdk-register-provision-start",
           "replacement": "  { id: \"sticks-register-provision\", load: () => import(\"@/app/(auth)/sticks-register-provision\") },"
+        },
+        {
+          "target": "components/custom/landing/landing-redirect.ts",
+          "placeholder": "// @rokct-sdk-landing-redirect-start",
+          "replacement": "  { id: \"sticks-landing-redirect\", to: \"/\" },"
         }
       ],
       "requires": [
@@ -781,7 +808,8 @@
         "app/(auth)/actions.ts",
         "lib/actions/getSubscriptionPlans.ts",
         "app/(auth)/return-to.ts",
-        "app/(auth)/tenant-host.ts"
+        "app/(auth)/tenant-host.ts",
+        "components/custom/landing/landing-redirect.ts"
       ]
     }
   },

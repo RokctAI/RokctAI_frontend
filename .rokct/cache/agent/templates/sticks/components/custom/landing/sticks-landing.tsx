@@ -21,7 +21,7 @@
 // Stick. In order: the header (with the EN | AF toggle), the hero with the
 // app's splash coffee scene, the pain, the ask, Hire for the job, then the
 // feature frames Ray kept (the live feed, Try an ask, Between Sticks, Inside
-// the app, the house rule), Three steps, the end card and the footer.
+// the app, the house rule, the apps, What's underneath), Three steps, the end card and the footer.
 //
 // Server component: the release and the tour listing are read here
 // (sticks-sources.server.ts, cached for an hour) and handed down; the
@@ -37,6 +37,12 @@ import "./sticks-landing.css";
 import {
   RiAndroidFill,
   RiArrowLeftRightLine,
+  RiBook2Line,
+  RiGovernmentLine,
+  RiMapPin2Line,
+  RiScales3Line,
+  RiTeamLine,
+  RiTimerLine,
   RiHandHeartLine,
   RiInboxArchiveLine,
   RiInformationLine,
@@ -67,8 +73,10 @@ import {
   STICKS_MEET,
   STICKS_PAIN,
   STICKS_PRICING,
+  STICKS_UNDER,
   fill,
   planSignUpHref,
+  roleSignUpHref,
   STICKS_RULES,
 } from "./sticks-landing-config";
 import { CardsReveal, FooterApps, PlanPrice, SticksAsk, SticksEndCard, SticksFeed, SticksHeader, TenderAccept } from "./sticks-landing.client";
@@ -105,6 +113,7 @@ function Phone({ shot, alt, eager }: { shot: TourScreen; alt: string; eager?: bo
 
 const RULE_ICONS = { "user-forbid": RiUserForbidLine, key: RiKey2Line, "hand-heart": RiHandHeartLine } as const;
 const LINE_ICONS = { swap: RiArrowLeftRightLine, inbox: RiInboxArchiveLine, spy: RiSpyLine } as const;
+const UNDER_ICONS = { books: RiBook2Line, team: RiTeamLine, limits: RiScales3Line, za: RiMapPin2Line, tender: RiGovernmentLine, clock: RiTimerLine } as const;
 
 /** Today's Windows mark: four flat panes (Ray, 2026-12-08: not the old tilted flag). */
 function WindowsMark() {
@@ -287,7 +296,7 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
                             <li key={w}>{tx(w)}</li>
                           ))}
                         </ul>
-                        <a className="role-cta" href="#get" tabIndex={copy > 0 ? -1 : undefined}>
+                        <a className="role-cta" href={roleSignUpHref(r.role)} tabIndex={copy > 0 ? -1 : undefined}>
                           {tx(STICKS_MEET.cta)}
                         </a>
                       </div>
@@ -440,6 +449,27 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
           </div>
         </Frame>
 
+        {/* WHAT'S UNDERNEATH: what a Stick works inside (Ray 2026-12-19) */}
+        <Frame id="under" tone="green" labelledBy="under-h">
+          <Words id="under-h" title={STICKS_UNDER.title} body={STICKS_UNDER.body} />
+          <ul className="under-grid">
+            {STICKS_UNDER.items.map((item) => {
+              const Icon = UNDER_ICONS[item.icon];
+              return (
+                <li className="rule" key={item.title}>
+                  <I>
+                    <Icon />
+                  </I>
+                  <div>
+                    <b>{tx(item.title)}</b>
+                    <span>{tx(item.body)}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Frame>
+
         {/* HOW IT WORKS */}
         <Frame id="how" tone="paper" labelledBy="how-h">
           <h2 id="how-h" className="rise">
@@ -488,9 +518,8 @@ export async function SticksLanding({ fontClassName }: { fontClassName: string }
         {/* THE END CARD */}
         <section id="get" className="frame t-ink end" aria-labelledby="end-h">
           <div className="wrap">
-            <SticksEndCard>
-              <DownloadRow downloads={downloads} onInk />
-            </SticksEndCard>
+            {/* No download row here: at the bottom the downloads are the footer's app icons only (Ray 2026-12-18). */}
+            <SticksEndCard />
           </div>
         </section>
       </main>

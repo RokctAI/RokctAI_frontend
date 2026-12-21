@@ -312,6 +312,18 @@ class TestTenantHostSwitch(unittest.TestCase):
         auth = read(os.path.join(AUTH_GROUP, "auth.ts"))
         self.assertIn("`https://${siteName}`", auth)
 
+    def test_the_session_carries_the_business_sdk_list(self):
+        """auth_sdk 1.19.0 (Ray, 2026-12-19: "So in one site you will also hide
+        buttons in nextjs?"): a tenant sign-in reads Pulsar api.system.my_sdks
+        and keeps it on the session for base_sdk's menus; no answer leaves it
+        unset."""
+        auth = read(os.path.join(AUTH_GROUP, "auth.ts"))
+        self.assertIn('platformCall<any>("api.system.my_sdks", undefined, {', auth)
+        self.assertIn("sdks = await fetchSdks(baseUrl, `token ${apiKey}:${apiSecret}`);", auth)
+        self.assertIn("token.sdks = (user as any).sdks;", auth)
+        self.assertIn("(session.user as any).sdks = token.sdks;", auth)
+        self.assertIn("if (sdks !== undefined) token.sdks = sdks;", auth)
+
     def test_portal_login_footer_is_the_site_credit(self):
         """auth_sdk 1.10.2 (Ray, 2026-10-31: "all site will be copyright
         sitename then built with love (as heart) by ROKCT"): the portal

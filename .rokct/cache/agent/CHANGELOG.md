@@ -1,3 +1,51 @@
+## 1.50.1
+
+usesticks.com What's underneath: the team card now says the chief of staff takes on an HR Stick and HR hires the rest as told, and that each Stick is employed like a person. The last card is Never on leave: a Stick never takes leave or calls in sick, keeps its jobs through a restart and briefs you each morning. English and Afrikaans.
+
+## 1.50.0
+
+usesticks.com/landing no longer shows the old generic page (the STICKS wordmark, "Everything is a chat away" and a Chrome Web Store link). It now sends visitors to the Sticks home page at /. Uses base_sdk 1.75.0's landing-redirect registry (needs base_sdk >= 1.75.0). Built by Claude Duet.
+
+## 1.49.0
+
+usesticks.com: a What's underneath frame after the apps and before How it works. Six cards on what a Stick works inside: the business's own books, its team, the limits the owner sets, South African role rules, tenders on eTenders with Submit locked until the owner approves, and each Stick's own computer. English and Afrikaans.
+
+## 1.48.0
+
+usesticks.com/card: someone who signed up with a coupon and saved no card can add one. The hub emails them a link 3 days before their free time ends and on the last day. The page shows their plan, its price and the first charge day; Save my card sends them to PayFast's own payment page, where nothing is charged now and the first charge is the day after the free time. If the free time has already ended, saving the card brings their Sticks back. /card/done thanks them after PayFast.
+
+## 1.47.0
+
+usesticks.com sign-up: an optional Coupon code. Under Password, "Have a coupon?" opens the box, and a `usesticks.com/register?coupon=CODE` link opens it already filled. The hub checks the code: a coupon from the super admin gives free access to its plans for its number of days, and by default asks for no card.
+
+## 1.46.1
+
+usesticks.com sign-up: the Company name box no longer shrinks while you type in it. On desktop the box you are typing in gets the wider part of its row, on either side. In Business sign-up the Plan dropdown shows the plan's name only, so Company name has room; in Personal sign-up Plan keeps its price and fills the row.
+
+## 1.46.0
+
+usesticks.com /funding: the default view (no filter, first six of each list) is built once and served from Next's cache for an hour, instead of being drawn again on every visit. Filters, "Show more" and Afrikaans visits are drawn by a second route, app/funding/filtered, which the site's next.config.mjs sends /funding to, so the address, the links and the look stay the same. Needs the sticks-web rewrite in the same deploy.
+
+## 1.45.8
+
+usesticks.com role cards: "Hire this Stick" opens sign-up with the role noted in the address (`/register?role=Secretary`), instead of jumping to the end card. Sign-up shows the plans. The role is only noted; giving the lead Stick that role is still to come.
+
+## 1.45.7
+
+usesticks.com home page: the end card no longer shows its own download row, so at the bottom of the page the downloads are only the footer's Android and Windows icons (Ray: "Download should be in footer only at bottom"). The hero's download buttons stay.
+
+## 1.45.6
+
+usesticks.com: the plans and price-rates cache is warmed when the site starts, so the first visitor after a deploy is not slow.
+
+## 1.45.5
+
+usesticks.com: the hub's plans and price rates are cached in the site (stale-while-revalidate, an hour), so pages no longer wait on the hub each view.
+
+## 1.45.4
+
+usesticks.com sign-up on desktop: hero-size Sign up on the left, the form on the right; phone unchanged.
+
 ## 1.45.3
 
 usesticks.com sign-up only accepts a Sticks plan: any other plan name sent to the form is refused on the server before the hub is asked to make a tenant.

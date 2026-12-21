@@ -132,12 +132,55 @@ async function priceLocale(country: string): Promise<{ currency: string; rate: n
  * A failed or empty answer (hub restarting) keeps the last good list; empty
  * only when there never was one, and the pricing section then hides itself.
  */
+
+/**
+ * Stale-while-revalidate in this process (Ray 2026-12-15: the site was slow;
+ * platformCall is a POST, so Next's fetch cache never held the hub's plans
+ * and rates and every page view waited on many hub calls). A fresh answer is
+ * served for HUB_TTL_MS; after that the last answer is served at once and one
+ * refresh runs in the background. Only the very first call waits.
+ */
+const HUB_TTL_MS = 60 * 60 * 1000;
+const FAIL_RETRY_MS = 5 * 60 * 1000;
+const swrStore = new Map<string, { value: unknown; at: number; pending: Promise<unknown> | null }>();
+
+function swr<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const hit = swrStore.get(key);
+  const refresh = () => {
+    const entry = swrStore.get(key) ?? { value: undefined, at: 0, pending: null };
+    if (!entry.pending) {
+      entry.pending = load()
+        .then((value) => {
+          swrStore.set(key, { value, at: Date.now(), pending: null });
+          return value;
+        })
+        .catch((e) => {
+          // A failed refresh keeps the last good answer and waits FAIL_RETRY_MS
+          // before the next try, instead of asking the hub on every view.
+          const prev = swrStore.get(key);
+          if (prev && prev.at > 0) swrStore.set(key, { ...prev, at: Date.now() - HUB_TTL_MS + FAIL_RETRY_MS, pending: null });
+          else entry.pending = null;
+          throw e;
+        });
+      swrStore.set(key, entry);
+    }
+    return entry.pending as Promise<T>;
+  };
+  if (!hit || hit.at === 0) return refresh();
+  if (Date.now() - hit.at > HUB_TTL_MS) void refresh().catch(() => undefined);
+  return Promise.resolve(hit.value as T);
+}
+
 let lastGoodPlans: SticksPlan[] = [];
 
 export async function loadSticksPlans(): Promise<SticksPlan[]> {
-  const plans = await fetchSticksPlans();
-  if (plans.length > 0) lastGoodPlans = plans;
-  return lastGoodPlans;
+  // An empty answer is not kept: the next view asks the hub again.
+  return swr("plans", async () => {
+    const plans = await fetchSticksPlans();
+    if (plans.length === 0) throw new Error("no plans");
+    lastGoodPlans = plans;
+    return plans;
+  }).catch(() => lastGoodPlans);
 }
 
 async function fetchSticksPlans(): Promise<SticksPlan[]> {
@@ -177,6 +220,14 @@ let lastGoodRates: PriceRates = {};
  * not answer for is left out, and its visitors see the plan's own amount.
  */
 export async function loadPriceRates(edgeCountry = ""): Promise<PriceRates> {
+  return swr(`rates:${edgeCountry}`, async () => {
+    const rates = await fetchPriceRates(edgeCountry);
+    if (Object.keys(rates).length === 0) throw new Error("no rates");
+    return rates;
+  }).catch(() => lastGoodRates);
+}
+
+async function fetchPriceRates(edgeCountry: string): Promise<PriceRates> {
   const codes = [...new Set([...Object.values(ZONE_CODES), ...(edgeCountry ? [edgeCountry] : [])])];
   const [usd, ...locales] = await Promise.all([priceLocale("US"), ...codes.map((c) => priceLocale(c))]);
   if (usd.currency !== "USD" || !usd.base) return lastGoodRates;

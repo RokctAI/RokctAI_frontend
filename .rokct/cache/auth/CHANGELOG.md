@@ -1,3 +1,7 @@
+## 1.19.0
+
+* feat(session): a tenant sign-in reads the business's SDK list from Pulsar (api.system.my_sdks) and keeps it as `session.user.sdks`, read again every 10 minutes, so base_sdk 1.74.0 menus leave out the links of SDKs its plan does not list (Ray 2026-12-19: "So in one site you will also hide buttons in nextjs?"). No answer leaves it unset and every link shows. Built by Claude Duet.
+
 ## 1.18.0
 
 * feat(register): a `cards` field type (big choice cards, one picked) and
