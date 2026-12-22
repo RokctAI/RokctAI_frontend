@@ -18,12 +18,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type RemixiconComponentType, RiBox3Line } from "@remixicon/react";
+import type { ReactNode } from "react";
+import { RiBox3Line } from "@remixicon/react";
 
 interface MenuItem {
   title: string;
   href: string;
-  icon: RemixiconComponentType;
+  /** A drawn icon: the server layout can't pass a component. */
+  icon: ReactNode;
 }
 
 // Entries below are appended by the Rokct SDK installer
@@ -52,20 +54,25 @@ const sdkNavItems: { href: string; label: string }[] = [
 export function HandsOnSidebarClient({
   items,
   mobile = false,
+  sdkItems = true,
 }: {
   items: MenuItem[];
+  /** Whether the installed SDKs' own pages (sdkNavItems) are listed too. */
+  sdkItems?: boolean;
   mobile?: boolean;
 }) {
   const pathname = usePathname();
 
   // SDK-injected entries, skipping any route the host already renders.
   const injectedItems = sdkNavItems.filter(
-    (sdkItem) => !items.some((item) => item.href === sdkItem.href),
+    (sdkItem) =>
+      sdkItems && !items.some((item) => item.href === sdkItem.href),
   );
 
   const linkClassName = (href: string) =>
     `flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${
-      pathname === href || (href !== "/handson" && pathname.startsWith(href))
+      pathname === href ||
+      (href !== "/handson/control" && pathname.startsWith(`${href}/`))
         ? "bg-muted text-primary"
         : "text-muted-foreground"
     } ${mobile ? "px-2.5 gap-4 text-foreground" : ""}`;
@@ -78,7 +85,7 @@ export function HandsOnSidebarClient({
           href={item.href}
           className={linkClassName(item.href)}
         >
-          <item.icon className={`h-4 w-4 ${mobile ? "h-5 w-5" : ""}`} />
+          {item.icon}
           {item.title}
         </Link>
       ))}

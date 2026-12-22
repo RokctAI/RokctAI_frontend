@@ -64,6 +64,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { controlMenu } from "./control-menu";
 import { HandsOnSidebarClient } from "./sidebar-client";
 import { AiStatusPill } from "@/components/custom/ai-status-pill";
 
@@ -227,31 +228,24 @@ export default async function HandsOnLayout({
   const session = await auth();
   const branding = (await getGuestBranding()) as any;
   const userRoles = (session?.user as any)?.roles || [];
-  const userRole = userRoles[0]; // Keep for legacy if needed, but logic should use array
   // This shell serves control-plane (rokctapp) users only — the paas product
   // has its own app shell repo (delivery-frontend), so there is no
   // paas-tenant branch here anymore.
 
-  // Helper to check role access
-  const hasRole = (itemRoles?: string[]) => {
-    if (!itemRoles || itemRoles.length === 0) return true; // No roles defined = Everyone
-
-    // If user is System Manager or Administrator, they usually see everything in Control side?
-    // Actually, let's respect the explicit roles. But System Manager is usually in all those lists.
-    // For "My" items (no roles), everyone sees them.
-
-    if (!userRoles || userRoles.length === 0) return false;
-    // Check if ANY of the user's roles match ANY of the item's allowed roles
-    return itemRoles.some((role) => userRoles.includes(role));
-  };
-
-  // Control-plane users ignore module limits (they are the provider), so
-  // access is filtered by role only.
-  const filterItems = (items: any[]) => {
-    return items.filter((item) => hasRole(item.roles));
-  };
-
-  let menuItems: any[] = [];
+  // The control pages that work, for this person's roles (control-menu.ts).
+  // Until queue item 273 (2026-12-22, Claude Duet) this list was never
+  // filled, so every sign-in got "Access Restricted" below.
+  // Icons are drawn here: a component can't be handed to the client sidebar.
+  const menuItems = controlMenu(controlItems, userRoles).map(
+    ({ title, href, icon: Icon }) => ({
+      title,
+      href,
+      icon: <Icon className="h-4 w-4" />,
+    }),
+  );
+  // One site: a platform administrator (signed in at the platform address) is
+  // in no business, so the SDKs' business pages have nothing to show them.
+  const platformAdmin = (session?.user as any)?.platformAdmin === true;
   let title = "Hands-on";
 
   const company = (session?.user as any)?.company;
@@ -259,9 +253,6 @@ export default async function HandsOnLayout({
 
   // Apply Contextual Branding (Dashboard Titles)
   title = branding ? `${companyLabel} Control` : title;
-
-  // Apply Role & Module Filtering
-  menuItems = filterItems(menuItems);
 
   // If no items visible, show Access Denied
   if (menuItems.length === 0) {
@@ -309,7 +300,10 @@ export default async function HandsOnLayout({
         </div>
         <div className="flex-1 overflow-auto py-2">
           <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-            <HandsOnSidebarClient items={menuItems} />
+            <HandsOnSidebarClient
+              items={menuItems}
+              sdkItems={!platformAdmin}
+            />
           </nav>
         </div>
       </aside>
@@ -332,7 +326,11 @@ export default async function HandsOnLayout({
                 >
                   <span className="sr-only">{title}</span>
                 </Link>
-                <HandsOnSidebarClient items={menuItems} mobile />
+                <HandsOnSidebarClient
+                  items={menuItems}
+                  sdkItems={!platformAdmin}
+                  mobile
+                />
               </nav>
             </SheetContent>
           </Sheet>

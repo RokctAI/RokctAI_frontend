@@ -18,15 +18,10 @@
 
 import Link from "next/link";
 import {
-  RiBankCardLine,
-  RiPhoneLine,
-  RiFileTextLine,
-  RiWalletLine,
-  RiSettings3Line,
-  RiCodeLine,
   RiArrowRightLine,
-  RiFileList3Line,
+  RiBugLine,
   RiServerLine,
+  RiToggleLine,
 } from "@remixicon/react";
 
 import {
@@ -39,14 +34,9 @@ import {
 import { Branding } from "@/components/custom/branding";
 import React from "react";
 
+// The pages of control-menu.ts, Dashboard left out: each one's data comes from
+// the hub's own cmds, so no card opens an empty page.
 const modules = [
-  {
-    title: "Subscriptions",
-    description: "Manage company subscriptions and plans.",
-    href: "/handson/control/subscriptions",
-    icon: RiBankCardLine,
-    color: "text-blue-500",
-  },
   {
     title: "Fleet",
     description: "Dockers, heartbeats and settings sync across servers.",
@@ -55,53 +45,18 @@ const modules = [
     color: "text-emerald-500",
   },
   {
-    title: "Vouchers",
-    description: "Create and manage trial and discount vouchers.",
-    href: "/handson/control/vouchers",
-    icon: RiWalletLine,
-    color: "text-indigo-500",
+    title: "Feature switches",
+    description: "What each plan and each business can use.",
+    href: "/handson/control/feature-switches",
+    icon: RiToggleLine,
+    color: "text-blue-500",
   },
   {
-    title: "Telephony",
-    description: "Configure telephony settings and DIDs.",
-    href: "/handson/control/telephony",
-    icon: RiPhoneLine,
-    color: "text-green-500",
-  },
-  {
-    title: "Tender & Tasks",
-    description: "Control tender workflows and tasks.",
-    href: "/handson/control/tender",
-    icon: RiFileTextLine,
-    color: "text-orange-500",
-  },
-  {
-    title: "Finance",
-    description: "Manage wallets, ledgers, and payouts.",
-    href: "/handson/control/finance",
-    icon: RiWalletLine,
-    color: "text-purple-500",
-  },
-  {
-    title: "System",
-    description: "Configure system-wide settings.",
-    href: "/handson/control/system",
-    icon: RiSettings3Line,
-    color: "text-gray-500",
-  },
-  {
-    title: "Developer",
-    description: "Swagger settings, logs, and caches.",
-    href: "/handson/control/developer",
-    icon: RiCodeLine,
+    title: "Errors",
+    description: "Every business's errors, and how often each one happens.",
+    href: "/handson/control/errors",
+    icon: RiBugLine,
     color: "text-red-500",
-  },
-  {
-    title: "Terms & Conditions",
-    description: "Manage master legal templates.",
-    href: "/handson/control/terms",
-    icon: RiFileList3Line,
-    color: "text-amber-500",
   },
 ];
 
