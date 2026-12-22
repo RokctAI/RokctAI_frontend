@@ -27,6 +27,7 @@ import {
   CONTROL_PAGES_ON_PULSAR,
   controlMenu,
 } from "../app/handson/control-menu.ts";
+import { PANEL_NAME, isPanelPath } from "../app/handson/panel-name.ts";
 
 const layout = readFileSync("app/handson/layout.tsx", "utf8");
 const start = layout.indexOf("const controlItems = [");
@@ -64,4 +65,18 @@ test("the dashboard's cards are the same pages", () => {
   const page = readFileSync("app/handson/control/page.tsx", "utf8");
   const cards = [...page.matchAll(/href: "([^"]+)"/g)].map(([, href]) => href);
   assert.deepEqual(cards, CONTROL_PAGES_ON_PULSAR.slice(1));
+});
+
+test("the panel carries its own name, and no site badge", () => {
+  assert.equal(PANEL_NAME, "Sticks Platforms Control");
+  const page = readFileSync("app/handson/control/page.tsx", "utf8");
+  for (const src of [layout, page])
+    assert.doesNotMatch(src, /PLATFORM_NAME|<Branding|AiStatusPill/);
+});
+
+test("the header changes its name on the panel's pages only", () => {
+  for (const path of ["/handson", "/handson/control", "/handson/control/errors"])
+    assert.ok(isPanelPath(path), path);
+  for (const path of ["/", "/landing", "/login", "/handsonly", "/chat/1", null])
+    assert.ok(!isPanelPath(path), String(path));
 });

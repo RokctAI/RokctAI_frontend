@@ -15,7 +15,6 @@
  */
 
 import { auth, signOut } from "@/app/(auth)/auth";
-import { PLATFORM_NAME, getGuestBranding } from "@/app/config/platform";
 import {
   HR_ROLES,
   FINANCE_ROLES,
@@ -65,8 +64,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { controlMenu } from "./control-menu";
+import { PANEL_NAME } from "./panel-name";
 import { HandsOnSidebarClient } from "./sidebar-client";
-import { AiStatusPill } from "@/components/custom/ai-status-pill";
 
 // Define menu items
 const controlItems = [
@@ -226,7 +225,6 @@ export default async function HandsOnLayout({
   children: React.ReactNode;
 }) {
   const session = await auth();
-  const branding = (await getGuestBranding()) as any;
   const userRoles = (session?.user as any)?.roles || [];
   // This shell serves control-plane (rokctapp) users only — the paas product
   // has its own app shell repo (delivery-frontend), so there is no
@@ -246,14 +244,6 @@ export default async function HandsOnLayout({
   // One site: a platform administrator (signed in at the platform address) is
   // in no business, so the SDKs' business pages have nothing to show them.
   const platformAdmin = (session?.user as any)?.platformAdmin === true;
-  let title = "Hands-on";
-
-  const company = (session?.user as any)?.company;
-  const companyLabel = company?.companyName || PLATFORM_NAME;
-
-  // Apply Contextual Branding (Dashboard Titles)
-  title = branding ? `${companyLabel} Control` : title;
-
   // If no items visible, show Access Denied
   if (menuItems.length === 0) {
     return (
@@ -275,28 +265,14 @@ export default async function HandsOnLayout({
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40 md:flex-row pt-14">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 flex-col border-r bg-background md:flex">
+      <aside className="hidden w-64 shrink-0 flex-col border-r bg-background md:flex">
         <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6 justify-between">
           <Link
             href="/handson"
             className="flex items-center gap-2 font-semibold italic"
           >
-            <span className="">
-              {branding ? (
-                <span>
-                  {branding.before}
-                  <span style={branding.style}>{branding.code}</span>
-                  {branding.after}
-                  <span className="ml-2 opacity-60 font-normal">Control</span>
-                </span>
-              ) : (
-                title
-              )}
-            </span>
+            {PANEL_NAME}
           </Link>
-          <div className="scale-75 origin-right">
-            <AiStatusPill />
-          </div>
         </div>
         <div className="flex-1 overflow-auto py-2">
           <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
@@ -322,9 +298,9 @@ export default async function HandsOnLayout({
               <nav className="grid gap-6 text-lg font-medium">
                 <Link
                   href="/handson"
-                  className="group flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:text-base"
+                  className="pr-10 text-lg font-semibold italic"
                 >
-                  <span className="sr-only">{title}</span>
+                  {PANEL_NAME}
                 </Link>
                 <HandsOnSidebarClient
                   items={menuItems}
@@ -334,10 +310,7 @@ export default async function HandsOnLayout({
               </nav>
             </SheetContent>
           </Sheet>
-          <span className="font-semibold flex-1">{title}</span>
-          <div className="scale-75 origin-right">
-            <AiStatusPill />
-          </div>
+          <span className="font-semibold flex-1">{PANEL_NAME}</span>
         </header>
         <main className="flex-1 p-4 sm:px-6 sm:py-0 md:p-8">{children}</main>
       </div>

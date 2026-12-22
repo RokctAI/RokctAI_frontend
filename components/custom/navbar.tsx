@@ -47,8 +47,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import { Branding } from "./branding";
-import { BrandLogo } from "./brand-logo";
+import { NavbarName } from "./navbar-name";
 
 export const Navbar = async () => {
   let session = await auth();
@@ -109,8 +108,7 @@ export const Navbar = async () => {
           {AI_FIRST && session?.user && <History user={session.user} />}
           <div className="flex flex-row gap-2 items-center">
             <Link href="/" className="flex flex-row gap-2 items-center">
-              <BrandLogo width={24} height={24} />
-              <Branding showBadge={true} />
+              <NavbarName />
             </Link>
           </div>
         </div>

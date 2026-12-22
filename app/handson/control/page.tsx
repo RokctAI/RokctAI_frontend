@@ -31,7 +31,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Branding } from "@/components/custom/branding";
+import { PANEL_COMPANY } from "@/app/handson/panel-name";
 import React from "react";
 
 // The pages of control-menu.ts, Dashboard left out: each one's data comes from
@@ -39,7 +39,7 @@ import React from "react";
 const modules = [
   {
     title: "Fleet",
-    description: "Dockers, heartbeats and settings sync across servers.",
+    description: "Your servers, whether they're running and up to date.",
     href: "/handson/control/fleet",
     icon: RiServerLine,
     color: "text-emerald-500",
@@ -65,7 +65,7 @@ export default function AdminDashboardPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold italic">
-          <Branding /> Admin
+          {PANEL_COMPANY} Admin
         </h1>
         <p className="text-muted-foreground">
           Manage your control site configurations and modules.
