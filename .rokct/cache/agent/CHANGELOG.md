@@ -1,3 +1,7 @@
+## Next version
+
+rokct.ai as a corporate website only: a new `app_type.corporate` block (`"common": false`) that installs just the one-company page, its header, words, divisions, fonts and link preview. No chat, sign-up, plans or hub calls (Ray 2026-12-22: "rokct.ai is a corporate website"). Other shells are unchanged. Built by Claude Duet.
+
 ## 1.50.1
 
 usesticks.com What's underneath: the team card now says the chief of staff takes on an HR Stick and HR hires the rest as told, and that each Stick is employed like a person. The last card is Never on leave: a Stick never takes leave or calls in sick, keeps its jobs through a restart and briefs you each morning. English and Afrikaans.

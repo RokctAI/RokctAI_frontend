@@ -186,24 +186,6 @@ jobs:
     name: Compose Offline + Build (Vercel parity)
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    services:
-      # `pnpm run build` runs auth_sdk's db/migrate before next build, exactly
-      # as it does on Vercel, so the job needs a database to migrate into. The
-      # schema is the composed lib/drizzle/, so this also proves the composed
-      # migrations apply to an empty database.
-      postgres:
-        image: postgres:15
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: rokctai
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     steps:
       - uses: actions/checkout@v4
 
@@ -283,24 +265,27 @@ jobs:
           echo "HEAD is clean apart from the stale host copies listed above: composing from the committed cache changed nothing else."
 
       - name: Build the composed tree
-        env:
-          POSTGRES_URL: postgres://postgres:postgres@localhost:5432/rokctai
         run: |
           set -euo pipefail
           pnpm run build 2>&1 | tee build.log
 
-      - name: Assert the composed routes are there
+      - name: Assert the corporate routes, and only those
         run: |
           set -euo pipefail
           MISSING=0
-          for ROUTE in "/landing" "/login" "/register" "/admin" "/manager" "/handson/all/agent" "/handson/all/crm/dashboard" "/handson/all/projects" "/handson/all/accounting/accounts"; do
-            if grep -qE "^[^A-Za-z]*(○|ƒ|●)? ?${ROUTE}\s*$" build.log; then
+          for ROUTE in "/" "/landing" "/about" "/team" "/legal"; do
+            if grep -qE "^[^A-Za-z/]*(○|ƒ|●)? ?${ROUTE}\s*$" build.log; then
               echo "route present: ${ROUTE}"
             else
               echo "::error::${ROUTE} is missing from the build's route table."
               MISSING=1
             fi
           done
+          # rokct.ai is a corporate site (Ray 2026-12-22): no sign-in and no panel.
+          if grep -E "^[^A-Za-z/]*(○|ƒ|●)? ?/(login|register|handson|chat|studio|portal|api)(/|\s|$)" build.log; then
+            echo "::error::The web app is back on the corporate site."
+            MISSING=1
+          fi
           COUNT=$(awk '/^Route \(app\)/{f=1;next} f&&/^$/{exit} f' build.log | grep -cE "(^|[[:space:]])/" || true)
           echo "routes in the table: ${COUNT}"
           {
@@ -310,39 +295,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$MISSING"
 
-  # --- 1.6. SYNC API SCHEMAS ---
-  sync-schemas:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.MONOREPO_PAT || secrets.GITHUB_TOKEN }}
-      - name: Use Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - name: Fetch Latest API Schemas
-        env:
-          MONOREPO_PAT: ${{ secrets.MONOREPO_PAT }}
-        run: node scripts/fetch-schemas.mjs
-      - name: Commit and Push Updated Schemas
-        # A pull_request run checks out refs/pull/N/merge, which cannot be
-        # pushed to; the schema sync only writes back on push/dispatch runs.
-        if: github.event_name != 'pull_request'
-        run: |
-          if git status --porcelain app/config/schemas app/services/platform app/actions/platform lib/platform/validators components/platform/forms | grep -q .; then
-            git config user.email "bot@rokct.ai"
-            git config user.name "RokctAI Bot"
-            git add app/config/schemas app/services/platform app/actions/platform lib/platform/validators components/platform/forms
-            git commit -m "chore: auto-sync, bake schemas, and hydrate TS files [skip ci]"
-            git push origin HEAD:${{ github.ref }}
-          else
-            echo "Schemas and hydrated files are already up to date."
-          fi
-
   # --- 2. UNIFIED PIPELINE (Smart) ---
   pipeline:
-    needs: [detect, sync-schemas]
+    needs: [detect]
     uses: RokctAI/shared-workflows/.github/workflows/universal-pipeline.yml@main
     with:
       backfill_ai_notes_cutoff_version: ${{ inputs.backfill_ai_notes_cutoff_version }}

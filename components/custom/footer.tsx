@@ -17,8 +17,6 @@
 import Link from "next/link";
 import { LEGAL_COMPANY_NAME } from "@/app/config/platform";
 import { listPublicTerms } from "@/app/actions/base/legal";
-import { JobsService } from "@/app/services/control/jobs";
-import { RoadmapPublicService } from "@/app/services/public/roadmap";
 import t from "@/app/lib/i18n";
 import { NetworkStrip } from "@/components/custom/network-strip";
 import { FooterChromeRow } from "@/components/custom/footer-chrome";
@@ -26,33 +24,17 @@ import type { FooterChromeConfig } from "@/components/custom/landing/footer-chro
 import { legalFooterLinks } from "@/components/custom/landing/legal-links";
 
 // rokct.ai's footer, in the redesign Ray approved on 2026-11-01: the yellow
-// R tile and the ROKCT wordmark with the platform's one line, then three
-// columns - Platform (the landing's own sections), Help and Company - and
-// base's footer chrome row under them. Every link goes somewhere that
-// exists: the Platform links are the landing's anchors (from any page they
-// lead back to /landing), Roadmap and Careers show only when there is a
-// public roadmap or an open job, and the legal documents are the chrome
-// row's Legal group. The extension-era columns (AI tools, summarisers,
-// social icons and a Contact us button with nowhere to go) are gone.
-//
-// The copyright / platform-status row is base_sdk's footer chrome
-// (components/custom/footer-chrome.tsx, composed). It probes the platform
-// through the gateway AFTER hydration via the getPlatformStatus() server
-// action. Its site credit reads `© <year> ROKCT · Built with ♥ by ROKCT`
-// (`siteName`; the heart is labelled "love" for a screen reader by base's
-// site-credit.tsx). The row's Legal link group is base's too
-// (components/custom/landing/legal-links.ts): every enabled "Terms and
-// Conditions" document the shell publishes, one link each to
-// corporate_sdk's /legal/<name> page, added per request (`links`).
+// R tile and the ROKCT wordmark with the one line, a Company column with the
+// page's own sections and the team, and base_sdk's footer chrome row (the
+// site credit and the Legal group, from data/legal/ when a page is there).
+// The site has no backend, so nothing here is asked of one.
 const FOOTER_CHROME: FooterChromeConfig = {
   siteName: "ROKCT",
   copyrightHolder: LEGAL_COMPANY_NAME,
-  labels: {
-    statusPrefix: t("system.status_prefix"),
-    operational: t("system.online"),
-    offline: t("system.offline"),
-  },
 };
+
+/** The landing's sections (agent_sdk's corporate page), in its order. */
+const SECTIONS = ["divisions", "platform", "products", "investors"] as const;
 
 /** The R of rokct.ai's mark (public/images/logo.svg without the registered sign). */
 const R_PATH =
@@ -63,39 +45,16 @@ const LINK =
 const HEADING =
   "mb-3.5 font-mono text-[11.5px] font-medium uppercase tracking-[0.08em] text-zinc-500";
 
-async function PublicRoadmapLink() {
-  try {
-    const roadmap = await RoadmapPublicService.getPublicRoadmap();
-    const data = roadmap?.message || roadmap;
-    if (data && data.title) {
-      return (
-        <li>
-          <Link href="/public/roadmap" className={LINK}>
-            {t("footer.roadmap")}
-          </Link>
-        </li>
-      );
-    }
-  } catch (e) {}
-  return null;
-}
-
 export async function Footer() {
   const footerChrome: FooterChromeConfig = {
     ...FOOTER_CHROME,
     links: legalFooterLinks(await listPublicTerms(), t("footer.legal")),
   };
 
-  let hasCareers = false;
-  try {
-    const jobs = await JobsService.getOpenings();
-    if (jobs && jobs.length > 0) hasCareers = true;
-  } catch (e) {}
-
   return (
     <footer className="border-t border-zinc-200 bg-white pb-10 pt-14 text-zinc-600 dark:border-zinc-800 dark:bg-[hsl(240_10%_3.9%)] dark:text-zinc-400">
       <div className="mx-auto max-w-[1280px] px-[clamp(16px,4vw,56px)]">
-        <div className="grid grid-cols-2 gap-8 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+        <div className="grid grid-cols-2 gap-8 lg:grid-cols-[3.6fr_1fr]">
           <div className="col-span-2 lg:col-span-1">
             <Link
               href="/"
@@ -117,56 +76,20 @@ export async function Footer() {
             </p>
           </div>
           <div>
-            <h4 className={HEADING}>{t("footer.platform")}</h4>
-            <ul className="grid gap-2.5">
-              <li>
-                <Link href="/landing#platform" className={LINK}>
-                  {t("footer.modules")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/landing#plans" className={LINK}>
-                  {t("footer.plans")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/landing#funding" className={LINK}>
-                  {t("footer.funding")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/landing#site" className={LINK}>
-                  {t("footer.own_site")}
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4 className={HEADING}>{t("footer.help")}</h4>
-            <ul className="grid gap-2.5">
-              <PublicRoadmapLink />
-              <li>
-                <Link href="/status" className={LINK}>
-                  {t("footer.status")}
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
             <h4 className={HEADING}>{t("footer.company")}</h4>
             <ul className="grid gap-2.5">
+              {SECTIONS.map((section) => (
+                <li key={section}>
+                  <Link href={`/landing#${section}`} className={LINK}>
+                    {t(`agent.corp_${section}`)}
+                  </Link>
+                </li>
+              ))}
               <li>
                 <Link href="/team" className={LINK}>
                   {t("footer.team")}
                 </Link>
               </li>
-              {hasCareers && (
-                <li>
-                  <Link href="/careers" className={LINK}>
-                    {t("footer.careers")}
-                  </Link>
-                </li>
-              )}
             </ul>
           </div>
         </div>
@@ -175,8 +98,7 @@ export async function Footer() {
             agent_sdk 1.24.0 turns it off on rokct.ai, so it draws nothing. */}
         <NetworkStrip surface="footer" />
 
-        {/* Footer Bottom: the site credit, platform status, version and the
-            Legal group - base's footer chrome row. */}
+        {/* Footer Bottom: the site credit and the Legal group - base's footer chrome row. */}
         <FooterChromeRow
           config={footerChrome}
           networkStrip={false}
