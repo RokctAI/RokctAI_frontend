@@ -16,25 +16,30 @@
 
 "use server";
 
-import { GlobalSettingsService } from "@/app/services/control/global_settings";
-import { revalidatePath } from "next/cache";
-
-export async function getGlobalSettings() {
-  return GlobalSettingsService.getGlobalSettings();
+// base_sdk's shared menu reads these. This site has no backend, so they are
+// fixed and nothing can switch them.
+export interface GlobalSettings {
+  isBetaMode: boolean;
+  isDebugMode: boolean;
 }
 
-export async function toggleBetaMode() {
-  const result = await GlobalSettingsService.toggleBetaMode();
-  if (result.success) {
-    revalidatePath("/");
-  }
-  return result;
+export interface GlobalSettingsToggleResult {
+  success: boolean;
+  isBetaMode?: boolean;
+  isDebugMode?: boolean;
+  error?: string;
 }
 
-export async function toggleDebugMode() {
-  const result = await GlobalSettingsService.toggleDebugMode();
-  if (result.success) {
-    revalidatePath("/");
-  }
-  return result;
+const NO_BACKEND = "This site has no backend";
+
+export async function getGlobalSettings(): Promise<GlobalSettings> {
+  return { isBetaMode: false, isDebugMode: false };
+}
+
+export async function toggleBetaMode(): Promise<GlobalSettingsToggleResult> {
+  return { success: false, error: NO_BACKEND };
+}
+
+export async function toggleDebugMode(): Promise<GlobalSettingsToggleResult> {
+  return { success: false, error: NO_BACKEND };
 }

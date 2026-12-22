@@ -1,0 +1,53 @@
+{
+  "name": "rokct_ai_composer",
+  "version": "1.0.0",
+  "description": "rokct.ai, the corporate website (RokctAI/RokctAI_frontend)",
+  "_comment": "This committed file is the composition (.rokct/config/app_type 'corporate' has no registry template). rokct.ai is a corporate website (Ray 2026-12-22): no sign-in, no admin panel and no backend, so data mode is \"local\" and auth_sdk, control_sdk and the business SDKs are left out. `scripts/compose.sh refresh` composes from it.",
+  "data": "local",
+  "sdks": [
+    {
+      "name": "telemetry_sdk",
+      "enabled": true,
+      "source": "git",
+      "git": "https://github.com/RokctAI/core",
+      "path": "../core/telemetry/nextjs",
+      "ref": "main",
+      "sha256": "318d20eb7123ffaa549618d06b4530dfce5df9ba0b07df2328c0c6e1738e36c4",
+      "home_sdk": false,
+      "_comment": "The kernel, always first."
+    },
+    {
+      "name": "base_sdk",
+      "enabled": true,
+      "source": "git",
+      "git": "https://github.com/RokctAI/core",
+      "path": "../core/base/nextjs",
+      "ref": "main",
+      "sha256": "b6c434a1c05611d29f1018f68b9423383f7ecfbf9cc1efe74825ba6c4df98fff",
+      "home_sdk": false,
+      "_comment": "The kernel: the landing host, header, footer row and shared pieces."
+    },
+    {
+      "name": "corporate_sdk",
+      "enabled": true,
+      "source": "git",
+      "git": "https://github.com/RokctAI/corporate",
+      "path": "../corporate/corporate/nextjs",
+      "ref": "main",
+      "sha256": "6e03485fd03617ea1e175adc50354a91af25e213908371fa3581083d8aa7d4ba",
+      "home_sdk": false,
+      "_comment": "/about, /team and /legal, from data/ when a file is there."
+    },
+    {
+      "name": "agent_sdk",
+      "enabled": true,
+      "source": "git",
+      "git": "https://github.com/RokctAI/agent",
+      "path": "../agent/agent/nextjs",
+      "ref": "main",
+      "sha256": "c629e669d7aeba008b2e1c23a845eb65628f09e8538f738abbfa1385bf1088a3",
+      "home_sdk": true,
+      "_comment": "Home SDK through its app_type.corporate block (\"common\": false): the one-company page, its header, words, divisions and link preview. None of the chat, sign-up or plans."
+    }
+  ]
+}

@@ -811,6 +811,117 @@
         "app/(auth)/tenant-host.ts",
         "components/custom/landing/landing-redirect.ts"
       ]
+    },
+    "corporate": {
+      "_comment": "rokct.ai as a corporate website only (RokctAI/RokctAI_frontend, app_type corporate; Ray, 2026-12-22: \"rokct.ai is a corporate website\"). \"common\": false keeps this manifest's top level out of that shell - the chat, the sign-up, the plans and their server actions, which need db/, auth_sdk and a backend. It composes the one-company page, its header, words, divisions, fonts and link preview, and nothing that signs in or calls a hub. The shell's data mode is \"local\" (its own composer.json).",
+      "common": false,
+      "installs": [
+        {
+          "from": "templates/corporate/app/page.tsx",
+          "to": "app/page.tsx"
+        },
+        {
+          "from": "templates/components/custom/rokct-corporate.tsx",
+          "to": "components/custom/rokct-corporate.tsx"
+        },
+        {
+          "from": "templates/components/custom/landing/rokct-corporate.css",
+          "to": "components/custom/landing/rokct-corporate.css"
+        },
+        {
+          "from": "templates/components/custom/landing/rokct-landing.css",
+          "to": "components/custom/landing/rokct-landing.css"
+        },
+        {
+          "from": "templates/components/custom/landing/rokct-landing-classes.ts",
+          "to": "components/custom/landing/rokct-landing-classes.ts"
+        },
+        {
+          "from": "templates/components/custom/landing/rokct-fonts.ts",
+          "to": "components/custom/landing/rokct-fonts.ts"
+        },
+        {
+          "from": "templates/components/custom/landing/fonts/rokct",
+          "to": "components/custom/landing/fonts/rokct"
+        },
+        {
+          "from": "templates/components/custom/landing/corp-links.ts",
+          "to": "components/custom/landing/corp-links.ts"
+        },
+        {
+          "from": "templates/components/custom/landing/rokct-divisions.ts",
+          "to": "components/custom/landing/rokct-divisions.ts"
+        },
+        {
+          "from": "templates/components/custom/landing/rokct-divisions.server.ts",
+          "to": "components/custom/landing/rokct-divisions.server.ts"
+        },
+        {
+          "from": "templates/components/custom/landing/agent-header-menu.ts",
+          "to": "components/custom/landing/agent-header-menu.ts"
+        },
+        {
+          "from": "templates/components/custom/landing/agent-hero-copy.ts",
+          "to": "components/custom/landing/agent-hero-copy.ts"
+        },
+        {
+          "from": "templates/components/custom/landing/agent-site-metadata.ts",
+          "to": "components/custom/landing/agent-site-metadata.ts"
+        },
+        {
+          "from": "templates/components/custom/landing/agent-network-strip.ts",
+          "to": "components/custom/landing/agent-network-strip.ts"
+        },
+        {
+          "from": "templates/app/lib/i18n/sdk/agent.json",
+          "to": "app/lib/i18n/sdk/agent.json"
+        },
+        {
+          "from": "templates/public/landing/agent/rk-mark.svg",
+          "to": "public/landing/agent/rk-mark.svg"
+        }
+      ],
+      "dependencies": {
+        "@remixicon/react": "^4.6.0",
+        "server-only": "^0.0.1"
+      },
+      "integrations": [
+        {
+          "target": "components/custom/landing/hero-copy.ts",
+          "placeholder": "// @rokct-sdk-hero-copy-start",
+          "replacement": "  { id: \"agent-hero\", load: () => import(\"@/components/custom/landing/agent-hero-copy\") },"
+        },
+        {
+          "target": "components/custom/landing/page-sections.ts",
+          "placeholder": "// @rokct-sdk-page-sections-start",
+          "replacement": "  { id: \"rokct-corporate\", load: () => import(\"@/components/custom/rokct-corporate\") },"
+        },
+        {
+          "target": "components/custom/landing/header-menu.ts",
+          "placeholder": "// @rokct-sdk-header-menu-start",
+          "replacement": "  { id: \"agent-header-menu\", load: () => import(\"@/components/custom/landing/agent-header-menu\") },"
+        },
+        {
+          "target": "components/custom/landing/site-metadata.ts",
+          "placeholder": "// @rokct-sdk-site-metadata-start",
+          "replacement": "  { id: \"agent-site-metadata\", load: () => import(\"@/components/custom/landing/agent-site-metadata\") },"
+        },
+        {
+          "target": "components/custom/landing/network-strip.ts",
+          "placeholder": "// @rokct-sdk-network-strip-start",
+          "replacement": "  { id: \"agent-network-strip\", load: () => import(\"@/components/custom/landing/agent-network-strip\") },"
+        }
+      ],
+      "requires": [
+        "app/config/platform.ts",
+        "app/lib/i18n/index.ts",
+        "app/landing/page.tsx",
+        "components/custom/landing/header-menu.ts",
+        "components/custom/landing/hero-copy.ts",
+        "components/custom/landing/network-strip.ts",
+        "components/custom/landing/page-sections.ts",
+        "components/custom/landing/site-metadata.ts"
+      ]
     }
   },
   "_comment_version_1_30_0": "1.30.0: rokct.ai becomes the corporate home of one technology company (Ray, 2026-11-21): components/custom/rokct-corporate.tsx is the ONE page section (divisions, platform, products, Opportunities for people, investors), replacing the seven rokct-* sections and pricing in the page-sections registry. The old section files stay installed but unregistered (unused; deleting them is Ray's call). Divisions pass the hider (landing/rokct-divisions.ts): a division is listed only when a card in the shell's divisions/ folder names it; cards arrive like CORTEX showcase cards, by RokctAI/shared-workflows division-announce.yml from each division repo's .rokct/division.json. All words are trkeys agent.corp_* (EN and AF)."
