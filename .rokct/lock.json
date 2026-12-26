@@ -34,7 +34,7 @@
       "commit": "427a2c8b2c3b16a0842968eba8e244d75c8eb562",
       "version": "1.75.0",
       "install_py_sha256": "b6c434a1c05611d29f1018f68b9423383f7ecfbf9cc1efe74825ba6c4df98fff",
-      "content_sha256": "fa94b8c9ebcf6abad07eedd276878c2844b7fc707eb440f73d3b1f12df3b9468"
+      "content_sha256": "ca359dcf2bbdceada0515cc8ef826787cc2e01f28260ad108fe174bdd07fc252"
     },
     {
       "name": "corporate_sdk",

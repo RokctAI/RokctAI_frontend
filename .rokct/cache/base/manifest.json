@@ -151,6 +151,10 @@
       "to": "app/site-shots"
     },
     {
+      "from": "templates/scripts/site-shots-fetch.mjs",
+      "to": "scripts/site-shots-fetch.mjs"
+    },
+    {
       "from": "templates/components/custom/landing/download-platform.ts",
       "to": "components/custom/landing/download-platform.ts"
     },
