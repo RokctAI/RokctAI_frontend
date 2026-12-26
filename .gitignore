@@ -268,4 +268,9 @@ migrate_working_dir/
 /public/brand/marks/google-play.svg
 /public/brand/marks/windows.svg
 /public/landing/agent/rk-mark.svg
+/scripts/site-shots-fetch.mjs
 # @rokct-composed-end
+
+# This site's own pictures, fetched by scripts/site-shots-fetch.mjs on every build.
+/public/site-shots/
+/public/site-shots.new/

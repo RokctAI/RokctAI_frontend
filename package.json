@@ -5,6 +5,7 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "node lib/site-data/generate.mjs && next dev --turbo",
+    "prebuild": "node scripts/site-shots-fetch.mjs RokctAI/RokctAI_frontend",
     "build": "node lib/site-data/generate.mjs && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit"
