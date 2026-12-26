@@ -58,7 +58,7 @@ env:
 jobs:
   shots:
     name: Build, photograph, gate, publish
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04  # Playwright has no chromium for the newer ubuntu-latest yet
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
