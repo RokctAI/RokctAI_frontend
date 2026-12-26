@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "repo": "RokctAI/RokctAI_frontend",
+  "commit": "a34bb0743c7ce2a365dbdfdd0a01dd72808f541c",
+  "taken_at": "2026-12-26T12:02:04Z",
+  "dir": "shots/a34bb0743c7ce2a365dbdfdd0a01dd72808f541c",
+  "files": {
+    "desktop-light.webp": {
+      "width": 1200,
+      "height": 833,
+      "bytes": 30260,
+      "sha256": "3e6453fe6b3cccab8725ba21ca7130fa3770dbc9cbdb386f38a9144e6f9ae944"
+    },
+    "desktop-dark.webp": {
+      "width": 1200,
+      "height": 833,
+      "bytes": 28110,
+      "sha256": "ca2876c9e6b067c568101f69b42c952d5534d38e978a22862b0369aec33405a2"
+    },
+    "option-light.webp": {
+      "width": 800,
+      "height": 500,
+      "bytes": 16830,
+      "sha256": "9f93d7d8d4fcbd17b45ca5c6fdfda2954db6b896fc059738805d1a07178e91ee"
+    },
+    "option-dark.webp": {
+      "width": 800,
+      "height": 500,
+      "bytes": 15780,
+      "sha256": "007361da96a9e06579133a510c53e41d5a785628c1a7ff92a03fcbccf58adf16"
+    },
+    "phone-light.webp": {
+      "width": 560,
+      "height": 1149,
+      "bytes": 31914,
+      "sha256": "ca3a88716d01e8a0d38e9f4c605eb4880f909a07d76267793f0f8e9aee4e082d"
+    },
+    "phone-dark.webp": {
+      "width": 560,
+      "height": 1149,
+      "bytes": 30192,
+      "sha256": "ab92a21f07e86b631cd80cc1817b4375c31b9f07ae5a045be14af729fa4a9016"
+    }
+  }
+}
