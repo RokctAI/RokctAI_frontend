@@ -15,12 +15,9 @@
  */
 
 // The words, numbers and pictures on rokct.ai's landing page (1.24.0), as
-// Ray approved them in the redesign concept on 2026-11-01. The section
-// components (rokct-hero, rokct-platform, rokct-how, rokct-funding,
-// rokct-plans and rokct-closing under components/custom/) draw the layout
-// and read everything they say from here, so this is the one file a host
-// edits to change what the page says (the installer's hash check then
-// leaves the edited copy alone on later composes).
+// Ray approved them in the redesign concept on 2026-11-01. The sections
+// that drew it are gone (queue item 376); the sign-in frame still reads its
+// words from here (agent-auth/rokct-auth-copy.ts).
 //
 // Every sample in the chat console and the module panes is labelled as a
 // sample on the page: no real company, invoice or person is named as a

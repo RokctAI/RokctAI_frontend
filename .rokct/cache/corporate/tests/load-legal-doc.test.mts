@@ -97,7 +97,7 @@ describe('bundledLegalDoc', () => {
   it('is the bundled page of the slug in any mode that bundles the folder', () => {
     reader.set('hybrid', { legal: FOLDER });
     assert.deepEqual(bundledLegalDoc('privacy'), {
-      name: 'privacy', title: 'Privacy', body: '# Privacy\n\nFrom the folder.', disabled: false,
+      name: 'privacy', title: 'Privacy', body: '# Privacy\n\nFrom the folder.', disabled: false, markdown: true,
     });
     assert.equal(bundledLegalDoc('cookies'), null);
     reader.set('local', { legal: FOLDER });
@@ -119,7 +119,7 @@ describe('bundledLegalDoc', () => {
 
   it('legalDocFromSiteData maps a page and answers null for a slug the folder lacks', () => {
     assert.deepEqual(legalDocFromSiteData('terms', FOLDER), {
-      name: 'terms', title: 'Terms', body: '# Terms\n\nFrom the folder.', disabled: false,
+      name: 'terms', title: 'Terms', body: '# Terms\n\nFrom the folder.', disabled: false, markdown: true,
     });
     assert.equal(legalDocFromSiteData('cookies', FOLDER), null);
   });

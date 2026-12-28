@@ -17,7 +17,6 @@
 "use client";
 
 import {
-  RiLoader4Line,
   RiLineChartLine,
   RiShoppingCartLine,
   RiArchiveLine,
@@ -37,6 +36,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { CardsPageLoading } from "@/components/ui/loading-shapes";
 
 import t from "@/app/lib/i18n";
 export default function ReportsPage() {
@@ -60,11 +60,7 @@ export default function ReportsPage() {
   }
 
   if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <RiLoader4Line className="size-8 animate-spin text-gray-500" />
-      </div>
-    );
+    return <CardsPageLoading title={t("telemetry.analytics_reports")} grid="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" className="p-8 space-y-8" />;
   }
 
   return (

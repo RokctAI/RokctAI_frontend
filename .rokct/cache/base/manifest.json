@@ -1,6 +1,11 @@
 {
   "name": "base_sdk",
-  "version": "1.75.0",
+  "version": "1.89.1",
+  "_comment_version_1_89_0": "1.88.0 -> 1.89.0 (built by Claude Duet, 2026-12-26; Ray: \"Chat is needed for my businesses. Sticks, cortex, Polaris and supacharge\", \"Yes, build it\"): the chat on a site. New registry components/custom/landing/site-chat.ts (// @rokct-sdk-site-chat-start): a home SDK registers one module (whose chat, its look, its fixed words, what the site says of itself) and the theme seam draws the button and the sheet. Nothing registered: nothing drawn, no call. Registered: the button shows only once the owner switched the chat on in the Sticks app. Routes: /site-chat (the page's way to pulsar api.website_chat.*), /site-chat/head/<key>.svg and /website-chat.json (what the Stick may know, public). SITE_CHAT_URL names the platform for a site whose ROKCT_BASE_URL is another server.",
+  "_comment_version_1_83_0": "1.82.0 -> 1.83.0 (built by Claude Duet, 2026-12-26; Ray: \"Why don't those pictures not fetch during build and keep as files not in memory?\", \"Do them all\"): new scripts/site-shots-fetch.mjs. A shell that runs `node scripts/site-shots-fetch.mjs RokctAI/<shell>` in its npm prebuild, after scripts/compose.sh, gets its own first-screen pictures as plain files in public/site-shots/ (add /public/site-shots/ to its .gitignore). Same addresses, bytes and manifest as app/site-shots/[file]/route.ts, which stays and answers for a shell that doesn't run it. Nothing to install.",
+  "_comment_version_1_82_0": "1.81.0 -> 1.82.0 (built by Claude Duet, 2026-12-23; Ray: \"Hide emails everywhere then so all sites have it hidden to bots\", \"add it as rule in SDK ecosystem\"): no public page carries an email address in one piece. HiddenEmail (components/custom/hidden-email.client.tsx) draws one address, EmailText and EmailHtml (components/custom/email-text.tsx) draw words and HTML that may hold some; the rules are components/custom/landing/hidden-email.ts. How to use them: docs/hidden-email.md.",
+  "_comment_version_1_78_0": "1.77.1 -> 1.78.0 (built by Claude Duet, 2026-12-23; Ray: \"should block that person not everyone\"): platformCall takes visitor: true for a call the server counts by address (signing in, signing up, codes). It then goes straight to the server's container with the visitor's address, when ROKCT_INNER_ORIGIN and ROKCT_INNER_HOSTS are set (PlatformStack sets them for the sites it runs); without them nothing changes. New src/services/visitor-call.ts. No cmd or route changed.",
+  "_comment_version_1_76_0": "1.75.0 -> 1.76.0 (built by Claude Duet, 2026-12-22; Ray: \"no spinners, shimmers only\"): new components/ui/loading-shapes.tsx, the shapes a page or section shows while it loads (TableRowsLoading, TableLoading, CardsLoading, FormLoading, ListLoading and the page versions with the page's own title). components/ui/skeleton.tsx shimmers: a light sweeps across it (skeleton.module.css), still under reduced motion. SDK pages list components/ui/loading-shapes.tsx under requires.",
   "_comment_version_1_75_0": "1.74.0 -> 1.75.0 (built by Claude Duet, 2026-12-19; Ray: \"you can remove it\", on cortexagency.co/landing once the hosting plans were dropped): a ninth landing registry, components/custom/landing/landing-redirect.ts (// @rokct-sdk-landing-redirect-start, one line `{ id: \"<sdk>-landing-redirect\", to: \"/\" }`). app/landing/page.tsx sends /landing to the first entry's path; with nothing registered /landing renders as before.",
   "_comment_version_1_74_0": "1.73.1 -> 1.74.0 (built by Claude Duet, 2026-12-19, Ray: \"So in one site you will also hide buttons in nextjs?\"): on the one Pulsar site the admin and client menus leave out the links of SDKs the business's plan does not list, and the sidebar leaves out the merchant and delivery menus when merchants or delivery is off. New components/custom/nav/sdk-access.ts (SDK_ROUTES from every SDK's nextjs manifest, core scripts/gen_sdk_routes.py; sdkAllowed, sdkOfRoute, routeAllowed, visibleNav). The list is session.user.sdks (auth_sdk, from Pulsar api.system.my_sdks); with no list or \"*\" every link shows. The server refuses those calls anyway (core standard 3).",
   "_comment_version_1_73_1": "1.73.0 -> 1.73.1: the auth: false rule moves into HeaderAuthSlot's loader (with the registered menu), so the server HTML of a shell that turns the pair off never carries Log in / Sign up; 1.73.0 hid it only after mount.",
@@ -52,6 +57,18 @@
     {
       "from": "templates/components/custom/footer-chrome.tsx",
       "to": "components/custom/footer-chrome.tsx"
+    },
+    {
+      "from": "templates/components/custom/hidden-email.client.tsx",
+      "to": "components/custom/hidden-email.client.tsx"
+    },
+    {
+      "from": "templates/components/custom/email-text.tsx",
+      "to": "components/custom/email-text.tsx"
+    },
+    {
+      "from": "templates/components/custom/landing/hidden-email.ts",
+      "to": "components/custom/landing/hidden-email.ts"
     },
     {
       "from": "templates/components/custom/site-credit.tsx",
@@ -259,6 +276,42 @@
     {
       "from": "templates/components/custom/landing/plans-query.ts",
       "to": "components/custom/landing/plans-query.ts"
+    },
+    {
+      "from": "templates/components/custom/landing/site-chat.ts",
+      "to": "components/custom/landing/site-chat.ts"
+    },
+    {
+      "from": "templates/components/custom/landing/site-chat-desk.ts",
+      "to": "components/custom/landing/site-chat-desk.ts"
+    },
+    {
+      "from": "templates/components/custom/landing/site-chat-heads.ts",
+      "to": "components/custom/landing/site-chat-heads.ts"
+    },
+    {
+      "from": "templates/components/custom/site-chat.tsx",
+      "to": "components/custom/site-chat.tsx"
+    },
+    {
+      "from": "templates/components/custom/site-chat.client.tsx",
+      "to": "components/custom/site-chat.client.tsx"
+    },
+    {
+      "from": "templates/components/custom/site-chat.css",
+      "to": "components/custom/site-chat.css"
+    },
+    {
+      "from": "templates/app/site-chat/route.ts",
+      "to": "app/site-chat/route.ts"
+    },
+    {
+      "from": "templates/app/site-chat/head/[key]/route.ts",
+      "to": "app/site-chat/head/[key]/route.ts"
+    },
+    {
+      "from": "templates/app/website-chat.json/route.ts",
+      "to": "app/website-chat.json/route.ts"
     },
     {
       "from": "templates/components/custom/landing/landing-redirect.ts",
@@ -550,6 +603,14 @@
       "to": "components/ui/skeleton.tsx"
     },
     {
+      "from": "templates/components/ui/skeleton.module.css",
+      "to": "components/ui/skeleton.module.css"
+    },
+    {
+      "from": "templates/components/ui/loading-shapes.tsx",
+      "to": "components/ui/loading-shapes.tsx"
+    },
+    {
       "from": "templates/components/ui/switch.tsx",
       "to": "components/ui/switch.tsx"
     },
@@ -572,6 +633,14 @@
     {
       "from": "templates/app/lib/i18n/phrases.ts",
       "to": "app/lib/i18n/phrases.ts"
+    },
+    {
+      "from": "templates/app/lib/stored-time.ts",
+      "to": "app/lib/stored-time.ts"
+    },
+    {
+      "from": "templates/components/ui/stored-time.tsx",
+      "to": "components/ui/stored-time.tsx"
     }
   ],
   "dependencies": {

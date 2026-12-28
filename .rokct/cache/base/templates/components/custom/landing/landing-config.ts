@@ -105,8 +105,6 @@ export const LANDING_CONFIG: LandingConfig = {
         "billing_interval_count",
         "trial_period_days",
         "plan_category",
-        "is_per_seat_plan",
-        "base_user_count",
       ],
       order_by: "cost asc",
     },

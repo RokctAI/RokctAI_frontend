@@ -63,6 +63,7 @@ import {
   frameSectionsOf,
   landingNavItemsOf,
   resolveSiteFrame,
+  visitorOf,
 } from './site-frame.ts';
 
 // A section component stub: the arrangement never renders it.
@@ -754,6 +755,13 @@ describe('site frame', () => {
       MENU,
     );
     assert.equal(only.registered, false, 'a frame section renders turns down is not a frame');
+  });
+
+  it('visitorOf hands a page the name and email of who is signed in and nothing else', () => {
+    const user = { id: 'a@b.c', name: 'Ann', email: 'a@b.c', roles: ['Sticks Owner'], plan: 'Pro', siteName: 'acme', apiKey: 'k', sdks: '*' };
+    assert.deepEqual(visitorOf({ user, expires: 'x' }), { user: { name: 'Ann', email: 'a@b.c' } });
+    assert.deepEqual(visitorOf({ user: { email: 'a@b.c', name: null } }), { user: { email: 'a@b.c' } });
+    for (const none of [null, undefined, {}, { user: null }]) assert.equal(visitorOf(none), null);
   });
 
   it('resolveSiteFrame loads the registries: neutral answers unregistered, a marked entry registers', async () => {

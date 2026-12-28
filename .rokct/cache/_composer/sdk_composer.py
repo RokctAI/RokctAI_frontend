@@ -387,6 +387,60 @@ def resolve_and_cache_sdks(sdks):
                 FAILED_SDKS.append(sdk_name)
 
 
+def made_for_this_site(sdks):
+    """The SDKs that have pages for this site. Ray, 2026-12-23, on usesticks.com: "it must take all sdks now except
+    betassist". So its template lists them all, and an entry with "own_block_only": true joins the site once its manifest has
+    an app_type block for it. Until then nothing of it lands on the site, and the template says so under "waiting"
+    (checked by tools/check_sticks_web.py). Such an SDK also brings only the files that block names, so a site's committed cache
+    never holds pages that the site doesn't show."""
+    app_type = resolve_app_type()
+    keep, waiting = [], []
+    for sdk in sdks:
+        cache = resolve_active_path(sdk)
+        if not sdk.get("own_block_only"):
+            keep.append(sdk)
+            continue
+        with open(os.path.join(cache, "manifest.json"), "r", encoding="utf-8") as f:
+            block = (json.load(f).get("app_type") or {}).get(app_type)
+        if not block:
+            waiting.append(sdk["name"])
+            shutil.rmtree(cache)
+            continue
+        keep.append(sdk)
+        if block.get("common") is False:
+            keep_only_named_files(cache, block)
+    if waiting:
+        print(f"[i] No page for this site yet: {', '.join(waiting)}")
+        leave_out_of_composer_json(waiting)
+    return keep
+
+
+def keep_only_named_files(cache, block):
+    """Takes every file out of an SDK's cache that its block doesn't install."""
+    named = [os.path.normpath(i["from"]) for i in block.get("installs") or [] if isinstance(i, dict) and i.get("from")]
+    named += ["install.py", "manifest.json", "LICENSE"]
+    for root, _, files in os.walk(cache, topdown=False):
+        for name in files:
+            rel = os.path.relpath(os.path.join(root, name), cache)
+            if not any(rel == n or rel.startswith(n + os.sep) for n in named):
+                os.remove(os.path.join(root, name))
+        if root != cache and not os.listdir(root):
+            os.rmdir(root)
+
+
+def leave_out_of_composer_json(names):
+    """What reads composer.json afterwards (the site's lock) sees only what was composed."""
+    path = os.path.join(PROJECT_ROOT, "composer.json")
+    with open(path, "r", encoding="utf-8") as f:
+        config = json.load(f)
+    for sdk in config.get("sdks", []):
+        if isinstance(sdk, dict) and sdk.get("name") in names:
+            sdk["enabled"] = False
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(config, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
 def resolve_active_path(sdk_config):
     sdk_name = sdk_config["name"] if isinstance(sdk_config, dict) else sdk_config
     clean_name = clean_sdk_name(sdk_name)
@@ -650,7 +704,8 @@ def _carry_shell_owned_keys_standalone(template_text, composer_path):
     return json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
 
 
-# The Next.js registry: one <app_type>.json per shell product, sdks[] only.
+# The Next.js registry: one <app_type>_web.json (or <app_type>.json) per shell
+# product, sdks[] only.
 # The backend's modules[] live in core/utils/frappe/composer/ - each side
 # lists its own SDKs, so one backend can serve many app shells.
 COMPOSER_TEMPLATES_REL = "core/utils/nextjs/composer"
@@ -718,9 +773,11 @@ def load_composer_core():
 def _fetch_template_standalone(name):
     """Fetch the Next.js template, falling back to the legacy combined
     frappe template's sdks[] when the Next.js registry has no such name."""
-    text = _fetch_template_url(COMPOSER_TEMPLATES_RAW_BASE, name)
-    if text is not None:
-        return text
+    # A website's list is named <app_type>_web.
+    for candidate in ([] if name.endswith("_web") else [f"{name}_web"]) + [name]:
+        text = _fetch_template_url(COMPOSER_TEMPLATES_RAW_BASE, candidate)
+        if text is not None:
+            return text
     legacy = _fetch_template_url(LEGACY_COMPOSER_TEMPLATES_RAW_BASE, name)
     if legacy is None:
         return None
@@ -771,39 +828,8 @@ def announce_own_composer_json():
         )
 
 
-def resolve_composer_config():
-    """Materialize composer.json from the registry template named by
-    .rokct/config/app_type, when it names one. Delegates to the shared
-    composer core (core/utils/frappe/compose_backend.py) whenever a protocol
-    checkout is locatable, reading the Next.js registry
-    (core/utils/nextjs/composer/<app_type>.json, falling back to the legacy
-    frappe template's sdks[] during rollout), so both stacks resolve templates with one
-    implementation; otherwise falls back to the same data-only fetch the
-    flutter CI uses. Returns True when composer.json was (re)written. Either
-    way the shell's own top-level keys (SHELL_OWNED_COMPOSER_KEYS - the
-    "data" mode base_sdk reads, and its comment) survive the rewrite."""
-    core = load_composer_core()
-    if core is not None and hasattr(core, "NEXTJS_COMPOSER_TEMPLATES_REL"):
-        written = core.resolve_composer_config(
-            PROJECT_ROOT,
-            registry_rel=COMPOSER_TEMPLATES_REL,
-            fallback_rel=LEGACY_COMPOSER_TEMPLATES_REL,
-        )
-        if not written:
-            announce_own_composer_json()
-        return written
-    if core is not None:
-        # An older protocol checkout whose core predates the split: its
-        # registry is the combined frappe one, which still carries sdks[].
-        return core.resolve_composer_config(PROJECT_ROOT)
-
-    name = resolve_app_type()
-    if not name or not all(c.islower() or c.isdigit() or c in "_-" for c in name):
-        return False
-    text = _fetch_template_standalone(name)
-    if text is None:
-        announce_own_composer_json()
-        return False
+def write_composer_json(name, text):
+    """composer.json from the registry template called name; the shell's own top-level keys stay. False when it is no JSON."""
     try:
         json.loads(text)
     except Exception as e:
@@ -827,6 +853,47 @@ def resolve_composer_config():
         fh.write(text)
     print(f"[+] composer.json {action} from registry template '{name}'")
     return True
+
+
+def resolve_composer_config():
+    """Materialize composer.json from the registry template named by
+    .rokct/config/app_type, when it names one. Delegates to the shared
+    composer core (core/utils/frappe/compose_backend.py) whenever a protocol
+    checkout is locatable, reading the Next.js registry
+    (core/utils/nextjs/composer/<app_type>.json, falling back to the legacy
+    frappe template's sdks[] during rollout), so both stacks resolve templates with one
+    implementation; otherwise falls back to the same data-only fetch the
+    flutter CI uses. Returns True when composer.json was (re)written. Either
+    way the shell's own top-level keys (SHELL_OWNED_COMPOSER_KEYS - the
+    "data" mode base_sdk reads, and its comment) survive the rewrite."""
+    core = load_composer_core()
+    name = resolve_app_type()
+    text = None
+    if core is not None and hasattr(core, "NEXTJS_COMPOSER_TEMPLATES_REL"):
+        if name and not name.endswith("_web"):
+            text, _ = core.fetch_composer_template(f"{name}_web", PROJECT_ROOT, COMPOSER_TEMPLATES_REL)
+        if text is not None:
+            return write_composer_json(f"{name}_web", text)
+        written = core.resolve_composer_config(
+            PROJECT_ROOT,
+            registry_rel=COMPOSER_TEMPLATES_REL,
+            fallback_rel=LEGACY_COMPOSER_TEMPLATES_REL,
+        )
+        if not written:
+            announce_own_composer_json()
+        return written
+    if core is not None:
+        # An older protocol checkout whose core predates the split: its
+        # registry is the combined frappe one, which still carries sdks[].
+        return core.resolve_composer_config(PROJECT_ROOT)
+
+    if not name or not all(c.islower() or c.isdigit() or c in "_-" for c in name):
+        return False
+    text = _fetch_template_standalone(name)
+    if text is None:
+        announce_own_composer_json()
+        return False
+    return write_composer_json(name, text)
 
 
 # ---------------------------------------------------------------------------
@@ -1063,6 +1130,8 @@ def main():
     record_home_sdk(home_sdk_name)
 
     resolve_and_cache_sdks(sdks_to_install)
+    sdks_to_install = made_for_this_site(sdks_to_install)
+    all_enabled_sdks = [s for s in all_enabled_sdks if s in sdks_to_install or not s.get("own_block_only")]
 
     # Fail fast, before any installer touches the host.
     check_sdk_requires(sdks_to_install, all_enabled_sdks)

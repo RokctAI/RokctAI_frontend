@@ -31,18 +31,22 @@ import {
   type MarkdownInline,
 } from "@/components/custom/company/markdown-parser";
 
+import { EmailText } from "@/components/custom/email-text";
+import { HiddenEmail } from "@/components/custom/hidden-email.client";
+import { emailParts } from "@/components/custom/landing/hidden-email";
 import { tx } from "@/app/lib/i18n/phrases";
+
 function Inline({ nodes }: { nodes: MarkdownInline[] }) {
   return (
     <>
       {nodes.map((node, index) => {
         switch (node.type) {
           case "text":
-            return <React.Fragment key={index}>{tx(node.text)}</React.Fragment>;
+            return <EmailText key={index} text={tx(node.text)} link={false} />;
           case "code":
             return (
               <code key={index} className="rounded bg-black/5 px-1 py-0.5 text-[0.9em] dark:bg-white/10">
-                {tx(node.text)}
+                <EmailText text={tx(node.text)} link={false} />
               </code>
             );
           case "strong":
@@ -57,7 +61,20 @@ function Inline({ nodes }: { nodes: MarkdownInline[] }) {
                 <Inline nodes={node.children} />
               </em>
             );
-          case "link":
+          case "link": {
+            // A mail link: its address is hidden from the programs that collect them (Ray 2026-12-23).
+            // Written in the text as (email:hello at example.com), it is never in one piece in a public repo either.
+            const [, address, more = ""] = /^(?:mailto|email):([^?]*)(\?.*)?$/i.exec(node.href) ?? [];
+            const mail = emailParts(address?.replace(" at ", "@"));
+            if (mail) {
+              const [only] = node.children;
+              const same = node.children.length === 1 && only.type === "text" && only.text === address;
+              return (
+                <HiddenEmail key={index} {...mail} more={more} className="underline underline-offset-4">
+                  {same ? undefined : <Inline nodes={node.children} />}
+                </HiddenEmail>
+              );
+            }
             return node.href.startsWith("/") || node.href.startsWith("#") ? (
               <Link key={index} href={node.href} className="underline underline-offset-4">
                 <Inline nodes={node.children} />
@@ -72,6 +89,7 @@ function Inline({ nodes }: { nodes: MarkdownInline[] }) {
                 <Inline nodes={node.children} />
               </a>
             );
+          }
         }
       })}
     </>
@@ -124,7 +142,7 @@ function Block({ block }: { block: MarkdownBlock }) {
     case "code":
       return (
         <pre className="overflow-x-auto rounded-lg bg-black/5 p-4 text-sm dark:bg-white/10">
-          <code>{tx(block.text)}</code>
+          <code><EmailText text={tx(block.text)} link={false} /></code>
         </pre>
       );
     case "rule":

@@ -29,6 +29,7 @@ export {
 // Everything below is server-only (session + request headers); client
 // code imports './telemetry' and './gateway-constants' directly.
 export {
+  currentVisitor,
   platformCall,
   paasCall,
   resolveTenantBaseUrl,
@@ -38,6 +39,7 @@ export {
   type RequestLike,
   type TenantResolutionInput,
 } from './platform-gateway';
+export { fetchForVisitor, insideUrl, visitorAddress } from './visitor-call';
 export {
   getPlatformSession,
   isNextRenderSignal,

@@ -28,7 +28,11 @@
  *  - tenant sites:  prefix-free dotted names (`api.lms.get_courses`),
  *    resolved against the composed app's own whitelist server-side.
  *  - control sites: only cmds carrying the `control:` prefix
- *    (`control:get_public_opportunities`).
+ *    (`control:get_pricing_metadata`).
+ *
+ * Every call is a POST with `{cmd, payload}` as its JSON body, like the Dart
+ * client's. The server refuses a GET at this address, so there is no option
+ * for one (agent queue item 512).
  *
  * Tenant resolution (the Dart `HttpService` baseUrl + `TokenInterceptor`
  * pair, folded in here): one Next.js instance serves any number of
@@ -82,6 +86,7 @@ import {
   registerControlTenantHostResolver,
   sameTenantOrigin,
 } from './tenant-host-control';
+import { fetchForVisitor, visitorAddress } from './visitor-call';
 
 export { PLATFORM_GATEWAY_METHOD, PLATFORM_GATEWAY_PATH };
 
@@ -168,11 +173,22 @@ export async function resolveTenantBaseUrl(
 async function requestHost(
   request?: RequestLike | null,
 ): Promise<string | undefined> {
-  const fromRequest = hostFromHeaders(request?.headers);
-  if (fromRequest) return fromRequest;
+  return hostFromHeaders(request?.headers) ?? fromRequestHeaders(hostFromHeaders);
+}
+
+/** The address of the visitor whose request this is (see visitor-call.ts). */
+export async function currentVisitor(
+  request?: RequestLike | null,
+): Promise<string | undefined> {
+  return visitorAddress(request?.headers) ?? fromRequestHeaders(visitorAddress);
+}
+
+async function fromRequestHeaders(
+  read: (headers: RequestLike['headers']) => string | undefined,
+): Promise<string | undefined> {
   try {
     const { headers } = await import('next/headers');
-    return hostFromHeaders(await headers());
+    return read(await headers());
   } catch (e) {
     if (isNextRenderSignal(e)) throw e;
     return undefined; // no request scope (static render, script, test)
@@ -180,14 +196,6 @@ async function requestHost(
 }
 
 export interface PlatformCallOptions extends TenantResolutionInput {
-  /**
-   * `'POST'` (the default) sends `{cmd, payload}` as a JSON body — the
-   * canonical gateway contract, identical to the Dart client. `'GET'`
-   * sends them as query params (`payload` JSON-stringified) so Next.js
-   * fetch caching (`next.revalidate`) applies — use it for public,
-   * cacheable reads; the gateway accepts both.
-   */
-  method?: 'GET' | 'POST';
   /**
    * Extra request headers — e.g. an idempotency key, or an explicit
    * `Authorization` that takes precedence over the session's credentials.
@@ -204,6 +212,13 @@ export interface PlatformCallOptions extends TenantResolutionInput {
    * request-scope reads.
    */
   requireAuth?: boolean;
+  /**
+   * `true` for a call the server counts by address (signing in, signing up,
+   * codes): it is counted against the visitor, not against this website for
+   * all its visitors together (visitor-call.ts). Reads the request's headers,
+   * so not for a page that is cached.
+   */
+  visitor?: boolean;
   /**
    * `false` (the default) keeps the historical contract: `null` on any
    * failure. `true` throws a [PlatformGatewayError] instead — for callers
@@ -367,18 +382,18 @@ export async function platformCall<T = unknown>(
       ? sessionAuthorization(session)
       : undefined);
 
-  const method = options.method ?? 'POST';
   const timeout = options.timeout ?? 10000;
   const { headers: fetchHeaders, ...fetchRest } = options.fetchOptions ?? {};
 
   try {
-    let query = '';
+    const visitor = options.visitor ? await currentVisitor(options.request) : undefined;
     const init: RequestInit & {
       next?: { revalidate?: number | false; tags?: string[] };
     } = {
       ...fetchRest,
-      method,
+      method: 'POST',
       headers: {
+        'Content-Type': 'application/json',
         // ADR-006: stamp every gateway call with the shared trace-id format;
         // callers may override by passing their own x-trace-id header.
         'x-trace-id': generateTraceId(),
@@ -386,27 +401,11 @@ export async function platformCall<T = unknown>(
         ...(fetchHeaders as Record<string, string> | undefined),
         ...options.headers,
       },
-    };
-
-    if (method === 'GET') {
-      const params = new URLSearchParams({ cmd });
-      if (payload !== undefined) {
-        params.set(
-          'payload',
-          typeof payload === 'string' ? payload : JSON.stringify(payload),
-        );
-      }
-      query = `?${params.toString()}`;
-    } else {
-      init.headers = {
-        'Content-Type': 'application/json',
-        ...(init.headers as Record<string, string>),
-      };
-      init.body = JSON.stringify({
+      body: JSON.stringify({
         cmd,
         ...(payload !== undefined ? { payload } : {}),
-      });
-    }
+      }),
+    };
 
     // Each attempt gets its own abort timer: a first attempt that timed
     // out has already fired its controller.
@@ -414,10 +413,11 @@ export async function platformCall<T = unknown>(
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), timeout);
       try {
-        return await fetch(`${origin}${PLATFORM_GATEWAY_PATH}${query}`, {
-          ...init,
-          signal: controller.signal,
-        });
+        return await fetchForVisitor(
+          `${origin}${PLATFORM_GATEWAY_PATH}`,
+          { ...init, signal: controller.signal },
+          visitor,
+        );
       } finally {
         clearTimeout(timeoutId);
       }

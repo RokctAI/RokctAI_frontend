@@ -51,6 +51,7 @@ import { Hero } from "@/components/custom/hero";
 import { LandingContent } from "@/components/custom/landing-content";
 import { LANDING_CONFIG } from "@/components/custom/landing/landing-config";
 import { landingRedirect } from "@/components/custom/landing/landing-redirect";
+import { visitorOf } from "@/components/custom/landing/site-frame";
 import {
   resolveLandingPage,
   type LoadedSection,
@@ -137,9 +138,10 @@ export default async function LandingPage() {
     }
   }
   const page = await resolveLandingPage({ plans, session, dataMode });
+  const visitor = visitorOf(session);
   return (
     <LandingContent
-      session={session}
+      session={visitor}
       menu={page.menu}
       rootClass={page.rootClass}
       dataMode={dataMode}
@@ -148,7 +150,7 @@ export default async function LandingPage() {
           sections={page.overlays}
           plans={plans}
           nav={page.navItems}
-          session={session}
+          session={visitor}
           dataMode={dataMode}
         />
       }
@@ -164,7 +166,7 @@ export default async function LandingPage() {
           sections={page.flow}
           plans={plans}
           nav={page.navItems}
-          session={session}
+          session={visitor}
           dataMode={dataMode}
         />
       }

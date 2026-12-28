@@ -20,3 +20,11 @@ export async function rememberOnboardingToken(token: string): Promise<void> {
 export async function readOnboardingToken(): Promise<string | null> {
   return onboardingSession.token;
 }
+
+export async function readPaymentClaim(): Promise<string | null> {
+  return onboardingSession.claim;
+}
+
+export async function forgetPaymentClaim(): Promise<void> {
+  onboardingSession.claim = null;
+}

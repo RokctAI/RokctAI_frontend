@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  aboutOf, cardForSlug, cardFromRow, isClosed, isOpportunityKind, isValidSlug, isReferenceOnly, opportunityHref, fundingUrl, openSummaries, parseDate, summariesFromRows,
+  aboutOf, cardForSlug, cardFromRow, isClosed, isNotice, isOpportunityKind, isValidSlug, isReferenceOnly, opportunityHref, fundingUrl, openSummaries, parseDate, summariesFromRows,
 } from './agent-opportunity-cards.ts';
 
 describe('agent-opportunity-cards', () => {
@@ -70,6 +70,17 @@ describe('agent-opportunity-cards', () => {
     assert.deepEqual(openSummaries([...rows], now, 'c').map((r) => r.slug), ['d']);
     const eq = [{ kind: 'equity', slug: 'e', title: 'E', organization: null, deadline: null, about: 'E', reference: '' }] as const;
     assert.deepEqual(openSummaries([...eq], now).map((r) => r.slug), ['e']);
+  });
+
+  it('leaves out letters about a tender, which nobody can bid on (Ray 2026-12-23)', () => {
+    const row = (title: string, about = 'Supply of tools') => ({ kind: 'tenders' as const, title, about });
+    // From the list of 2026-12-23, all with a closing date still to come.
+    for (const r of [row('MWP2760GX - Regret letter'), row('NAMES OF BIDDERS E2147GCMWP'), row('E3018DXGOU- Letter to Extend Validity Period of Te'), row('E3350GXMPTUTcancel'),
+      row('E2600GXMPARN - Bidders List'), row('E3100DXMWP-Award'), row('10-2026', 'Notice of Award RFQ 10-2026 Appointment of Contractor'), row('E2767GXMWPP', 'Publication of Names - The design'),
+      row('E2126TSSERI ext', 'Tender validity extension for the supply of bushings'), row('MPTUT1', 'Refurbishment of pumps for 7 years. - Cancellation')]) assert.ok(isNotice(r), r.title);
+    for (const r of [row('ZNB 5768/2026-H', 'HOSPITAL LINEN FOR VARIOUS INSTITUTIONS. (MULTI AWARD BID) THREE YEARS'), row('S033/26', 'The extension of trunk road 81'),
+      row('GT/GDE/074/2026', 'INVITATION OF BIDDERS TO SUBMIT PROPOSALS'), row('ERRATUM NOTICE FOR TD 02/11/2026', 'Appointment of a contractor'), row('T1', 'Noise cancellation headsets for a call centre')]) assert.ok(!isNotice(r), r.title);
+    assert.deepEqual(openSummaries([{ ...row('Regret'), slug: 'a', organization: null, deadline: '2099-01-01', reference: '' }]), []);
   });
 
   it('links to usesticks.com/funding (Ray 2026-12-08)', () => {

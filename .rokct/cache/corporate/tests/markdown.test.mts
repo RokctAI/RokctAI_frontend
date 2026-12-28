@@ -91,6 +91,14 @@ describe('parseInline', () => {
 });
 
 describe('isSafeHref', () => {
+  it('reads a mail link whose address is written with "at"', () => {
+    assert.deepEqual(parseInline('Write to [hello at x.co](email:hello at x.co).'), [
+      { type: 'text', text: 'Write to ' },
+      { type: 'link', href: 'email:hello at x.co', children: [{ type: 'text', text: 'hello at x.co' }] },
+      { type: 'text', text: '.' },
+    ]);
+  });
+
   it('allows http(s), mailto, tel, a site path and an anchor only', () => {
     for (const ok of ['https://x.y', 'http://x.y', 'mailto:a@b.c', 'tel:+1', '/about', '#top']) {
       assert.equal(isSafeHref(ok), true, ok);

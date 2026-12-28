@@ -59,7 +59,6 @@ CUSTOM = os.path.join(TEMPLATES, "components", "custom")
 LANDING = os.path.join(CUSTOM, "landing")
 # 1.24.0: the redesign's shared copy, glyphs and stylesheet.
 RK_CONTENT = os.path.join(LANDING, "rokct-landing-content.ts")
-RK_UI = os.path.join(LANDING, "rokct-ui.tsx")
 RK_CSS = os.path.join(LANDING, "rokct-landing.css")
 RK_FONTS = os.path.join(LANDING, "rokct-fonts.ts")
 RK_FONT_DIR = os.path.join(LANDING, "fonts", "rokct")
@@ -82,19 +81,28 @@ STAGED = {
     "agent-register-config.ts": CONFIG,
     "agent-register-provision.ts": PROVISION,
     "agent-register-helpers.ts": HELPERS,
+    "agent-hub-call.ts": os.path.join(AUTH_GROUP, "agent-hub-call.ts"),
+    "agent-paid-signup.ts": os.path.join(AUTH_GROUP, "agent-paid-signup.ts"),
+    "agent-sign-up-refusal.ts": os.path.join(TEMPLATES, "components", "custom", "auth", "agent-sign-up-refusal.ts"),
+    "agent-sign-up-countries.ts": os.path.join(TEMPLATES, "components", "custom", "auth", "agent-sign-up-countries.ts"),
+    "sticks-accepted-terms.ts": os.path.join(TEMPLATES, "sticks", "app", "(auth)", "sticks-accepted-terms.ts"),
     "agent-header-menu.ts": HEADER_MENU,
     "agent-network-strip.ts": NETWORK_STRIP,
     "agent-hero-copy.ts": HERO_COPY,
     "agent-chat-messages.ts": CHAT_MESSAGES,
     "agent-opportunity-cards.ts": os.path.join(TEMPLATES, "lib", "agent-opportunity-cards.ts"),
+    "opportunities.ts": os.path.join(TEMPLATES, "app", "services", "public", "opportunities.ts"),
 }
 NODE_SUITES = [
     "register-config.test.mts",
     "register-provision.test.mts",
+    "sign-up-refusal.test.mts",
+    "accepted-terms.test.mts",
     "network-strip.test.mts",
     "hero-copy.test.mts",
     "chat-messages.test.mts",
     "opportunity-cards.test.mts",
+    "closed-funders.test.mts",
 ]
 
 # The two registry lines this SDK injects, exactly as auth_sdk's README
@@ -134,8 +142,8 @@ USE_CLIENT_RE = re.compile(r'^\s*["\']use client["\'];?\s*$', re.M)
 # redesign's six sections and the live plan cards (pricing); the Merlin-era
 # sections are gone.
 # 1.29.0: the registry holds the one corporate section, a whole server
-# section. The earlier sections (rokct-hero, -platform, -how, -funding,
-# -plans, pricing, -closing) stay installed but unregistered.
+# section. The earlier rokct-* sections are gone (queue item 376); pricing
+# stays installed but unregistered.
 SPLIT_SECTIONS = ()
 WHOLE_SECTIONS = ("rokct-corporate",)
 
@@ -340,7 +348,7 @@ class TestRegisterInjection(unittest.TestCase):
         self.assertIn("provision(submission: RegisterSubmission): Promise<RegisterOutcome>", provision)
         self.assertIn("loadTenantLink()", provision)
         self.assertIn("adminCredentials()", provision)
-        self.assertIn("System not initialized. Administrator must login first.", provision)
+        self.assertIn('return { status: "failed", error: NOT_OPEN };', provision)
         self.assertIn('extra: { is_onboarding: "true" }', provision)
         self.assertIn('"control:provision_service_subscription"', helpers)
         self.assertIn('"control:provision_new_tenant"', helpers)
@@ -599,9 +607,6 @@ class TestRegisterInjection(unittest.TestCase):
                 else:
                     self.assertFalse(os.path.exists(sibling_path), f"{name} has nothing client-only; no sibling")
                     self.assertNotIn(f"components/custom/{name}.client.tsx", targets)
-        # The opportunities section is drawn by the funding band's client
-        # finder (1.24.0), never read by the server: it keeps the directive.
-        self.assertIsNotNone(USE_CLIENT_RE.search(read(os.path.join(LANDING, "agent-opportunities.tsx"))))
         # The two registry modules the server does read never carried it.
         for server_read in (HEADER_MENU, HERO_COPY):
             self.assertIsNone(USE_CLIENT_RE.search(read(server_read)), server_read)
@@ -767,6 +772,7 @@ CONTROL_CMDS_OF_OTHER_MODULES = {
     "control:coupon_card_checkout": "control fleet/pulsar cmds_ported.py (guest, lib/coupon_card.py)",
     "control:onboarding_verify_pin": "control onboarding/pulsar cmds_ported.py (guest, control#272)",
     "control:onboarding_resend_pin": "control onboarding/pulsar cmds_ported.py (guest, control#272)",
+    "control:onboarding_change_email": "control onboarding/pulsar cmds_ported.py (guest, control#421)",
 }
 
 
@@ -962,11 +968,11 @@ class TestRedesign(unittest.TestCase):
                     continue
                 with self.subTest(selector=part):
                     self.assertRegex(part, r"^(:where\()?(\.dark )?(div)?\.rk-|^section\.rk-", part)
-        # The client hero imports it once; nothing else does.
+        # The corporate page imports it once.
         importers = [f for f in os.listdir(CUSTOM) if f.endswith(".tsx")
                      and 'import "@/components/custom/landing/rokct-landing.css";' in read(os.path.join(CUSTOM, f))]
         # 1.26.0: the auth frame (site-shell.tsx) wears the landing too.
-        self.assertEqual(sorted(importers), ["rokct-corporate.tsx", "rokct-hero.client.tsx", "site-shell.tsx"])
+        self.assertEqual(sorted(importers), ["rokct-corporate.tsx", "site-shell.tsx"])
 
     def test_the_faces_are_bundled_with_their_licence(self):
         files = sorted(os.listdir(RK_FONT_DIR))
@@ -1130,25 +1136,10 @@ class TestNavLinks(unittest.TestCase):
             f"fixed, take out of KNOWN_DEAD_HREFS: {sorted(KNOWN_DEAD_HREFS - dead)}",
         )
 
-    def test_every_landing_href_is_an_anchor_or_sign_up(self):
+    def test_the_landing_config_authors_no_href(self):
         # 1.24.0: the landing config authors no href any more (it holds
-        # the plan cards' words alone), and the redesign's sections link
-        # to an anchor of the page or to base's sign-up URL - never to a
-        # route this SDK cannot vouch for (the old compare block's /pricing).
+        # the plan cards' words alone).
         self.assertEqual(authored_hrefs(LANDING_CONFIG), [])
-        anchors = set(re.findall(r'^\s+(\w+): "([a-z]+)",$', read(RK_CONTENT), re.M))
-        names = {k for k, _ in anchors}
-        for name in ("rokct-hero", "rokct-how", "rokct-plans", "rokct-closing"):
-            src = read(os.path.join(CUSTOM, f"{name}.tsx"))
-            for href in re.findall(r"href=\{(`[^`]*`|\w+)\}", src):
-                with self.subTest(section=name, href=href):
-                    ok = href in ("signupUrl", "pricesHref", "target") or re.fullmatch(r"`#\$\{RK_ANCHORS\.(\w+)\}`", href)
-                    self.assertTrue(ok, href)
-                    m = re.fullmatch(r"`#\$\{RK_ANCHORS\.(\w+)\}`", href)
-                    if m:
-                        self.assertIn(m.group(1), names)
-            self.assertNotIn('href="/', src)
-        self.assertIn('pricesHref = plans.length > 0 ? `#${RK_ANCHORS.prices}` : signupUrl', read(os.path.join(CUSTOM, "rokct-plans.tsx")).replace("\n", " ").replace("  ", " "))
 
 
 class TestChatIdPage(unittest.TestCase):

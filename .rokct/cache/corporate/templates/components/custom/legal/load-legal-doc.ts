@@ -73,7 +73,7 @@ export async function siteLegalDocs(): Promise<SiteLegal | null> {
 export function legalDocFromSiteData(slug: string, docs: SiteLegal): LegalDoc | null {
   const page = docs[slug];
   if (!page) return null;
-  return { name: slug, title: page.title, body: page.markdown, disabled: false };
+  return { name: slug, title: page.title, body: page.markdown, disabled: false, markdown: true };
 }
 
 /**

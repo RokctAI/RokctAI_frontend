@@ -32,9 +32,7 @@ export interface LandingPlan {
   trial_period_days?: number;
   plan_category?: string;
   category?: string;
-  is_per_seat_plan?: number | boolean;
   is_free_plan?: number | boolean;
-  base_user_count?: number;
   features?: string[];
   [extra: string]: unknown;
 }

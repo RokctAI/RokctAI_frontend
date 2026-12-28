@@ -37,11 +37,8 @@ import { Wordmark } from "./site-art";
 import { isDataSite, siteKind, siteNav } from "./site-source";
 
 import { tx } from "@/app/lib/i18n/phrases";
-/** The version the chrome row prints when the deployment sets none. */
-export const SITE_FOOTER_VERSION = "1.0.0";
 
 const FOOTER_CHROME: FooterChromeConfig = {
-  version: process.env.NEXT_PUBLIC_APP_VERSION || SITE_FOOTER_VERSION,
   statusColors: {
     operational: "var(--cs-ok)",
     maintenance: "var(--cs-highlight)",

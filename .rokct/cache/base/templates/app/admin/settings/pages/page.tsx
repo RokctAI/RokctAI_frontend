@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/table";
 
 import t from "@/app/lib/i18n";
+import { storedMoment } from "@/app/lib/stored-time";
 export default function PageSetupPage() {
   const [pages, setPages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,7 +88,7 @@ export default function PageSetupPage() {
                     {page.route}
                   </TableCell>
                   <TableCell>
-                    {format(new Date(page.modified), "PPP")}
+                    {format(storedMoment(page.modified), "PPP")}
                   </TableCell>
                   <TableCell>
                     <Badge variant={page.published ? "default" : "secondary"}>

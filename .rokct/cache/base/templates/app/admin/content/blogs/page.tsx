@@ -24,6 +24,7 @@ import { getBlogs } from "@/app/actions/base/admin/content";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 import t from "@/app/lib/i18n";
+import { storedMoment } from "@/app/lib/stored-time";
 export default function AdminBlogsPage() {
   const [blogs, setBlogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -66,7 +67,7 @@ export default function AdminBlogsPage() {
                 <CardTitle className="line-clamp-2">{blog.title}</CardTitle>
                 <div className="flex items-center text-sm text-muted-foreground mt-2">
                   <RiCalendarLine className="mr-2 size-4" />
-                  {format(new Date(blog.published_on || blog.creation), "PPP")}
+                  {format(storedMoment(blog.published_on || blog.creation), "PPP")}
                 </div>
               </CardHeader>
               <CardContent>

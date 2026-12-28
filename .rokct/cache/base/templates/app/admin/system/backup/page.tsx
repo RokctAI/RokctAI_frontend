@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/table";
 
 import t from "@/app/lib/i18n";
+import { storedMoment } from "@/app/lib/stored-time";
 export default function BackupsPage() {
   const [backups, setBackups] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -106,7 +107,7 @@ export default function BackupsPage() {
               backups.map((backup) => (
                 <TableRow key={backup.name}>
                   <TableCell>
-                    {format(new Date(backup.creation), "PPP p")}
+                    {format(storedMoment(backup.creation), "PPP p")}
                   </TableCell>
                   <TableCell>{backup.size_mb} MB</TableCell>
                   <TableCell className="font-mono text-sm">

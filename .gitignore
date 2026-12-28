@@ -126,6 +126,7 @@ migrate_working_dir/
 /app/lib/i18n/sdk/base.json
 /app/lib/i18n/sdk/telemetry.json
 /app/lib/site-metadata.ts
+/app/lib/stored-time.ts
 /app/link-workspace/page.tsx
 /app/llms.txt/route.ts
 /app/manager/layout.tsx
@@ -140,12 +141,16 @@ migrate_working_dir/
 /app/services/base/telemetry.ts
 /app/services/base/tenant-host-control.ts
 /app/services/base/tenant-hosts.ts
+/app/services/base/visitor-call.ts
+/app/site-chat/head/\[key\]/route.ts
+/app/site-chat/route.ts
 /app/site-shots/\[file\]/route.ts
 /app/styles/rokct-marquee.css
 /app/styles/rokct-rise.css
 /app/styles/rokct-scroll.css
 /app/team/page.tsx
 /app/twitter-image.tsx
+/app/website-chat.json/route.ts
 /components/admin/GenericReport.tsx
 /components/custom/app-sidebar.tsx
 /components/custom/back-to-top.tsx
@@ -158,6 +163,7 @@ migrate_working_dir/
 /components/custom/company/team-count.tsx
 /components/custom/company/team-grid.tsx
 /components/custom/download-buttons.tsx
+/components/custom/email-text.tsx
 /components/custom/flip-card.tsx
 /components/custom/footer-chrome.tsx
 /components/custom/header-auth-slot.tsx
@@ -165,6 +171,7 @@ migrate_working_dir/
 /components/custom/header.tsx
 /components/custom/hero-view.tsx
 /components/custom/hero.tsx
+/components/custom/hidden-email.client.tsx
 /components/custom/install-offer.tsx
 /components/custom/landing-content.tsx
 /components/custom/landing/agent-header-menu.ts
@@ -187,6 +194,7 @@ migrate_working_dir/
 /components/custom/landing/hero-copy.ts
 /components/custom/landing/hero-form.ts
 /components/custom/landing/hero-sections.ts
+/components/custom/landing/hidden-email.ts
 /components/custom/landing/install-offer.ts
 /components/custom/landing/landing-config.ts
 /components/custom/landing/landing-page.ts
@@ -203,6 +211,9 @@ migrate_working_dir/
 /components/custom/landing/rokct-fonts.ts
 /components/custom/landing/rokct-landing-classes.ts
 /components/custom/landing/rokct-landing.css
+/components/custom/landing/site-chat-desk.ts
+/components/custom/landing/site-chat-heads.ts
+/components/custom/landing/site-chat.ts
 /components/custom/landing/site-credit.ts
 /components/custom/landing/site-frame.ts
 /components/custom/landing/site-metadata.ts
@@ -222,6 +233,9 @@ migrate_working_dir/
 /components/custom/network-strip.tsx
 /components/custom/rokct-corporate.tsx
 /components/custom/site-back-to-top.ts
+/components/custom/site-chat.client.tsx
+/components/custom/site-chat.css
+/components/custom/site-chat.tsx
 /components/custom/site-credit.tsx
 /components/custom/site-frame.tsx
 /components/custom/site-theme.tsx
@@ -240,6 +254,7 @@ migrate_working_dir/
 /components/ui/dropdown-menu.tsx
 /components/ui/input.tsx
 /components/ui/label.tsx
+/components/ui/loading-shapes.tsx
 /components/ui/popover.tsx
 /components/ui/progress.tsx
 /components/ui/radio-group.tsx
@@ -248,7 +263,9 @@ migrate_working_dir/
 /components/ui/separator.tsx
 /components/ui/sheet.tsx
 /components/ui/sidebar.tsx
+/components/ui/skeleton.module.css
 /components/ui/skeleton.tsx
+/components/ui/stored-time.tsx
 /components/ui/switch.tsx
 /components/ui/table.tsx
 /components/ui/tabs.tsx

@@ -17,10 +17,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { RiBrainLine, RiLoader4Line, RiSearchLine } from "@remixicon/react";
+import { RiBrainLine, RiSearchLine } from "@remixicon/react";
 import t from "@/app/lib/i18n";
 import { searchEngrams } from "@/app/actions/handson/all/agent/memory";
 import { EngramSearchResult } from "@/app/services/all/agent/memory";
+import { ShimmerMark } from "@/components/ui/loading-shapes";
 
 export default function AgentMemoryPage() {
   const [query, setQuery] = useState("");
@@ -77,7 +78,7 @@ export default function AgentMemoryPage() {
           className="px-6 py-2.5 bg-gradient-to-br from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-95 disabled:opacity-60 flex items-center justify-center gap-2"
         >
           {isSearching ? (
-            <RiLoader4Line className="w-4 h-4 animate-spin" />
+            <ShimmerMark />
           ) : (
             <RiSearchLine className="w-4 h-4" />
           )}

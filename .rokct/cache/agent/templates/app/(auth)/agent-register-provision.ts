@@ -23,12 +23,14 @@
 //   1. the country and currency, resolved from the form's country at the
 //      control site (get_pricing_metadata; "South Africa" when empty);
 //   2. the platform administrator, through auth's tenant link - without
-//      one the registration stops with "System not initialized" rather than
+//      one the registration stops with NOT_OPEN rather than
 //      calling the control plane unauthenticated;
 //   3. with a company name, provisioning at the control site under that
 //      administrator: control:provision_service_subscription for a Service
 //      plan (a control-plane user, the domain, one line), else
-//      control:provision_new_tenant (a queued tenant site);
+//      control:provision_new_tenant (a queued tenant site); a refusal
+//      comes back as `failed` with the hub's own sentence, which the page
+//      turns into a reason and a next step (agent-sign-up-refusal.ts);
 //   4. the auto-login rule - a Service plan signs in as a normal PaaS login
 //      (the user exists on the control plane); a tenant plan that is an AI
 //      plan signs in as an onboarding login (`is_onboarding`); a tenant
@@ -55,6 +57,9 @@ import type {
   RegisterSubmission,
 } from "@/app/(auth)/register-provision";
 
+import { signUpCountry } from "@/components/custom/auth/agent-sign-up-countries";
+import { NOT_OPEN, OUR_FAULT } from "@/components/custom/auth/agent-sign-up-refusal";
+
 import {
   DEFAULT_COUNTRY,
   isAiPlan,
@@ -76,15 +81,18 @@ const agentRegisterProvisioner: RegisterProvisioner = {
     const industry = life ? "Personal" : values.industry ?? "";
     const voucherCode = values.voucher_code || null;
     const plan = values.plan ?? "";
-    const countryInput = values.country || DEFAULT_COUNTRY;
     const domain = values.domain || null;
 
-    const { country, currency } = await resolveRegisterLocale(countryInput);
+    // A country picked from the list brings its own money with it. The hub's answer is for prices: where it knows no
+    // exchange rate (Kenya's shilling) it names the plans' currency, and that business would keep its books in rand.
+    const picked = signUpCountry(values.country_code);
+    const { country, currency } = picked
+      ? { country: picked.name, currency: picked.currency }
+      : await resolveRegisterLocale(values.country || DEFAULT_COUNTRY);
 
-    const baseUrl = process.env.ROKCT_BASE_URL;
-    if (!baseUrl) {
+    if (!process.env.ROKCT_BASE_URL) {
       console.error("Registration Error: ROKCT_BASE_URL is not set");
-      return { status: "failed", error: "Could not create user." };
+      return { status: "failed", error: NOT_OPEN };
     }
 
     // Retrieve the administrator this registration provisions under.
@@ -94,10 +102,8 @@ const agentRegisterProvisioner: RegisterProvisioner = {
     const tenantLink = await loadTenantLink();
     const admin = await tenantLink.adminCredentials();
     if (!admin || !admin.apiKey || !admin.apiSecret) {
-      return {
-        status: "failed",
-        error: "System not initialized. Administrator must login first.",
-      };
+      console.error("Registration Error: no administrator to provision under");
+      return { status: "failed", error: NOT_OPEN };
     }
 
     const planRow = await lookupPlan(plan);
@@ -108,7 +114,6 @@ const agentRegisterProvisioner: RegisterProvisioner = {
     if (companyName) {
       try {
         const input = {
-          baseUrl,
           admin,
           email,
           password,
@@ -122,6 +127,8 @@ const agentRegisterProvisioner: RegisterProvisioner = {
           voucherCode,
           domain,
           profileType,
+          agreed: values.agreed ?? "",
+          terms: values.terms ?? "",
         };
         const result = servicePlan
           ? await provisionServiceSubscription(input)
@@ -141,7 +148,7 @@ const agentRegisterProvisioner: RegisterProvisioner = {
         if (result.onboardingToken) await rememberOnboardingToken(result.onboardingToken);
       } catch (e) {
         console.error("Provisioning Error:", e);
-        return { status: "failed", error: "Provisioning exception occurred." };
+        return { status: "failed", error: OUR_FAULT };
       }
     }
 
