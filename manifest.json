@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "repo": "RokctAI/RokctAI_frontend",
-  "commit": "c7afd003a2597e5605307db1b5c9384cadc2fa4c",
-  "taken_at": "2026-12-26T13:52:11Z",
-  "dir": "shots/c7afd003a2597e5605307db1b5c9384cadc2fa4c",
+  "commit": "9189c267a0558e653bb28bf21bd5533632bbc1ae",
+  "taken_at": "2026-12-28T22:03:56Z",
+  "dir": "shots/9189c267a0558e653bb28bf21bd5533632bbc1ae",
   "files": {
     "desktop-light.webp": {
       "width": 1200,
