@@ -5,12 +5,7 @@
     "app/**/*.tsx": "screenshot",
     "components/**": "screenshot"
   },
-  "copy_paths_extra": [
-    "app/**/*.tsx",
-    "components/**/*.tsx"
-  ],
+  "copy_paths_extra": ["app/**/*.tsx", "components/**/*.tsx"],
   "_branding": "rokct.ai is the corporate site: crediting ROKCT is right here, so branding is off.",
-  "disable": [
-    "branding"
-  ]
+  "disable": ["branding"]
 }
