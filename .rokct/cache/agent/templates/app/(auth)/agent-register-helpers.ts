@@ -30,16 +30,19 @@
 // single-tenant one) and go out as an explicit Authorization header; no
 // key is written down here.
 
+import { hubCall, type HubAnswer } from "@/app/(auth)/agent-hub-call";
+import { platformCall } from "@/app/services/base/platform-gateway";
 import {
-  PlatformGatewayError,
-  platformCall,
-} from "@/app/services/base/platform-gateway";
+  NOT_OPEN,
+  NO_ANSWER,
+  NO_PAYMENT_PAGE,
+  OUR_FAULT,
+} from "@/components/custom/auth/agent-sign-up-refusal";
 import { getSubscriptionPlans } from "@/lib/actions/getSubscriptionPlans";
 import type { TenantLinkAdmin } from "@/app/(auth)/tenant-link";
 
-// Provisioning creates a control-plane user or queues a tenant site, so it
-// runs well past the gateway client's 10s default; the raw fetch it replaces
-// had no timeout at all.
+// Provisioning creates a control-plane user or makes a business, so it runs
+// well past the other calls' 10 to 15 seconds.
 export const PROVISIONING_TIMEOUT_MS = 60000;
 
 /** The country the form falls back to when the field is empty, as register() did. */
@@ -140,7 +143,6 @@ export function isAiPlan(row: RegisterPlan | null): boolean {
 }
 
 export interface ProvisionInput {
-  baseUrl: string;
   admin: TenantLinkAdmin;
   email: string;
   password: string;
@@ -155,6 +157,10 @@ export interface ProvisionInput {
   domain: string | null;
   /** "business" or "life" (Company Subscription profile_type at the hub). */
   profileType: "business" | "life";
+  /** What the visitor said yes to when the hub asked first (agent-sign-up-refusal.ts ASKS), comma separated. */
+  agreed: string;
+  /** The legal texts the form says are accepted, each with its day; "" where the form says nothing of them. */
+  terms: string;
 }
 
 export type ProvisionResult =
@@ -200,6 +206,29 @@ function siteFrom(provisionData: unknown): string | null {
   return typeof site === "string" && site ? site : null;
 }
 
+/**
+ * Why the hub did not do it, or null when it did (queue item 396). It refuses
+ * in two ways: an error with its own sentence (417), or a 200 whose status is
+ * "failed" with an alert. Only an answer that says success or names what was
+ * made counts as one; anything else is a failure, never a silent "done".
+ */
+export function refusalIn(answer: HubAnswer): string | null {
+  if (!answer.ok) {
+    if (answer.status === null) return NO_ANSWER;
+    if (answer.status === 417 && answer.said) return answer.said;
+    // Our keys, the address or the command are wrong: nobody can sign up until we fix it.
+    return answer.status < 500 ? NOT_OPEN : OUR_FAULT;
+  }
+  const d = answer.data;
+  if (typeof d === "string" && d) return null;
+  if (!d || typeof d !== "object") return OUR_FAULT;
+  const { status, alert, site_name, onboarding_token } = d as Record<string, any>;
+  if (status === "success") return null;
+  if (status === "payment_required") return paymentFrom(d).payment ? null : NO_PAYMENT_PAGE;
+  if (status === undefined && (site_name || onboarding_token)) return null;
+  return typeof alert?.message === "string" && alert.message ? alert.message : OUR_FAULT;
+}
+
 function authorization(admin: TenantLinkAdmin): Record<string, string> {
   return { Authorization: `token ${admin.apiKey}:${admin.apiSecret}` };
 }
@@ -214,39 +243,27 @@ function authorization(admin: TenantLinkAdmin): Record<string, string> {
 export async function provisionServiceSubscription(
   input: ProvisionInput,
 ): Promise<ProvisionResult> {
-  try {
-    const provisionData = await platformCall<any>(
-      "control:provision_service_subscription",
-      {
-        plan: input.plan,
-        email: input.email,
-        password: input.password,
-        first_name: input.firstName,
-        last_name: input.lastName,
-        company_name: input.companyName,
-        currency: input.currency,
-        country: input.country,
-        industry: input.industry,
-        voucher_code: input.voucherCode,
-        domain: input.domain,
-        lines: 1,
-      },
-      {
-        baseUrl: input.baseUrl,
-        headers: authorization(input.admin),
-        throwOnError: true,
-        timeout: PROVISIONING_TIMEOUT_MS,
-      },
-    );
-    return { ok: true, siteName: siteFrom(provisionData) };
-  } catch (e) {
-    // A non-2xx answer is the provisioning failure the raw fetch reported;
-    // anything else reaches the caller.
-    if (e instanceof PlatformGatewayError && e.reason === "http_error") {
-      return { ok: false, error: "Service Provisioning failed" };
-    }
-    throw e;
-  }
+  const answer = await hubCall(
+    "control:provision_service_subscription",
+    {
+      plan: input.plan,
+      email: input.email,
+      password: input.password,
+      first_name: input.firstName,
+      last_name: input.lastName,
+      company_name: input.companyName,
+      currency: input.currency,
+      country: input.country,
+      industry: input.industry,
+      voucher_code: input.voucherCode,
+      domain: input.domain,
+      lines: 1,
+    },
+    { headers: authorization(input.admin), timeout: PROVISIONING_TIMEOUT_MS },
+  );
+  const refused = refusalIn(answer);
+  if (refused || !answer.ok) return { ok: false, error: refused ?? OUR_FAULT };
+  return { ok: true, siteName: siteFrom(answer.data) };
 }
 
 /**
@@ -256,42 +273,34 @@ export async function provisionServiceSubscription(
 export async function provisionNewTenant(
   input: ProvisionInput,
 ): Promise<ProvisionResult> {
-  try {
-    const provisionData = await platformCall<any>(
-      "control:provision_new_tenant",
-      {
-        email: input.email,
-        // Required by provision_new_tenant (it seeds the tenant's first
-        // user with it); without it Frappe raised a missing-argument
-        // TypeError and every tenant-plan sign-up failed.
-        password: input.password,
-        company_name: input.companyName,
-        plan: input.plan,
-        first_name: input.firstName,
-        last_name: input.lastName,
-        currency: input.currency,
-        country: input.country,
-        industry: input.industry,
-        voucher_code: input.voucherCode,
-        profile_type: input.profileType,
-      },
-      {
-        baseUrl: input.baseUrl,
-        headers: authorization(input.admin),
-        throwOnError: true,
-        timeout: PROVISIONING_TIMEOUT_MS,
-      },
-    );
-    return {
-      ok: true,
-      siteName: siteFrom(provisionData),
-      onboardingToken: onboardingTokenFrom(provisionData),
-      ...paymentFrom(provisionData),
-    };
-  } catch (e) {
-    if (e instanceof PlatformGatewayError && e.reason === "http_error") {
-      return { ok: false, error: "Tenant Provisioning failed" };
-    }
-    throw e;
-  }
+  const answer = await hubCall(
+    "control:provision_new_tenant",
+    {
+      email: input.email,
+      // Required by provision_new_tenant (it seeds the tenant's first
+      // user with it); without it Frappe raised a missing-argument
+      // TypeError and every tenant-plan sign-up failed.
+      password: input.password,
+      company_name: input.companyName,
+      plan: input.plan,
+      first_name: input.firstName,
+      last_name: input.lastName,
+      currency: input.currency,
+      country: input.country,
+      industry: input.industry,
+      voucher_code: input.voucherCode,
+      profile_type: input.profileType,
+      agreed: input.agreed,
+      terms: input.terms,
+    },
+    { headers: authorization(input.admin), timeout: PROVISIONING_TIMEOUT_MS },
+  );
+  const refused = refusalIn(answer);
+  if (refused || !answer.ok) return { ok: false, error: refused ?? OUR_FAULT };
+  return {
+    ok: true,
+    siteName: siteFrom(answer.data),
+    onboardingToken: onboardingTokenFrom(answer.data),
+    ...paymentFrom(answer.data),
+  };
 }

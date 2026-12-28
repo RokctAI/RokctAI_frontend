@@ -1,0 +1,387 @@
+/* The chat on a site (site-chat.client.tsx). Colours and font come from the site's own look (landing/site-chat.ts lookCss). */
+.rc-chat {
+  font-family: var(--rc-font, inherit);
+  color: var(--rc-ink);
+  line-height: 1.4;
+}
+.rc-chat *,
+.rc-chat *::before,
+.rc-chat *::after {
+  box-sizing: border-box;
+}
+.rc-chat button,
+.rc-chat input,
+.rc-chat textarea {
+  font: inherit;
+  color: inherit;
+}
+.rc-chat svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rc-chat :focus-visible {
+  outline: 2px solid var(--rc-accent);
+  outline-offset: 2px;
+}
+.rc-button {
+  position: fixed;
+  z-index: 35;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 22px 0 18px;
+  border: 1.5px solid var(--rc-panel);
+  border-radius: 999px;
+  background: var(--rc-button);
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.32);
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+.rc-chat .rc-button {
+  color: var(--rc-on-button);
+}
+.rc-button[hidden] {
+  display: none;
+}
+.rc-button:active {
+  transform: scale(0.97);
+}
+.rc-button svg {
+  width: 26px;
+  height: 26px;
+}
+.rc-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(0 0 0 / 0.55);
+  animation: rc-fade 160ms ease;
+}
+.rc-sheet {
+  position: fixed;
+  z-index: 61;
+  inset: 64px 0 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--rc-panel);
+  border-radius: 24px 24px 0 0;
+  overflow: hidden;
+  animation: rc-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rc-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--rc-line);
+}
+.rc-top img {
+  width: 46px;
+  height: 46px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #f3f1ec;
+}
+.rc-top div {
+  flex: 1;
+  min-width: 0;
+}
+.rc-top strong,
+.rc-top span {
+  display: block;
+}
+.rc-top strong {
+  font-size: 18px;
+  font-weight: 700;
+}
+.rc-top span {
+  font-size: 14px;
+  color: var(--rc-soft);
+}
+.rc-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.rc-chat .rc-close {
+  color: var(--rc-soft);
+}
+.rc-close svg {
+  width: 26px;
+  height: 26px;
+}
+.rc-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.rc-line {
+  max-width: min(78%, 460px);
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: var(--rc-theirs);
+  font-size: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rc-mine {
+  align-self: flex-end;
+  background: var(--rc-accent);
+  color: var(--rc-on-accent);
+}
+.rc-thinking {
+  width: 150px;
+  height: 42px;
+  background-image: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--rc-ink) 14%, transparent) 50%, transparent 80%);
+  background-size: 220% 100%;
+  animation: rc-shimmer 1.3s linear infinite;
+}
+.rc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.4px solid var(--rc-line);
+  border-radius: 999px;
+  background: none;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  text-decoration: none;
+  cursor: pointer;
+}
+.rc-chat a.rc-pill {
+  color: var(--rc-ink);
+}
+.rc-pill svg {
+  width: 18px;
+  height: 18px;
+}
+.rc-card {
+  align-self: stretch;
+  margin: 4px 0 0;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 480px;
+  border: 1.6px solid var(--rc-accent);
+  border-radius: 18px;
+  background: var(--rc-ground);
+}
+.rc-card h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+  color: inherit;
+}
+.rc-card input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 1.4px solid var(--rc-line);
+  border-radius: 12px;
+  background: var(--rc-panel);
+  font-size: 16px;
+}
+.rc-card input[aria-invalid="true"] {
+  border-color: var(--rc-accent);
+}
+.rc-chat ::placeholder {
+  color: var(--rc-soft);
+  opacity: 1;
+}
+.rc-go {
+  height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rc-accent);
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+.rc-chat .rc-go {
+  color: var(--rc-on-accent);
+}
+.rc-go:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.rc-why {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--rc-soft);
+}
+.rc-why a {
+  display: block;
+  width: fit-content;
+  padding: 12px 0; /* 44px high: a thumb finds it */
+  margin-bottom: -10px;
+  font-weight: 700;
+  color: var(--rc-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rc-other {
+  align-self: center;
+  padding: 11px 14px; /* 44px high: a thumb finds it */
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--rc-ink);
+}
+.rc-either {
+  display: flex;
+  padding: 3px;
+  border: 1.4px solid var(--rc-line);
+  border-radius: 999px;
+  background: var(--rc-panel);
+}
+.rc-either button {
+  flex: 1;
+  min-height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rc-chat .rc-either button {
+  color: var(--rc-soft);
+}
+.rc-chat .rc-either button[aria-checked="true"] {
+  background: var(--rc-accent);
+  color: var(--rc-on-accent);
+}
+.rc-error {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.rc-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 18px calc(16px + env(safe-area-inset-bottom));
+}
+.rc-field {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px 6px 6px 20px;
+  border: 1.4px solid var(--rc-line);
+  border-radius: 25px;
+  background: var(--rc-ground);
+}
+.rc-field:focus-within {
+  border-color: var(--rc-accent);
+}
+.rc-field textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 120px;
+  padding: 7px 0;
+  border: 0;
+  outline: 0 !important;
+  background: none;
+  font-size: 16px;
+  line-height: 22px;
+  resize: none;
+  field-sizing: content;
+}
+.rc-field button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rc-accent);
+  cursor: pointer;
+}
+.rc-chat .rc-field button {
+  color: var(--rc-on-accent);
+}
+.rc-field button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.rc-field svg {
+  width: 20px;
+  height: 20px;
+}
+.rc-foot small {
+  align-self: center;
+  font-size: 12.5px;
+  color: var(--rc-soft);
+}
+/* On a wide screen it is a panel in the corner, and the page stays in reach. */
+@media (min-width: 640px) {
+  .rc-shade {
+    display: none;
+  }
+  .rc-sheet {
+    inset: auto auto 26px 26px;
+    width: 400px;
+    height: min(680px, calc(100dvh - 52px));
+    border: 1px solid var(--rc-line);
+    border-radius: 24px;
+    box-shadow: 0 24px 70px rgb(0 0 0 / 0.4);
+  }
+}
+@keyframes rc-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes rc-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rc-shimmer {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -90% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-shade,
+  .rc-sheet,
+  .rc-thinking {
+    animation: none;
+  }
+}
+@media print {
+  .rc-chat {
+    display: none;
+  }
+}

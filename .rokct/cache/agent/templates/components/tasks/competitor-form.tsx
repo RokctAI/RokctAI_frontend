@@ -28,7 +28,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { RiLoader4Line, RiMapPinLine, RiCheckboxCircleLine, RiErrorWarningLine } from "@remixicon/react";
+import { ShimmerMark } from "@/components/ui/loading-shapes";
+import { RiMapPinLine, RiCheckboxCircleLine, RiErrorWarningLine } from "@remixicon/react";
 
 import t from "@/app/lib/i18n";
 interface CompetitorFormProps {
@@ -124,7 +125,7 @@ export function CompetitorForm({ name, onCallback }: CompetitorFormProps) {
           <div className="flex items-center gap-2 text-sm p-2 rounded bg-slate-100">
             {locStatus === "loading" && (
               <>
-                <RiLoader4Line className="h-3 w-3 animate-spin" /> {t("agent.locating_you")}
+                <ShimmerMark /> {t("agent.locating_you")}
               </>
             )}
             {locStatus === "success" && (
@@ -208,7 +209,7 @@ export function CompetitorForm({ name, onCallback }: CompetitorFormProps) {
             disabled={status === "submitting"}
           >
             {status === "submitting" && (
-              <RiLoader4Line className="mr-2 h-4 w-4 animate-spin" />
+              <ShimmerMark className="mr-2" />
             )}
             Save Competitor
           </Button>

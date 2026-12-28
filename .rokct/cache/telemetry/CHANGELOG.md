@@ -1,3 +1,7 @@
+## 1.3.1
+
+* Page and section loading shows shimmers in the shape of what is coming, never a spinner (queue item 375).
+
 ## 1.3.0
 
 * feat(i18n): 20 hardcoded screen labels, headings, buttons,

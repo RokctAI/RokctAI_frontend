@@ -52,13 +52,19 @@ function asRows(result: any): Record<string, any>[] {
   return Array.isArray(rows) ? rows : [];
 }
 
+// A funder that closed keeps its card in the feed, marked INACTIVE, so that the sync doesn't add it again. Nobody can
+// ask it for money, so no list, page or search here shows it (agent queue item 964).
+function isGone(row: Record<string, any> | null | undefined): boolean {
+  return String(row?.status ?? "").trim().toUpperCase() === "INACTIVE";
+}
+
 async function publishedRows(type: string): Promise<Record<string, any>[]> {
   const hit = kept.get(type);
   if (hit && Date.now() - hit.at < KEEP_MS) return hit.rows;
   try {
     const res = await fetch(`${PUBLISHED_API}/${type}.json`, { cache: "no-store" });
     if (!res.ok) return hit?.rows ?? [];
-    const rows = asRows(await res.json());
+    const rows = asRows(await res.json()).filter((r) => !isGone(r));
     kept.set(type, { at: Date.now(), rows });
     return rows;
   } catch {
@@ -67,7 +73,7 @@ async function publishedRows(type: string): Promise<Record<string, any>[]> {
 }
 
 export class OpportunityPublicService {
-  /** Every published row of a type. */
+  /** Every published row of a type, without the funders that closed. */
   static async rows(type: string): Promise<Record<string, any>[]> {
     return publishedRows(type);
   }
@@ -84,7 +90,8 @@ export class OpportunityPublicService {
       (await publishedRows(type))
         .filter((r) => r && r.slug && String(r.title ?? "").toLowerCase().includes(q))
         .slice(0, 20)
-        .map((r) => ({ ...r, title: cleanTitle(String(r.title ?? r.slug)) }) as Opportunity);
+        // Anybody may search, so the answer leaves out what holds somebody's email address (Ray 2026-12-23).
+        .map(({ email, conditions, contact_person, briefing_venue, ...r }) => ({ ...r, title: cleanTitle(String(r.title ?? r.slug)) }) as Opportunity);
     const [tenders, grants, equity] = await Promise.all([find("tenders"), find("grants"), find("equity")]);
     return { tenders, grants, equity };
   }

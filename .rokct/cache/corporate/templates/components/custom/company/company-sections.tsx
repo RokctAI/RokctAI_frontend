@@ -18,7 +18,8 @@
 // The home SDK's cards on a company page (corporate_sdk 1.1.0): the
 // sections base_sdk 1.38.0's `pageSectionsFor(page)` answered, rendered
 // with the PageSectionProps a landing section gets - the page's DOM id,
-// the sign-in / sign-up routes from base's LANDING_CONFIG, the session,
+// the sign-in / sign-up routes from base's LANDING_CONFIG, who is signed
+// in (name and email only, since a section may run in the browser),
 // no plans (a company page prefetches none), no floating nav and the
 // shell's data mode - so a section written for the landing draws the
 // same here. Server-safe: the section entries are server-readable by
@@ -38,6 +39,8 @@ export interface CompanySectionsProps {
 
 export function CompanySections({ sections, session, dataMode }: CompanySectionsProps) {
   if (sections.length === 0) return null;
+  const user = (session as { user?: { name?: string; email?: string } | null } | null | undefined)?.user;
+  const visitor = user ? { user: { name: user.name, email: user.email } } : null;
   return (
     <div className="flex flex-col gap-12" data-company-sections={sections.length}>
       {sections.map(({ id, domId, Component }) => (
@@ -46,7 +49,7 @@ export function CompanySections({ sections, session, dataMode }: CompanySections
           id={domId}
           signupUrl={LANDING_CONFIG.signupUrl}
           loginUrl={LANDING_CONFIG.loginUrl}
-          session={session}
+          session={visitor}
           plans={[]}
           nav={[]}
           dataMode={dataMode}

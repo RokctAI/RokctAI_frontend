@@ -1,5 +1,61 @@
 # Changelog
 
+## 1.89.1
+
+* A site's build no longer stops when git still tidies the temporary clone of the site's own pictures while it is being taken away: git is told not to tidy, and a folder that won't go is only said (seen with usesticks.com's own script on 28 December 2026). Built by Claude Duet.
+
+## 1.89.0
+
+* A chat on a site (Ray 2026-12-26: "Chat is needed for my businesses. Sticks, cortex, Polaris and supacharge", "Yes, build it"; "It should not eat tokens when visitor open it and not send anything"; "you must take details from them", "Yes, use this form"). A home SDK registers one module in `components/custom/landing/site-chat.ts`; the theme seam draws the "Ask us" button, the sheet and the form. It shows only once the owner has switched the chat on in the Sticks app. Opening it sends nothing: the first thing that leaves the page is a question together with a name and an email address or phone number. What the Stick may know is `/website-chat.json`, the site's own public words. `docs/site-chat.md` says how. Built by Claude Duet.
+
+## 1.88.0
+
+* The menu knows whose pages a business's bills, stock count, enquiries, bookings, leave, customer problems and websites on usesticks.com are, so a plan without that part doesn't show them (agent queue items 346, 347 and 896; Ray 2026-12-27: "Yes"). Built by Claude Duet.
+
+## 1.87.0
+
+* The landing page and every framed public page write only a signed-in person's name and email into the page for the header and the sections, no longer the rest of the session (their roles, plan and site). The keys to the server were never in it. New `visitorOf` in `components/custom/landing/site-frame.ts` (agent queue item 586). Built by Claude Duet.
+
+## 1.84.0
+
+* The times the server stored are read on its own clock, UTC, and shown on the reader's, no longer two hours early in South Africa: new `app/lib/stored-time.ts` (`storedMoment`), which every SDK's pages use for a creation, a change or any "..._at", and `components/ui/stored-time.tsx` (`StoredTime`) for a page the website's server draws. A time somebody typed stays as it is. The blog, the settings pages and the backup page use it (queue item 550). Built by Claude Duet.
+
+## 1.83.0
+
+* A site can fetch its own first-screen pictures while it is built and serve them as plain files (Ray 2026-12-26: "Why don't those pictures not fetch during build and keep as files not in memory?", "Do them all"). `scripts/site-shots-fetch.mjs`, run from a shell's npm `prebuild` with the shell's repo as its argument, writes `public/site-shots/`. The addresses, the bytes and the manifest are the ones the route answers, so the Cortex portfolio reads them as before. A site that doesn't run it keeps the route. Built by Claude Duet.
+
+## 1.82.0
+
+* Email addresses on public pages are hidden from the programs that collect them for spam (Ray 2026-12-23: "Hide emails everywhere then so all sites have it hidden to bots", "add it as rule in SDK ecosystem"). `HiddenEmail` for one address, `EmailText` and `EmailHtml` for words and HTML that may hold some: the page and its scripts carry the two parts, the visitor's browser makes the address and the mail link. Nothing changes on a site until a page draws with them. `docs/hidden-email.md` says how. Built by Claude Duet.
+
+## 1.81.0
+
+* The map of which SDK a page belongs to knows "Your business" on usesticks.com (`/handson/business`, erp).
+
+## 1.80.0
+
+* `platformCall` always sends a POST; its `method` option is gone (agent queue item 512). The server refuses a GET at the gateway, so the three calls that chose one were refused each time. Needs auth_sdk and tender_sdk from the same day, which no longer pass it. Built by Claude Duet.
+
+## 1.79.0
+
+* The map of which SDK a page belongs to knows a business's own pages on usesticks.com: customers, quotes, invoices, products (erp) and tasks (productivity). `scripts/gen_sdk_routes.py` reads a site's own block of a manifest too. A plan without that SDK doesn't show the link.
+
+## 1.78.0
+
+* Somebody who guesses at passwords on a website is held up alone. `platformCall` takes `visitor: true`: the call goes straight to the server's container with the visitor's own address, which the front door saw, so signing in, signing up and codes are counted for each visitor and not for everybody on that website together. Works where `ROKCT_INNER_ORIGIN` and `ROKCT_INNER_HOSTS` are set; elsewhere nothing changes (agent queue item 697). Built by Claude Duet.
+
+## 1.77.1
+
+* The Back to top button speaks the visitor's language: "Top" reads "Bo" on an Afrikaans page, and so does its name for screen readers (found with queue item 396). Built by Claude Duet.
+
+## 1.77.0
+
+* `ShimmerMark` in `components/ui/loading-shapes.tsx`: the small shimmer for a pressed button, a row action or a corner that waits, in the colour of the text beside it (Ray 2026-12-22: "no spinners, shimmers only"). Built by Claude Duet.
+
+## 1.76.0
+
+* New loading shapes (`components/ui/loading-shapes.tsx`): table, cards, form, list and whole-page shimmers for pages and sections that load, and `Skeleton` shimmers (queue item 375).
+
 ## 1.75.0
 
 * A home SDK can send /landing to its own page: new registry components/custom/landing/landing-redirect.ts (one line at `// @rokct-sdk-landing-redirect-start`, `{ id, to: "/" }`). With nothing registered /landing renders as before. First user: the CORTEX studio, whose /landing sold the hosting plans Ray dropped (Ray 2026-12-19: "you can remove it"). Built by Claude Duet.

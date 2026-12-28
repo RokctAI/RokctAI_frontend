@@ -248,21 +248,24 @@ describe('a guest call on the tenant\'s shell domain (resolved to its backend or
     assert.equal(second.init.signal?.aborted, false, 'the retry ran on a fresh signal');
   });
 
-  it('keeps the query string on the retry of a GET', async () => {
+  it('sends a POST with the call in its body, on the retry too', async () => {
     const gateway = fakeGateway({ [BACKEND]: [503], [SITE_ORIGIN]: [200] });
     globalThis.fetch = gateway.fetch;
     const result = await platformCall('api.lms.get_courses', { page: 2 }, {
       request: requestOn(SHELL_HOST),
       session: null,
-      method: 'GET',
       requireAuth: false,
+      // The server refuses a GET here (agent queue item 512): a fetch option can't bring it back.
+      fetchOptions: { method: 'GET', next: { revalidate: 60 } } as object,
     });
     assert.deepEqual(result, { answered_by: SITE_ORIGIN });
-    const [first, second] = gateway.sent;
-    assert.equal(first.init.method, 'GET');
-    assert.equal(new URL(first.url).search, new URL(second.url).search);
-    assert.equal(new URL(second.url).searchParams.get('cmd'), 'api.lms.get_courses');
-    assert.equal(new URL(second.url).searchParams.get('payload'), JSON.stringify({ page: 2 }));
+    assert.equal(gateway.sent.length, 2);
+    for (const sent of gateway.sent) {
+      assert.equal(sent.init.method, 'POST');
+      assert.equal(sent.url, `${sent.origin}${PLATFORM_GATEWAY_PATH}`);
+      assert.deepEqual(JSON.parse(String(sent.init.body)), { cmd: 'api.lms.get_courses', payload: { page: 2 } });
+      assert.equal((sent.init.headers as Record<string, string>)['Content-Type'], 'application/json');
+    }
   });
 });
 

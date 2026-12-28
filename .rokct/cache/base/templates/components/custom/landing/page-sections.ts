@@ -86,7 +86,7 @@ export interface PageSectionProps {
   id: string;
   signupUrl: string;
   loginUrl: string;
-  /** The visitor's session as the page read it through the kernel seam, or null. */
+  /** Who is signed in, `{ user: { name, email } }` and no more of the session (site-frame.ts `visitorOf`), or null. */
   session?: unknown;
   /** The plans the page prefetched with `LANDING_CONFIG.plansQuery`; empty when there are none. */
   plans: LandingPlan[];

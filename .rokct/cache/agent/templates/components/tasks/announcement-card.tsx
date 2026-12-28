@@ -19,6 +19,7 @@
 import React from "react";
 
 import t from "@/app/lib/i18n";
+import { storedMoment } from "@/app/lib/stored-time";
 type Announcement = {
   name: string;
   subject: string;
@@ -75,7 +76,7 @@ export function AnnouncementCard({
               dangerouslySetInnerHTML={{ __html: item.description || "" }}
             ></div>
             <div className="text-[10px] text-zinc-500 mt-1 uppercase tracking-wider">
-              {new Date(item.creation).toLocaleDateString()}
+              {storedMoment(item.creation).toLocaleDateString()}
             </div>
           </div>
         ))}

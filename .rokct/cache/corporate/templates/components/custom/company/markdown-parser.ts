@@ -46,7 +46,7 @@ export type MarkdownBlock =
   | { type: "rule" };
 
 /** The link targets a page renders as links; anything else is text. */
-const SAFE_HREF = /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i;
+const SAFE_HREF = /^(https?:\/\/|mailto:|email:|tel:|\/(?!\/)|#)/i;
 
 export function isSafeHref(href: string): boolean {
   return SAFE_HREF.test(href.trim());

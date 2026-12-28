@@ -43,7 +43,7 @@ import useWindowSize from "./use-window-size";
 import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { RiBrainLine, RiTodoLine, RiStickyNoteLine, RiMapPinLine, RiLoader4Line, RiSparklingLine, RiArrowDownSLine, RiMicLine, RiFileTextLine, RiBillLine, RiFileLine } from "@remixicon/react";
+import { RiBrainLine, RiTodoLine, RiStickyNoteLine, RiMapPinLine, RiSparklingLine, RiArrowDownSLine, RiMicLine, RiFileTextLine, RiBillLine, RiFileLine } from "@remixicon/react";
 import {
   DropdownMenu,
   DropdownMenuContent,

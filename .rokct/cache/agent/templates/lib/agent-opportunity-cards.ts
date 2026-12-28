@@ -199,6 +199,36 @@ export function summaryFromRow(kind: OpportunityKind, row: Record<string, any>):
   };
 }
 
+// The buyers' list also carries letters about a tender that is over or under way: regret letters, the names of the
+// bidders, awards, cancellations, a longer validity period. Nobody can bid on those, though they have a closing date
+// (Ray 2026-12-23). A new closing date, an addendum or a corrected advert stays: that tender is still open.
+const NOTICE_TITLE = new RegExp(
+  "regret|cancel(?:l?ed|l?ation)?\\b|validity|names of bidders|\\bnames$|bidders(?:\\s?list)?$|^publication\\b|bids received|award(?:ed)?$",
+  "i",
+);
+const NOTICE_ABOUT = new RegExp(
+  [
+    "\\bregret letter",
+    "^cancel",
+    "[-–:(]\\s*cancel(?:l?ed|l?ation)?\\)?[.\\s]*$",
+    "^publication of (?:bidders?|names|the names|awards?)\\b",
+    "^bidders list",
+    "^(?:tender |bid )?validity (?:period )?exten",
+    "^(?:letter to extend|extension of)(?: the)?(?: tender| bid)? validity",
+    "^(?:notice|notification|letter) of (?:the )?(?:intention to |intent to )?awards?\\b",
+    "^award (?:letter|notice)",
+    "^notice of (?:un)?successful",
+    "^bids received",
+    "^call for public comments?",
+  ].join("|"),
+  "i",
+);
+
+/** A row that tells about a tender and isn't one. */
+export function isNotice(row: Pick<OpportunitySummary, "kind" | "title" | "about">): boolean {
+  return row.kind === "tenders" && (NOTICE_TITLE.test(row.title.trim()) || NOTICE_ABOUT.test(row.about.trim()));
+}
+
 // Open rows, soonest deadline first. Closed rows are dropped, and so are
 // undated tenders and grants (Ray 2026-12-10: only equity has no closing date).
 export function openSummaries(
@@ -209,6 +239,7 @@ export function openSummaries(
   return rows
     .filter((r) => r.slug && r.slug !== exclude && !isClosed(r.deadline, now))
     .filter((r) => r.kind === "equity" || Boolean(r.deadline))
+    .filter((r) => !isNotice(r))
     .sort((a, b) => {
       if (a.deadline && b.deadline) return a.deadline.localeCompare(b.deadline);
       if (a.deadline) return -1;

@@ -41,6 +41,9 @@ describe('the list', () => {
 describe('the routes', () => {
   it('maps a page to the SDK that installs it, and a sub-page to its parent', () => {
     assert.equal(SDK_ROUTES['/admin/products'], 'products');
+    assert.equal(sdkOfRoute('/handson/quotes/SAL-QTN-1/edit'), 'erp');
+    assert.equal(sdkOfRoute('/handson/tasks/new'), 'productivity');
+    assert.equal(sdkOfRoute('/handson'), null);
     assert.equal(sdkOfRoute('/admin/products'), 'products');
     assert.equal(sdkOfRoute('/admin/products/abc-123?tab=1'), 'products');
     assert.equal(sdkOfRoute('/admin/settings/general'), null); // base's own page

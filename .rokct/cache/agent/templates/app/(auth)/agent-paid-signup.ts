@@ -21,54 +21,48 @@
 // site, the hub hands over the onboarding session once: it is kept like a
 // free sign-up's, and the page moves on to the email PIN step.
 
-import { PLATFORM_GATEWAY_PATH } from "@/app/services/base/platform-gateway";
+import { hubCall } from "@/app/(auth)/agent-hub-call";
 import {
   forgetPaymentClaim,
   readPaymentClaim,
   rememberOnboardingToken,
 } from "@/app/(auth)/agent-onboarding-session";
 
+/** `free`: a plan with free days, so nothing was charged today and PayFast only saved the card. */
 export type PaidSignupState =
   | { status: "none" }
-  | { status: "waiting" }
+  /** `paid`: PayFast has told the hub so. False: nothing yet, or they stopped. Null: the hub could not be asked. */
+  | { status: "waiting"; paid: boolean | null; email: string; free: boolean }
   | { status: "ready"; email: string }
+  /** The account is there, but this browser never got its onboarding session (its answer was lost on the way). */
+  | { status: "made" }
   | { status: "cancelled" }
-  | { status: "failed"; error: string };
+  /** They paid, then cancelled at PayFast before the account was made. The hub has told the team and stopped. */
+  | { status: "withdrawn"; free: boolean }
+  /** Paid, not made yet, and the team has been told. The hub keeps trying, so keep asking. */
+  | { status: "failed"; email: string; free: boolean };
 
-const GENERIC = "We could not set up your business. Our team has been told; please contact support.";
+/** What the hub says of a sign-up that was paid and then cancelled (control payfast_billing.status). */
+const PAID_THEN_CANCELLED = "Your payment was cancelled before your account was made.";
 
 export async function paidSignupState(): Promise<PaidSignupState> {
   const claim = await readPaymentClaim();
-  const base = process.env.ROKCT_BASE_URL;
-  if (!claim || !base) return { status: "none" };
-  let data: any = null;
-  try {
-    const res = await fetch(`${base.replace(/\/$/, "")}${PLATFORM_GATEWAY_PATH}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ cmd: "control:payfast_signup_status", payload: { claim } }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(15000),
-    });
-    const body = await res.json().catch(() => null);
-    if (!res.ok) return { status: "waiting" };
-    data = body && typeof body === "object" && "message" in body ? body.message : body?.data;
-  } catch {
-    return { status: "waiting" };
-  }
+  if (!claim || !process.env.ROKCT_BASE_URL) return { status: "none" };
+  const out = await hubCall("control:payfast_signup_status", { claim });
+  if (!out.ok) return { status: "waiting", paid: null, email: "", free: false };
+  const data = out.data as { state?: unknown; onboarding_token?: unknown; email?: unknown; message?: unknown; nothing_today?: unknown } | null;
   const state = data?.state;
+  const email = typeof data?.email === "string" ? data.email : "";
+  const free = data?.nothing_today === true;
   if (typeof data?.onboarding_token === "string" && data.onboarding_token) {
     await rememberOnboardingToken(data.onboarding_token);
     await forgetPaymentClaim();
-    return { status: "ready", email: typeof data?.email === "string" ? data.email : "" };
+    return { status: "ready", email };
   }
-  // Provisioning with no token: the session went to an earlier poll, or the
-  // hub opened none. Keep the claim and keep asking rather than show a PIN
-  // step with no session behind it.
+  if (state === "Provisioning") return { status: "made" };
   if (state === "Cancelled") return { status: "cancelled" };
-  if (state === "Setup Failed") {
-    return { status: "failed", error: typeof data?.message === "string" && data.message ? data.message : GENERIC };
-  }
+  if (state === "Setup Failed" && data?.message === PAID_THEN_CANCELLED) return { status: "withdrawn", free };
+  if (state === "Setup Failed") return { status: "failed", email, free };
   if (state === "unknown") return { status: "none" };
-  return { status: "waiting" };
+  return { status: "waiting", paid: state !== "Awaiting Payment", email, free };
 }

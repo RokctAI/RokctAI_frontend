@@ -540,15 +540,6 @@ div.rk-landing {
   background: var(--rk-panel-2);
   border: 1px solid var(--rk-line);
 }
-.rk-work .rk-ico {
-  animation: rk-spin 1s linear infinite;
-  color: var(--rk-accent);
-}
-@keyframes rk-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 .rk-card {
   background: var(--rk-bg);
   border: 1px solid var(--rk-line);

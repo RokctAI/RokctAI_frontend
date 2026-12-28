@@ -37,6 +37,7 @@ import type { LoadedSection } from "@/components/custom/landing/landing-page";
 import {
   SITE_FRAME_ROOT_CLASS,
   resolveSiteFrame,
+  visitorOf,
   type SiteFrameLayout,
 } from "@/components/custom/landing/site-frame";
 import type { SiteDataMode } from "@/lib/site-data/kinds";
@@ -86,6 +87,7 @@ function FrameSections({
 }
 
 export async function SiteFrame({ frame, session, dataMode, page, children }: SiteFrameProps) {
+  const visitor = visitorOf(session);
   const layout = frame ?? (await resolveSiteFrame({ plans: [], session, dataMode }));
   const rootClassName = [SITE_FRAME_ROOT_CLASS, layout.rootClass.trim()]
     .filter((c) => c.length > 0)
@@ -95,16 +97,16 @@ export async function SiteFrame({ frame, session, dataMode, page, children }: Si
       <Header
         loginUrl={LANDING_CONFIG.loginUrl}
         signupUrl={LANDING_CONFIG.signupUrl}
-        session={session}
+        session={visitor}
         menuItems={layout.menu.items}
         groups={layout.menu.groups}
         megaLabel={layout.menu.megaLabel}
         actions={layout.menu.actions}
         dataMode={dataMode}
       />
-      <FrameSections sections={layout.before} session={session} dataMode={dataMode} />
+      <FrameSections sections={layout.before} session={visitor} dataMode={dataMode} />
       <main className="flex-1">{children}</main>
-      <FrameSections sections={layout.after} session={session} dataMode={dataMode} />
+      <FrameSections sections={layout.after} session={visitor} dataMode={dataMode} />
       <BackToTop />
     </div>
   );

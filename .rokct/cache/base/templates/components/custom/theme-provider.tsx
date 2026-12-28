@@ -43,6 +43,9 @@
  * style, data/theme.json `backToTop`) and hands it to every button on the
  * page through <BackToTopProvider>, so the root and framed copies read the
  * same config. That makes the seam an async server component.
+ *
+ * Since 1.89.0 it mounts the site's chat too (./site-chat.tsx): nothing at
+ * all on a site whose home SDK registered none.
  */
 
 import type { ThemeProviderProps } from "next-themes";
@@ -50,6 +53,7 @@ import * as React from "react";
 
 import { BackToTop, BackToTopProvider } from "@/components/custom/back-to-top";
 import { loadSiteBackToTop } from "@/components/custom/site-back-to-top";
+import { SiteChat } from "@/components/custom/site-chat";
 import { SiteTheme } from "@/components/custom/site-theme";
 import {
   DEFAULT_THEME,
@@ -71,6 +75,7 @@ export async function ThemeProvider({
         <BackToTopProvider value={backToTop}>
           {children}
           <BackToTop scope="root" />
+          <SiteChat />
         </BackToTopProvider>
       </ThemeProviderClient>
     </>

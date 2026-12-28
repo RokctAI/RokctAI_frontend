@@ -28,7 +28,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { RiLoader4Line, RiShieldCheckLine, RiCheckboxCircleLine, RiErrorWarningLine } from "@remixicon/react";
+import { ShimmerMark } from "@/components/ui/loading-shapes";
+import { RiShieldCheckLine, RiCheckboxCircleLine, RiErrorWarningLine } from "@remixicon/react";
 
 import t from "@/app/lib/i18n";
 interface ProfileFormCardProps {
@@ -205,7 +206,7 @@ export function ProfileFormCard({
             disabled={status === "submitting"}
           >
             {status === "submitting" && (
-              <RiLoader4Line className="mr-2 h-3 w-3 animate-spin" />
+              <ShimmerMark className="mr-2" />
             )}
             Save Verification Details
           </Button>

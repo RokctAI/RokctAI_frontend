@@ -16,11 +16,11 @@
 
 "use client";
 
-import { RiLoader4Line } from "@remixicon/react";
 import { useEffect, useState } from "react";
 
 import { getReportData } from "@/app/actions/telemetry/admin/reports";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { TableRowsLoading } from "@/components/ui/loading-shapes";
 import {
   Table,
   TableBody,
@@ -74,14 +74,7 @@ export default function GenericReport({
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  <RiLoader4Line className="size-6 animate-spin mx-auto" />
-                </TableCell>
-              </TableRow>
+              <TableRowsLoading columns={columns.length} />
             ) : data.length === 0 ? (
               <TableRow>
                 <TableCell

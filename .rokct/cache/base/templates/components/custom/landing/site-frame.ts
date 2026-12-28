@@ -79,6 +79,16 @@ export interface SiteFrameLayout {
   rootClass: string;
 }
 
+/**
+ * What the header and the sections of a public page read of who is signed in: name and email, else null. They run in the
+ * browser, so the rest of the session (roles, plan, site) isn't written into the page (agent queue item 586).
+ */
+export function visitorOf(session: unknown): { user: { name?: string; email?: string } } | null {
+  const user = (session as { user?: { name?: string | null; email?: string | null } | null } | null | undefined)?.user;
+  if (!user) return null;
+  return { user: { ...(user.name ? { name: user.name } : {}), ...(user.email ? { email: user.email } : {}) } };
+}
+
 /** The class names the frame's root carries before any `rootClass`: the landing root's own. */
 export const SITE_FRAME_ROOT_CLASS = "flex flex-col min-h-screen bg-white dark:bg-black";
 

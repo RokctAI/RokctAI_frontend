@@ -16,6 +16,8 @@
 // Test stand-in for base_sdk's app/services/base/platform-gateway: records
 // every call and answers through `gateway.answer`, which a test replaces.
 
+export const PLATFORM_GATEWAY_PATH = "/api/method/rokct.platform.api";
+
 export type GatewayFailure = "http_error" | "network_error" | "timeout";
 
 export class PlatformGatewayError extends Error {
